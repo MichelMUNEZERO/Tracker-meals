@@ -293,7 +293,7 @@
 
   .dropzone.dragging {
     border-color: var(--color-accent);
-    background-color: rgba(229, 77, 56, 0.05);
+    background-color: var(--color-accent-muted);
   }
 
   .drop-icon {

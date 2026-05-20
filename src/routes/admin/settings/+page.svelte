@@ -124,6 +124,11 @@
     color: var(--color-text-muted);
   }
 
+  .profile-row :global(svg) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
   .profile-row:not(:last-child) {
     border-bottom: 1px solid var(--color-border);
   }
