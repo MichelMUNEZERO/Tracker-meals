@@ -1,6 +1,7 @@
 <script>
   import { page } from '$app/stores';
   import { Menu, X, LogOut } from 'lucide-svelte';
+  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 
   /**
    * @typedef {{ name: string, path: string, icon: import('svelte').Component }}
@@ -51,6 +52,10 @@
       </div>
     {/if}
 
+    <div class="sidebar-theme">
+      <ThemeToggle compact />
+    </div>
+
     <div class="sidebar-footer">
       {#if userName}
         <div class="user-meta">
@@ -72,6 +77,7 @@
       <Menu size={24} />
     </button>
     <span class="brand-name mobile">{brand}</span>
+    <ThemeToggle compact class="mobile-theme-toggle" />
     <button type="button" class="menu-btn logout-mobile" onclick={onlogout} aria-label="Sign out">
       <LogOut size={20} />
     </button>
@@ -128,7 +134,7 @@
 
   .sidebar {
     width: var(--sidebar-width);
-    background: var(--color-primary);
+    background: var(--color-sidebar);
     color: white;
     display: flex;
     flex-direction: column;
@@ -200,6 +206,24 @@
 
   .sidebar-extra {
     padding: 0 1rem 1rem;
+  }
+
+  .sidebar-theme {
+    padding: 0 1rem 0.75rem;
+  }
+
+  .sidebar-theme :global(.theme-toggle.compact) {
+    width: 100%;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .sidebar-theme :global(.theme-toggle.compact:hover) {
+    color: white;
+    border-color: var(--color-accent);
+    background: rgba(255, 255, 255, 0.1);
   }
 
   .sidebar-footer {
@@ -274,8 +298,13 @@
   .mobile-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.4);
+    background: var(--color-overlay);
     z-index: 200;
+  }
+
+  :global(.mobile-theme-toggle) {
+    margin-left: auto;
+    margin-right: 0.25rem;
   }
 
   .mobile-menu {

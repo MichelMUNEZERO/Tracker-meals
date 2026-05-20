@@ -4,6 +4,7 @@
   import { toastStore } from '$lib/stores/toast.js';
   import { isStrongPassword } from '$lib/utils/helpers.js';
   import Card from '$lib/components/Card.svelte';
+  import ThemePreference from '$lib/components/ThemePreference.svelte';
   import PasswordField from '$lib/components/PasswordField.svelte';
   import { Lock, Mail, User, Loader2 } from 'lucide-svelte';
 
@@ -51,6 +52,8 @@
   </header>
 
   <div class="settings-grid">
+    <ThemePreference />
+
     <Card title="Profile">
       <div class="profile-row">
         <User size={18} />

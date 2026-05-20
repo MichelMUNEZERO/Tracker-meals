@@ -16,6 +16,7 @@
     ArrowRight,
     CheckCircle2
   } from 'lucide-svelte';
+  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 
   // If someone is already signed in, skip the marketing page
   onMount(() => {
@@ -69,6 +70,7 @@
       <span>Meal Trackers</span>
     </a>
     <nav class="nav-links" aria-label="Main">
+      <ThemeToggle compact />
       <a href="#features">Features</a>
       <a href="#how-it-works">How it works</a>
       <a href="/login" class="btn btn-primary nav-cta">Sign in</a>
@@ -174,7 +176,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 1rem 1.5rem;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--color-nav-backdrop);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--color-border);
   }

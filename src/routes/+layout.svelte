@@ -3,12 +3,18 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { authStore } from '$lib/stores/auth.js';
+	import { themeStore } from '$lib/stores/theme.js';
 	import Toast from '$lib/components/Toast.svelte';
 
 	let { children } = $props();
 
 	onMount(() => {
-		return authStore.initSessionListener();
+		const stopTheme = themeStore.init();
+		const stopAuth = authStore.initSessionListener();
+		return () => {
+			stopTheme();
+			if (typeof stopAuth === 'function') stopAuth();
+		};
 	});
 </script>
 

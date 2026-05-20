@@ -5,6 +5,7 @@
   import PasswordField from '$lib/components/PasswordField.svelte';
   import { goto } from '$app/navigation';
   import { LogIn, Mail, Loader2, ArrowLeft } from 'lucide-svelte';
+  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 
   let email = $state('');
   let password = $state('');
@@ -39,6 +40,9 @@
 </svelte:head>
 
 <div class="auth-page">
+  <div class="auth-theme">
+    <ThemeToggle compact />
+  </div>
   <div class="auth-card">
     <a href="/" class="back-home">
       <ArrowLeft size={16} />
@@ -110,7 +114,14 @@
     align-items: center;
     justify-content: center;
     padding: 1.5rem;
-    background: linear-gradient(160deg, var(--color-bg) 0%, #e2e8f0 100%);
+    background: linear-gradient(160deg, var(--color-bg) 0%, var(--color-border) 100%);
+    position: relative;
+  }
+
+  .auth-theme {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
   }
 
   .auth-card {
