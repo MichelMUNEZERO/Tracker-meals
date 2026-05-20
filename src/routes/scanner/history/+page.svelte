@@ -114,7 +114,7 @@
 
   .data-empty p {
     font-weight: 600;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .avatar {
@@ -122,7 +122,7 @@
     height: 40px;
     border-radius: var(--radius-md);
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-brand);
     display: flex;
     align-items: center;
     justify-content: center;

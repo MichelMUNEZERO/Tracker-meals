@@ -246,7 +246,7 @@
 
   .status-banner.active {
     border-left: 4px solid var(--color-success);
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .status-banner.inactive {
@@ -305,7 +305,7 @@
   .scan-header h3 {
     font-size: 1.125rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .live-indicator {
@@ -351,7 +351,8 @@
   }
   :global(#reader__dashboard_section_csr) {
     padding: 10px !important;
-    background: white;
+    background: var(--color-surface) !important;
+    color: var(--color-text) !important;
   }
   :global(#reader a) {
     display: none !important;
@@ -421,7 +422,7 @@
   .history-header h3 {
     font-size: 1.125rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .history-count {
@@ -458,17 +459,22 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background-color: var(--color-surface);
+    background-color: var(--color-bg);
+    color: var(--color-text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 1rem;
-    opacity: 0.5;
+  }
+
+  .icon-bg :global(svg) {
+    color: currentColor;
+    stroke: currentColor;
   }
 
   .empty-history p {
     font-weight: 600;
-    color: var(--color-primary);
+    color: var(--color-heading);
     margin-bottom: 0.25rem;
   }
 
@@ -489,8 +495,13 @@
     background-color: var(--color-surface);
   }
 
+  .item-icon :global(svg) {
+    color: currentColor;
+    stroke: currentColor;
+  }
+
   .history-item.success .item-icon { color: var(--color-success); }
-  .history-item.error .item-icon { color: var(--color-accent); }
+  .history-item.error .item-icon { color: var(--color-error); }
 
   .item-details {
     flex: 1;
@@ -500,7 +511,7 @@
 
   .item-name {
     font-weight: 600;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .item-time {
