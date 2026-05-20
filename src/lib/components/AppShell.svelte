@@ -212,6 +212,13 @@
     padding: 0 1rem 0.75rem;
   }
 
+  @media (max-width: 1024px) {
+    .sidebar-theme,
+    :global(.mobile-theme-toggle) {
+      display: none;
+    }
+  }
+
   .sidebar-theme :global(.theme-toggle.compact) {
     width: 100%;
     justify-content: center;
