@@ -173,7 +173,7 @@
   }
 
   .brand-name.mobile {
-    color: var(--color-primary);
+    color: var(--color-heading);
     font-size: 1rem;
   }
 
@@ -287,12 +287,25 @@
   .menu-btn {
     background: none;
     border: none;
-    color: var(--color-primary);
+    color: var(--color-heading);
     padding: 0.5rem;
+  }
+
+  .menu-btn :global(svg) {
+    color: currentColor;
+    stroke: currentColor;
+  }
+
+  .menu-btn:hover {
+    color: var(--color-accent);
   }
 
   .logout-mobile {
     color: var(--color-text-muted);
+  }
+
+  .logout-mobile:hover {
+    color: var(--color-error);
   }
 
   .mobile-overlay {
@@ -329,7 +342,7 @@
   }
 
   .mobile-menu-header .brand-name {
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .mobile-nav {

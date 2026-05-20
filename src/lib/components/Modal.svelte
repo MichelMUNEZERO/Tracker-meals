@@ -99,6 +99,11 @@
     color: var(--color-text);
   }
 
+  .close-btn :global(svg) {
+    color: currentColor;
+    stroke: currentColor;
+  }
+
   .modal-body {
     padding: 1.5rem;
   }
