@@ -124,6 +124,12 @@
     right: 1rem;
   }
 
+  @media (max-width: 1024px) {
+    .auth-theme {
+      display: none;
+    }
+  }
+
   .auth-card {
     width: 100%;
     max-width: 420px;

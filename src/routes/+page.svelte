@@ -208,6 +208,12 @@
     gap: 1.25rem;
   }
 
+  @media (max-width: 1024px) {
+    .nav-links :global(.theme-toggle) {
+      display: none;
+    }
+  }
+
   .nav-links a:not(.btn) {
     font-size: 0.875rem;
     font-weight: 500;
