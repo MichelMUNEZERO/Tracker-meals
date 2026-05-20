@@ -54,10 +54,37 @@
     animation: slideIn 0.3s ease-out;
   }
 
-  .toast-success { border-left-color: var(--color-success); }
-  .toast-error { border-left-color: var(--color-error); }
-  .toast-warning { border-left-color: var(--color-accent); }
-  .toast-info { border-left-color: var(--color-primary); }
+  .toast-success {
+    border-left-color: var(--color-success);
+  }
+
+  .toast-success :global(svg) {
+    color: var(--color-success);
+  }
+
+  .toast-error {
+    border-left-color: var(--color-error);
+  }
+
+  .toast-error :global(svg) {
+    color: var(--color-error);
+  }
+
+  .toast-warning {
+    border-left-color: var(--color-warning);
+  }
+
+  .toast-warning :global(svg) {
+    color: var(--color-warning);
+  }
+
+  .toast-info {
+    border-left-color: var(--color-accent);
+  }
+
+  .toast-info :global(svg) {
+    color: var(--color-accent);
+  }
 
   .message {
     flex: 1;
@@ -76,7 +103,12 @@
   }
 
   .close-btn:hover {
+    background: var(--color-bg);
     color: var(--color-text);
+  }
+
+  .close-btn :global(svg) {
+    color: currentColor;
   }
 
   @keyframes slideIn {

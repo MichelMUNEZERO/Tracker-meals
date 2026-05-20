@@ -104,6 +104,10 @@
     color: var(--color-accent);
   }
 
+  .theme-option-icon :global(svg) {
+    color: var(--color-accent);
+  }
+
   .theme-option.selected .theme-option-icon {
     background: var(--color-surface);
   }

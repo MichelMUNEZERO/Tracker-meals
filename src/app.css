@@ -6,6 +6,8 @@
 
   --color-primary: #1e293b;
   --color-primary-light: #334155;
+  --color-heading: #1e293b;
+  --color-on-brand: #ffffff;
   --color-sidebar: #1e293b;
   --color-accent: #0d9488;
   --color-accent-hover: #0f766e;
@@ -39,8 +41,10 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-primary: #f1f5f9;
-  --color-primary-light: #cbd5e1;
+  --color-primary: #1e293b;
+  --color-primary-light: #334155;
+  --color-heading: #f1f5f9;
+  --color-on-brand: #ffffff;
   --color-sidebar: #0f172a;
   --color-accent: #14b8a6;
   --color-accent-hover: #0d9488;
@@ -75,17 +79,17 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-heading);
   letter-spacing: -0.02em;
 }
 
-a {
+a:not(.btn) {
   color: var(--color-accent);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-a:hover {
+a:not(.btn):hover {
   color: var(--color-accent-hover);
 }
 
@@ -116,15 +120,29 @@ button:disabled {
   border: none;
   gap: 0.5rem;
   font-size: 0.875rem;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btn :global(svg) {
+  flex-shrink: 0;
+  color: currentColor;
+  stroke: currentColor;
 }
 
 .btn-primary {
   background-color: var(--color-accent);
-  color: white;
+  color: var(--color-on-brand);
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled),
+.btn-primary:focus-visible:not(:disabled) {
   background-color: var(--color-accent-hover);
+  color: var(--color-on-brand);
 }
 
 .btn-outline {
@@ -133,7 +151,9 @@ button:disabled {
   color: var(--color-text);
 }
 
-.btn-outline:hover:not(:disabled) {
+.btn-outline:hover:not(:disabled),
+.btn-outline:focus-visible:not(:disabled) {
+  background-color: var(--color-accent-muted);
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
@@ -143,18 +163,21 @@ button:disabled {
   color: var(--color-text-muted);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background-color: var(--color-bg);
-  color: var(--color-text);
+.btn-ghost:hover:not(:disabled),
+.btn-ghost:focus-visible:not(:disabled) {
+  background-color: var(--color-accent-muted);
+  color: var(--color-accent);
 }
 
 .btn-danger {
   background-color: var(--color-error);
-  color: white;
+  color: var(--color-on-brand);
 }
 
-.btn-danger:hover:not(:disabled) {
+.btn-danger:hover:not(:disabled),
+.btn-danger:focus-visible:not(:disabled) {
   background-color: #b91c1c;
+  color: var(--color-on-brand);
 }
 
 .btn-sm {
@@ -240,6 +263,24 @@ button:disabled {
 
 .fade-in {
   animation: fadeInUp 0.35s ease forwards;
+}
+
+/* Icons inherit text color from their container */
+body svg {
+  color: currentColor;
+}
+
+.field-icon,
+.icon-muted {
+  color: var(--color-text-muted);
+}
+
+.profile-row :global(svg),
+.feature-icon :global(svg),
+.stat-icon :global(svg),
+.icon-wrap :global(svg) {
+  color: currentColor;
+  stroke: currentColor;
 }
 
 .sr-only {
