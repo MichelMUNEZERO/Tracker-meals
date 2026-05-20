@@ -187,7 +187,7 @@
     gap: 0.625rem;
     font-weight: 700;
     font-size: 1.0625rem;
-    color: var(--color-primary);
+    color: var(--color-heading);
     text-decoration: none;
   }
 
@@ -292,9 +292,14 @@
   .mock-qr {
     display: flex;
     justify-content: center;
-    color: var(--color-primary);
+    color: var(--color-heading);
     margin-bottom: 1rem;
     opacity: 0.85;
+  }
+
+  .mock-qr :global(svg) {
+    color: currentColor;
+    stroke: currentColor;
   }
 
   .mock-label {
