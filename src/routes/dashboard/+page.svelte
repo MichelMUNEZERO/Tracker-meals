@@ -115,7 +115,7 @@
     height: 48px;
     border-radius: var(--radius-md);
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-brand);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -140,7 +140,7 @@
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .stat-sub {
@@ -185,7 +185,7 @@
 
   .meal-item h3 {
     font-size: 1.0625rem;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .meal-item p {

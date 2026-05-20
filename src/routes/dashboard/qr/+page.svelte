@@ -155,7 +155,7 @@
   .qr-wrap {
     position: relative;
     padding: 0.75rem;
-    background: white;
+    background: var(--color-surface);
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
   }
@@ -171,7 +171,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: white;
+    background: var(--color-surface);
     padding: 0.375rem;
     border-radius: var(--radius-sm);
     color: var(--color-accent);
