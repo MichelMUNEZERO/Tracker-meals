@@ -158,9 +158,13 @@
     display: inline-flex;
     padding: 0.875rem;
     background: var(--color-primary);
-    color: white;
+    color: var(--color-on-brand);
     border-radius: var(--radius-md);
     margin-bottom: 1rem;
+  }
+
+  .logo-icon :global(svg) {
+    color: var(--color-on-brand);
   }
 
   .auth-brand h1 {
