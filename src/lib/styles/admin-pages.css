@@ -181,7 +181,7 @@
 .data-card-title {
   font-weight: 700;
   font-size: 0.9375rem;
-  color: var(--color-primary);
+  color: var(--color-heading);
   word-break: break-word;
 }
 

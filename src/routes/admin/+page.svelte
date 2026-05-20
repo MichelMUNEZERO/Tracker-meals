@@ -106,7 +106,7 @@
   .meta .value {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-heading);
   }
 
   .tips {
