@@ -65,4 +65,11 @@
   .theme-toggle-label {
     white-space: nowrap;
   }
+
+  /* Theme changes on mobile are only available in Settings */
+  @media (max-width: 1024px) {
+    .theme-toggle {
+      display: none !important;
+    }
+  }
 </style>
