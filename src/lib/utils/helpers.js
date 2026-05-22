@@ -4,9 +4,19 @@ import { MEAL_WINDOWS } from './constants.js';
  * Returns the active meal window for the current time, if any.
  * @param {Date} [now]
  */
+function toMinutes(hour, minute = 0) {
+  return hour * 60 + minute;
+}
+
 export function getCurrentMealWindow(now = new Date()) {
-  const hour = now.getHours();
-  return MEAL_WINDOWS.find((m) => hour >= m.start && hour < m.end) ?? null;
+  const current = toMinutes(now.getHours(), now.getMinutes());
+  return (
+    MEAL_WINDOWS.find((m) => {
+      const start = toMinutes(m.startHour, m.startMinute);
+      const end = toMinutes(m.endHour, m.endMinute);
+      return current >= start && current < end;
+    }) ?? null
+  );
 }
 
 /**
