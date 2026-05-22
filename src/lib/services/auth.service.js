@@ -1,4 +1,5 @@
 import { apiFetch, USE_MOCK } from './api.js';
+import { normalizeUser } from './api-helpers.js';
 import { mockUser, mockAdmin, mockScanner, MOCK_CREDENTIALS } from './mock-data.js';
 
 function delay(ms = 500) {
@@ -7,7 +8,7 @@ function delay(ms = 500) {
 
 export const authService = {
   /**
-   * Backend integration point — POST /api/auth/login/
+   * POST /api/auth/login/
    * @param {string} email
    * @param {string} password
    */
@@ -41,15 +42,33 @@ export const authService = {
       method: 'POST',
       body: JSON.stringify({ email, password })
     });
-    return { user: data.user, token: data.access || data.token };
+    return {
+      user: normalizeUser(data.user),
+      token: data.token || data.access
+    };
   },
 
-  /** Backend integration point */
+  /** POST /api/auth/logout/ */
   logout: async () => {
     if (USE_MOCK) {
       await delay(200);
       return true;
     }
     return apiFetch('/auth/logout/', { method: 'POST' });
+  },
+
+  /** POST /api/session/ */
+  syncSession: async (sessionId) => {
+    if (USE_MOCK) return { success: true, activeSession: sessionId };
+    return apiFetch('/session/', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId })
+    });
+  },
+
+  /** GET /api/session/ */
+  getActiveSession: async () => {
+    if (USE_MOCK) return { success: true, activeSession: null };
+    return apiFetch('/session/');
   }
 };

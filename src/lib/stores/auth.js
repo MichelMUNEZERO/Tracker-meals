@@ -1,5 +1,6 @@
 import { writable, get } from 'svelte/store';
 import { browser } from '$app/environment';
+import { USE_MOCK } from '$lib/services/api.js';
 
 const initialState = {
   user: null,
@@ -14,7 +15,11 @@ const storedAuth = browser ? localStorage.getItem('auth') : null;
 function parseStoredAuth() {
   if (!storedAuth) return initialState;
   try {
-    return JSON.parse(storedAuth);
+    const parsed = JSON.parse(storedAuth);
+    if (parsed.user?.id != null) {
+      parsed.user.id = String(parsed.user.id);
+    }
+    return parsed;
   } catch {
     return initialState;
   }
@@ -39,24 +44,22 @@ export const authStore = {
 
   login: (userData, token) => {
     const sessionId = generateSessionId();
+    const user = userData?.id != null ? { ...userData, id: String(userData.id) } : userData;
 
     auth.set({
-      user: userData,
+      user,
       token,
       isAuthenticated: true,
-      role: userData.role || 'user',
+      role: user.role || 'user',
       sessionId
     });
 
-    if (browser && userData.id) {
-      localStorage.setItem(`active_session_${userData.id}`, sessionId);
+    if (browser && user?.id) {
+      localStorage.setItem(`active_session_${user.id}`, sessionId);
 
-      // Backend integration point — sync session with Django when multi-device rules apply
-      fetch('/api/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: userData.id, sessionId })
-      }).catch(() => {});
+      import('$lib/services/auth.service.js').then(({ authService }) => {
+        authService.syncSession(sessionId).catch(() => {});
+      });
     }
   },
 
@@ -73,7 +76,6 @@ export const authStore = {
       localStorage.removeItem('auth');
     }
 
-    // Backend integration point — invalidate refresh token on Django
     try {
       const { authService } = await import('$lib/services/auth.service.js');
       await authService.logout();
@@ -96,17 +98,15 @@ export const authStore = {
         shouldLogout = true;
       }
 
-      if (!shouldLogout) {
+      if (!shouldLogout && !USE_MOCK) {
         try {
-          const res = await fetch(`/api/session?userId=${state.user.id}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.success && data.activeSession && data.activeSession !== state.sessionId) {
-              shouldLogout = true;
-            }
+          const { authService } = await import('$lib/services/auth.service.js');
+          const data = await authService.getActiveSession();
+          if (data?.activeSession && data.activeSession !== state.sessionId) {
+            shouldLogout = true;
           }
         } catch {
-          /* network errors ignored in mock mode */
+          /* network errors ignored */
         }
       }
 
