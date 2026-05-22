@@ -1,4 +1,5 @@
 import { apiFetch, USE_MOCK } from './api.js';
+import { normalizeUser, normalizeUsersList } from './api-helpers.js';
 import { mockUsers } from './mock-data.js';
 
 let mockUsersStore = [...mockUsers];
@@ -8,47 +9,47 @@ function delay(ms = 400) {
 }
 
 export const usersService = {
-  /** Backend integration point */
+  /** GET /api/users/ */
   getAll: async () => {
     if (USE_MOCK) {
       await delay();
       return [...mockUsersStore];
     }
-    return apiFetch('/users/');
+    const data = await apiFetch('/users/');
+    return normalizeUsersList(data);
   },
 
-  /** Backend integration point */
+  /** GET /api/users/:id/ */
   getById: async (id) => {
     if (USE_MOCK) {
       await delay();
-      const user = mockUsersStore.find((u) => u.id === id);
+      const user = mockUsersStore.find((u) => String(u.id) === String(id));
       if (!user) throw new Error('User not found');
       return user;
     }
-    return apiFetch(`/users/${id}/`);
+    const data = await apiFetch(`/users/${id}/`);
+    return normalizeUser(data);
   },
 
-  /** Backend integration point */
+  /** PATCH /api/users/:id/ */
   update: async (id, payload) => {
     if (USE_MOCK) {
       await delay();
       mockUsersStore = mockUsersStore.map((u) =>
-        u.id === id ? { ...u, ...payload } : u
+        String(u.id) === String(id) ? { ...u, ...payload } : u
       );
-      const updated = mockUsersStore.find((u) => u.id === id);
+      const updated = mockUsersStore.find((u) => String(u.id) === String(id));
       if (!updated) throw new Error('User not found');
       return updated;
     }
-    return apiFetch(`/users/${id}/`, {
+    const data = await apiFetch(`/users/${id}/`, {
       method: 'PATCH',
       body: JSON.stringify(payload)
     });
+    return normalizeUser(data);
   },
 
-  /**
-   * Request password reset email (forgot-password flow).
-   * Backend integration point
-   */
+  /** POST /api/auth/password-reset/ */
   requestPasswordReset: async (email) => {
     if (USE_MOCK) {
       await delay(600);
@@ -60,10 +61,7 @@ export const usersService = {
     });
   },
 
-  /**
-   * Reset password with token from email link.
-   * Backend integration point
-   */
+  /** POST /api/auth/password-reset/confirm/ */
   resetPasswordWithToken: async (token, newPassword) => {
     if (USE_MOCK) {
       await delay(600);
@@ -78,10 +76,7 @@ export const usersService = {
     });
   },
 
-  /**
-   * Authenticated user changes own password.
-   * Backend integration point
-   */
+  /** POST /api/auth/change-password/ */
   changePassword: async (currentPassword, newPassword) => {
     if (USE_MOCK) {
       await delay(600);
@@ -99,17 +94,29 @@ export const usersService = {
     });
   },
 
-  /**
-   * Admin triggers reset email for a user.
-   * Backend integration point
-   */
+  /** POST /api/users/:id/send-password-reset/ */
   adminSendPasswordReset: async (userId) => {
     if (USE_MOCK) {
       await delay(500);
-      const user = mockUsersStore.find((u) => u.id === userId);
+      const user = mockUsersStore.find((u) => String(u.id) === String(userId));
       if (!user) throw new Error('User not found');
       return { success: true, email: user.email };
     }
     return apiFetch(`/users/${userId}/send-password-reset/`, { method: 'POST' });
+  },
+
+  /**
+   * POST /api/users/bulk-import/
+   * @param {{ users: object[], access: object, daysRemaining?: number, totalDays?: number }} payload
+   */
+  bulkImport: async (payload) => {
+    if (USE_MOCK) {
+      await delay(1200);
+      return { success: true, created: payload.users?.length ?? 0, skipped: 0, errors: [] };
+    }
+    return apiFetch('/users/bulk-import/', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
   }
 };
