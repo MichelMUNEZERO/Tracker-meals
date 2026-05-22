@@ -1,4 +1,5 @@
 import { apiFetch, USE_MOCK } from './api.js';
+import { normalizeAttendanceList, parseQrPayload } from './api-helpers.js';
 import { mockAttendance } from './mock-data.js';
 import { getCurrentMealWindow } from '$lib/utils/helpers.js';
 
@@ -7,7 +8,6 @@ function delay(ms = 400) {
 }
 
 /**
- * Canonical QR payload shape shared between user app and scanner.
  * @param {string} userId
  * @param {string} userName
  * @param {string} mealType
@@ -19,28 +19,27 @@ export function buildQRPayload(userId, userName, mealType) {
     userName,
     mealType,
     timestamp,
-    // Backend integration point — replace with server-signed token
     signature: `mock-sig-${timestamp}`
   };
 }
 
 export const attendanceService = {
-  /**
-   * Backend integration point
-   * @param {string} [userId]
-   */
+  /** GET /api/attendance/?user= */
   getHistory: async (userId) => {
     if (USE_MOCK) {
       await delay();
-      if (userId) return mockAttendance.filter((a) => a.userId === userId);
+      if (userId) {
+        return mockAttendance.filter((a) => String(a.userId) === String(userId));
+      }
       return [...mockAttendance];
     }
     const path = userId ? `/attendance/?user=${userId}` : '/attendance/';
-    return apiFetch(path);
+    const data = await apiFetch(path);
+    return normalizeAttendanceList(data);
   },
 
   /**
-   * Backend integration point
+   * POST /api/attendance/qr/
    * @param {string} userId
    * @param {string} userName
    * @param {string} [mealType]
@@ -53,28 +52,21 @@ export const attendanceService = {
       return JSON.stringify(buildQRPayload(userId, userName, active));
     }
 
-    const data = await apiFetch('/attendance/qr/', {
+    const payload = await apiFetch('/attendance/qr/', {
       method: 'POST',
       body: JSON.stringify({ user_id: userId, meal_type: active })
     });
-    return typeof data === 'string' ? data : JSON.stringify(data);
+    return JSON.stringify(payload);
   },
 
   /**
-   * Scanner verifies a scanned QR code.
-   * Backend integration point
+   * POST /api/attendance/verify/
    * @param {string} rawPayload
    */
   verifyScan: async (rawPayload) => {
     if (USE_MOCK) {
       await delay(600);
-      let parsed;
-      try {
-        parsed = JSON.parse(rawPayload);
-      } catch {
-        throw new Error('Invalid QR code format');
-      }
-
+      const parsed = parseQrPayload(rawPayload);
       const active = getCurrentMealWindow();
       if (!active) throw new Error('No meal session is active right now');
 
@@ -92,9 +84,20 @@ export const attendanceService = {
       };
     }
 
-    return apiFetch('/attendance/verify/', {
+    const payload = parseQrPayload(rawPayload);
+    const data = await apiFetch('/attendance/verify/', {
       method: 'POST',
-      body: JSON.stringify({ payload: rawPayload })
+      body: JSON.stringify({ payload })
     });
+
+    return {
+      success: data.success !== false,
+      user: {
+        id: String(data.user?.id ?? ''),
+        name: data.user?.name || 'Guest'
+      },
+      mealType: data.mealType,
+      record: data.record
+    };
   }
 };
