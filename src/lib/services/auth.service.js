@@ -67,8 +67,9 @@ export const authService = {
   },
 
   /** GET /api/session/ */
-  getActiveSession: async () => {
+  getActiveSession: async (userId) => {
     if (USE_MOCK) return { success: true, activeSession: null };
-    return apiFetch('/session/');
+    const path = userId ? `/session/?userId=${encodeURIComponent(userId)}` : '/session/';
+    return apiFetch(path);
   }
 };
