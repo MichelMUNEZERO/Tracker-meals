@@ -18,11 +18,15 @@ export const API_BASE_URL =
  */
 export async function apiFetch(path, options = {}) {
   const { token, headers: customHeaders, ...rest } = options;
+  const isFormData = typeof FormData !== 'undefined' && rest.body instanceof FormData;
 
   const headers = {
-    'Content-Type': 'application/json',
     ...(customHeaders || {})
   };
+
+  if (!isFormData && !headers['Content-Type'] && !headers['content-type']) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
