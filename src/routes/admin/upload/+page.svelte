@@ -44,8 +44,9 @@
 
         // Validate headers if needed
         const headers = Object.keys(data[0] || {});
-        const required = ['id', 'name', 'email'];
-        const missing = required.filter(h => !headers.some(head => head.toLowerCase().includes(h)));
+        const required = ['name', 'email', 'phone', 'registration_number'];
+        const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const missing = required.filter((h) => !headers.some((head) => normalize(head).includes(normalize(h))));
         
         if (missing.length > 0) {
           toastStore.warn(`Warning: Missing columns: ${missing.join(', ')}`);
@@ -99,12 +100,12 @@
 
     processing = true;
     try {
-      const users = data.map(normalizeRow);
       const result = await usersService.bulkImport({
-        users,
+        file,
         access: mealAccess,
         daysRemaining: 30,
-        totalDays: 30
+        totalDays: 30,
+        previewCount: data.length
       });
 
       const created = result.created ?? 0;
@@ -143,15 +144,15 @@
           <div class="checkbox-group">
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.breakfast} />
-              <span>Breakfast (06:00-11:00)</span>
+              <span>Breakfast (06:00-11:50)</span>
             </label>
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.lunch} />
-              <span>Lunch (12:00-15:00)</span>
+              <span>Lunch (12:00-17:30)</span>
             </label>
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.dinner} />
-              <span>Dinner (19:00-22:00)</span>
+              <span>Dinner (18:00-22:00)</span>
             </label>
           </div>
         </div>
@@ -173,7 +174,7 @@
             <Upload size={48} />
           </div>
           <h3>Click or drag file to upload</h3>
-          <p>Columns: ID Number, Full Name, Email, Phone/Reg Number</p>
+          <p>Columns: Full Name, Email, Phone, Registration Number</p>
           <input 
             type="file" 
             id="fileInput" 
@@ -195,13 +196,13 @@
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>id:</strong> Unique ID number</p>
+            <p><strong>name:</strong> Full name</p>
           </div>
           <div class="inst-item">
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>name:</strong> Full Names</p>
+            <p><strong>registration_number:</strong> Registration number</p>
           </div>
           <div class="inst-item">
             <span class="check">
@@ -213,7 +214,13 @@
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>phone:</strong> Phone or Reg number</p>
+            <p><strong>phone:</strong> Phone number</p>
+          </div>
+          <div class="inst-item">
+            <span class="check">
+              <Check size={18} />
+            </span>
+            <p><strong>registration_number:</strong> Registration number</p>
           </div>
         </div>
       </Card>
