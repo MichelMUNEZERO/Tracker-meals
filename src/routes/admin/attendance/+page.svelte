@@ -2,13 +2,17 @@
   import { onMount } from 'svelte';
   import { attendanceService } from '$lib/services/attendance.service.js';
   import Card from '$lib/components/Card.svelte';
+  import Pagination from '$lib/components/Pagination.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
   import * as XLSX from 'xlsx';
   import { Search, Download, Calendar, Clock } from 'lucide-svelte';
+  import { paginate } from '$lib/utils/helpers.js';
 
   let logs = $state([]);
   let loading = $state(true);
   let searchQuery = $state('');
+  let page = $state(1);
+  const pageSize = 5;
 
   onMount(async () => {
     try {
@@ -28,6 +32,17 @@
         log.date.includes(searchQuery)
     )
   );
+
+  const pagedLogs = $derived(paginate(filteredLogs, page, pageSize));
+
+  $effect(() => {
+    if (page > pagedLogs.totalPages) {
+      page = pagedLogs.totalPages;
+    }
+    if (page < 1) {
+      page = 1;
+    }
+  });
 
   function exportToExcel() {
     const worksheet = XLSX.utils.json_to_sheet(filteredLogs);
@@ -65,7 +80,12 @@
     <div class="data-toolbar">
       <div class="search-field">
         <Search size={18} />
-        <input type="search" placeholder="Search name, meal, or date…" bind:value={searchQuery} />
+        <input
+          type="search"
+          placeholder="Search name, meal, or date…"
+          bind:value={searchQuery}
+          oninput={() => (page = 1)}
+        />
       </div>
       <span class="toolbar-meta">{filteredLogs.length} records</span>
     </div>
@@ -76,7 +96,7 @@
       <p class="data-empty">No records found.</p>
     {:else}
       <ul class="data-cards">
-        {#each filteredLogs as log}
+        {#each pagedLogs.items as log}
           <li class="data-card">
             <div class="data-card-head">
               <div>
@@ -109,7 +129,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each filteredLogs as log}
+            {#each pagedLogs.items as log}
               <tr>
                 <td class="cell-title">{log.userName}</td>
                 <td>{log.date}</td>
@@ -121,6 +141,14 @@
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        bind:page
+        totalPages={pagedLogs.totalPages}
+        total={pagedLogs.total}
+        start={pagedLogs.start}
+        end={pagedLogs.end}
+      />
     {/if}
   </Card>
 </div>
