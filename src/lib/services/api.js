@@ -47,7 +47,10 @@ export async function apiFetch(path, options = {}) {
     let message = `Request failed (${response.status})`;
     try {
       const body = await response.json();
-      message = body.detail || body.message || body.error || message;
+      const detail = body.detail;
+      if (typeof detail === 'string') message = detail;
+      else if (Array.isArray(detail)) message = detail.join(' ');
+      else message = body.message || body.error || message;
     } catch {
       /* use default message */
     }
