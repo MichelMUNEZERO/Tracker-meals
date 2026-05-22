@@ -10,13 +10,55 @@ function delay(ms = 400) {
 
 export const usersService = {
   /** GET /api/users/ */
-  getAll: async () => {
+  getAll: async (filters = {}) => {
     if (USE_MOCK) {
       await delay();
-      return [...mockUsersStore];
+      let result = [...mockUsersStore];
+      if (filters.role) {
+        result = result.filter((user) => String(user.role).toLowerCase() === String(filters.role).toLowerCase());
+      }
+      if (filters.status) {
+        result = result.filter((user) => String(user.status).toLowerCase() === String(filters.status).toLowerCase());
+      }
+      return result;
     }
-    const data = await apiFetch('/users/');
+    const params = new URLSearchParams();
+    if (filters.role) params.set('role', filters.role);
+    if (filters.status) params.set('status', filters.status);
+    const query = params.toString();
+    const data = await apiFetch(query ? `/users/?${query}` : '/users/');
     return normalizeUsersList(data);
+  },
+
+  /** POST /api/users/create/ */
+  createUser: async (payload) => {
+    if (USE_MOCK) {
+      await delay();
+      const created = {
+        id: String(Date.now()),
+        name: payload.name,
+        email: payload.email,
+        phone: payload.phone || '',
+        registration_number: payload.registration_number || '',
+        role: payload.role || 'user',
+        status: payload.status || 'Active',
+        plan: 'B/L',
+        mealPlan: {
+          breakfast: true,
+          lunch: true,
+          dinner: false,
+          daysRemaining: 30,
+          totalDays: 30
+        }
+      };
+      mockUsersStore = [created, ...mockUsersStore];
+      return created;
+    }
+    const data = await apiFetch('/users/create/', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return normalizeUser(data.user || data);
   },
 
   /** GET /api/users/:id/ */
@@ -112,11 +154,28 @@ export const usersService = {
   bulkImport: async (payload) => {
     if (USE_MOCK) {
       await delay(1200);
-      return { success: true, created: payload.users?.length ?? 0, skipped: 0, errors: [] };
+      return {
+        success: true,
+        created: payload.previewCount ?? payload.users?.length ?? 0,
+        skipped: 0,
+        errors: []
+      };
     }
+    const formData = new FormData();
+    const file = payload.file;
+
+    if (!file) {
+      throw new Error('A spreadsheet file is required for bulk import');
+    }
+
+    formData.append('file', file);
+    if (payload.access) formData.append('access', JSON.stringify(payload.access));
+    if (payload.daysRemaining != null) formData.append('daysRemaining', String(payload.daysRemaining));
+    if (payload.totalDays != null) formData.append('totalDays', String(payload.totalDays));
+
     return apiFetch('/users/bulk-import/', {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: formData
     });
   }
 };
