@@ -100,10 +100,11 @@
         <div class="mock-qr">
           <QrCode size={120} strokeWidth={1.25} />
         </div>
-        <p class="mock-label">Live QR · refreshes every minute</p>
+        <p class="mock-label">Live QR · refreshes every 30 seconds</p>
         <ul class="mock-stats">
-          <li><CheckCircle2 size={16} /> Breakfast 07:00–09:30</li>
-          <li><CheckCircle2 size={16} /> Lunch 12:30–14:30</li>
+          <li><CheckCircle2 size={16} /> Breakfast 06:00–11:50</li>
+          <li><CheckCircle2 size={16} /> Lunch 12:00–17:30</li>
+          <li><CheckCircle2 size={16} /> Dinner 18:00–22:00</li>
         </ul>
       </div>
     </section>
