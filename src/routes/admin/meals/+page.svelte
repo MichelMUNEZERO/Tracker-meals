@@ -81,15 +81,15 @@
       <div class="checks">
         <label class="check">
           <input type="checkbox" bind:checked={plan.breakfast} />
-          Breakfast (07:00–09:30)
+          Breakfast (06:00–11:50)
         </label>
         <label class="check">
           <input type="checkbox" bind:checked={plan.lunch} />
-          Lunch (12:30–14:30)
+          Lunch (12:00–17:30)
         </label>
         <label class="check">
           <input type="checkbox" bind:checked={plan.dinner} />
-          Dinner (19:30–21:30)
+          Dinner (18:00–22:00)
         </label>
       </div>
 
