@@ -60,6 +60,15 @@
       });
   }
 
+  function formatMealWindow(meal) {
+    if (!meal) return '';
+    const sh = String(meal.startHour).padStart(2, '0');
+    const sm = String(meal.startMinute ?? 0).padStart(2, '0');
+    const eh = String(meal.endHour).padStart(2, '0');
+    const em = String(meal.endMinute ?? 0).padStart(2, '0');
+    return `${sh}:${sm}–${eh}:${em}`;
+  }
+
   async function handleScan() {
     if (!scanInput || processing) return;
     processing = true;
@@ -97,7 +106,7 @@
   <div class="session-banner" class:active={!!activeMeal}>
     <Clock size={18} />
     {#if activeMeal}
-      <span>Active: <strong>{activeMeal.type}</strong> ({activeMeal.start}:00–{activeMeal.end}:00)</span>
+      <span>Active: <strong>{activeMeal.type}</strong> ({formatMealWindow(activeMeal)})</span>
     {:else}
       <span>No meal window active right now</span>
     {/if}
