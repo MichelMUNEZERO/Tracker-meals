@@ -4,26 +4,53 @@
   import { toastStore } from '$lib/stores/toast.js';
   import Card from '$lib/components/Card.svelte';
   import Modal from '$lib/components/Modal.svelte';
+  import Pagination from '$lib/components/Pagination.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
   import { Search, UserPlus, Edit2, KeyRound, Loader2 } from 'lucide-svelte';
+  import { paginate } from '$lib/utils/helpers.js';
 
   let users = $state([]);
   let loading = $state(true);
   let searchQuery = $state('');
+  let roleFilter = $state('');
+  let statusFilter = $state('');
+  let page = $state(1);
+  const pageSize = 5;
+  let createOpen = $state(false);
+  let createUser = $state(defaultCreateUser());
+  let creating = $state(false);
   let editOpen = $state(false);
   let editUser = $state(null);
   let saving = $state(false);
   let resetLoading = $state(null);
 
-  onMount(async () => {
+  function defaultCreateUser() {
+    return {
+      name: '',
+      email: '',
+      password: '',
+      phone: '',
+      registration_number: '',
+      role: 'user',
+      status: 'Active'
+    };
+  }
+
+  async function loadUsers() {
+    loading = true;
     try {
-      users = await usersService.getAll();
+      users = await usersService.getAll({
+        role: roleFilter || undefined,
+        status: statusFilter || undefined
+      });
     } catch (err) {
       toastStore.error(err.message || 'Failed to load users');
     } finally {
       loading = false;
     }
-  });
+  }
+
+  onMount(loadUsers);
 
   const filteredUsers = $derived(
     users.filter(
@@ -32,6 +59,17 @@
         u.email.toLowerCase().includes(searchQuery.toLowerCase())
     )
   );
+
+  const pagedUsers = $derived(paginate(filteredUsers, page, pageSize));
+
+  $effect(() => {
+    if (page > pagedUsers.totalPages) {
+      page = pagedUsers.totalPages;
+    }
+    if (page < 1) {
+      page = 1;
+    }
+  });
 
   function openEdit(user) {
     editUser = { ...user };
@@ -45,7 +83,8 @@
       const updated = await usersService.update(editUser.id, {
         name: editUser.name,
         email: editUser.email,
-        status: editUser.status
+        status: editUser.status,
+        role: editUser.role
       });
       users = users.map((u) => (u.id === updated.id ? { ...u, ...updated } : u));
       toastStore.success('User updated');
@@ -68,6 +107,31 @@
       resetLoading = null;
     }
   }
+
+  function openCreate() {
+    createUser = defaultCreateUser();
+    createOpen = true;
+  }
+
+  async function saveCreate() {
+    creating = true;
+    try {
+      const created = await usersService.createUser(createUser);
+      users = [created, ...users];
+      toastStore.success('User created');
+      createOpen = false;
+      createUser = defaultCreateUser();
+    } catch (err) {
+      toastStore.error(err.message || 'Could not create user');
+    } finally {
+      creating = false;
+    }
+  }
+
+  async function applyFilters() {
+    page = 1;
+    await loadUsers();
+  }
 </script>
 
 <svelte:head>
@@ -81,7 +145,7 @@
       <p>Manage members, status, and password resets.</p>
     </div>
     <div class="page-actions">
-      <button type="button" class="btn btn-primary" disabled title="Available after API integration">
+      <button type="button" class="btn btn-primary" onclick={openCreate}>
         <UserPlus size={18} />
         Add user
       </button>
@@ -90,11 +154,47 @@
 
   <Card>
     <div class="data-toolbar">
-      <div class="search-field">
-        <Search size={18} />
-        <input type="search" placeholder="Search name or email…" bind:value={searchQuery} />
+      <div class="toolbar-search-row">
+        <div class="search-field">
+          <Search size={18} />
+          <input
+            type="search"
+            placeholder="Search name or email…"
+            bind:value={searchQuery}
+            oninput={() => (page = 1)}
+          />
+        </div>
       </div>
-      <span class="toolbar-meta">{filteredUsers.length} users</span>
+      <div class="toolbar-filter-row">
+        <div class="toolbar-filters">
+          <select
+            class="input input-sm"
+            bind:value={roleFilter}
+            onchange={() => {
+              page = 1;
+              applyFilters();
+            }}
+          >
+            <option value="">All roles</option>
+            <option value="admin">Admin</option>
+            <option value="scanner">Scanner</option>
+            <option value="user">User</option>
+          </select>
+          <select
+            class="input input-sm"
+            bind:value={statusFilter}
+            onchange={() => {
+              page = 1;
+              applyFilters();
+            }}
+          >
+            <option value="">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <span class="toolbar-meta">{filteredUsers.length} users</span>
+      </div>
     </div>
 
     {#if loading}
@@ -104,7 +204,7 @@
     {:else}
       <!-- Mobile: stacked cards -->
       <ul class="data-cards">
-        {#each filteredUsers as user}
+        {#each pagedUsers.items as user}
           <li class="data-card">
             <div class="data-card-head">
               <div>
@@ -141,7 +241,7 @@
 
       <!-- Desktop: table -->
       <div class="data-table-wrap">
-        <table class="data-table">
+        <table class="data-table users-table">
           <thead>
             <tr>
               <th>Member</th>
@@ -151,7 +251,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each filteredUsers as user}
+            {#each pagedUsers.items as user}
               <tr>
                 <td>
                   <p class="cell-title">{user.name}</p>
@@ -184,6 +284,14 @@
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        bind:page
+        totalPages={pagedUsers.totalPages}
+        total={pagedUsers.total}
+        start={pagedUsers.start}
+        end={pagedUsers.end}
+      />
     {/if}
   </Card>
 </div>
@@ -206,6 +314,14 @@
           <option value="Inactive">Inactive</option>
         </select>
       </div>
+      <div class="field">
+        <label class="label" for="role">Role</label>
+        <select id="role" class="input" bind:value={editUser.role}>
+          <option value="user">User</option>
+          <option value="scanner">Scanner</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" onclick={() => (editOpen = false)}>Cancel</button>
         <button type="submit" class="btn btn-primary" disabled={saving}>
@@ -214,6 +330,54 @@
       </div>
     </form>
   {/if}
+</Modal>
+
+<Modal bind:open={createOpen} title="Add user" onclose={() => (createUser = defaultCreateUser())}>
+  <form class="edit-form" onsubmit={(e) => { e.preventDefault(); saveCreate(); }}>
+    <div class="field">
+      <label class="label" for="create-name">Name</label>
+      <input id="create-name" class="input" bind:value={createUser.name} required />
+    </div>
+    <div class="field">
+      <label class="label" for="create-email">Email</label>
+      <input id="create-email" type="email" class="input" bind:value={createUser.email} required />
+    </div>
+    <div class="field">
+      <label class="label" for="create-password">Password</label>
+      <input id="create-password" type="password" class="input" bind:value={createUser.password} required minlength={8} />
+    </div>
+    <div class="field">
+      <label class="label" for="create-phone">Phone</label>
+      <input id="create-phone" class="input" bind:value={createUser.phone} />
+    </div>
+    <div class="field">
+      <label class="label" for="create-reg">Registration number</label>
+      <input id="create-reg" class="input" bind:value={createUser.registration_number} />
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label class="label" for="create-role">Role</label>
+        <select id="create-role" class="input" bind:value={createUser.role}>
+          <option value="user">User</option>
+          <option value="scanner">Scanner</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="create-status">Status</label>
+        <select id="create-status" class="input" bind:value={createUser.status}>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick={() => (createOpen = false)}>Cancel</button>
+      <button type="submit" class="btn btn-primary" disabled={creating}>
+        {#if creating}<Loader2 size={16} class="spin" />{:else}Create{/if}
+      </button>
+    </div>
+  </form>
 </Modal>
 
 <style>
@@ -227,9 +391,70 @@
     color: var(--color-text-muted);
   }
 
+  .toolbar-search-row,
+  .toolbar-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .toolbar-search-row {
+    margin-bottom: 0.75rem;
+  }
+
+  .toolbar-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .toolbar-filters {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.625rem;
+    width: auto;
+    min-width: 0;
+  }
+
+  .toolbar-filters .input {
+    width: auto;
+    min-width: 8.5rem;
+  }
+
   .plan-tag {
     font-weight: 600;
     font-size: 0.875rem;
+  }
+
+  .users-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  .users-table th:nth-child(1),
+  .users-table td:nth-child(1) {
+    width: 46%;
+  }
+
+  .users-table th:nth-child(2),
+  .users-table td:nth-child(2) {
+    width: 18%;
+  }
+
+  .users-table th:nth-child(3),
+  .users-table td:nth-child(3) {
+    width: 16%;
+  }
+
+  .users-table th:nth-child(4),
+  .users-table td:nth-child(4) {
+    width: 20%;
   }
 
   .table-actions {
@@ -255,5 +480,17 @@
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    .field-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
