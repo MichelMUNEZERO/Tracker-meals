@@ -1,5 +1,6 @@
 <script>
   import { toastStore } from '$lib/stores/toast.js';
+  import { usersService } from '$lib/services/users.service.js';
   import Card from '$lib/components/Card.svelte';
   import * as XLSX from 'xlsx';
   import { Upload, FileSpreadsheet, Check, X, AlertCircle, Loader2 } from 'lucide-svelte';
@@ -60,21 +61,66 @@
     reader.readAsBinaryString(f);
   }
 
-  async function uploadData() {
-    processing = true;
-    const payload = {
-      users: data,
-      access: mealAccess
+  function normalizeRow(row) {
+    const keys = Object.keys(row || {});
+    const find = (...aliases) => {
+      const key = keys.find((k) =>
+        aliases.some((a) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === a)
+      );
+      return key ? String(row[key] ?? '').trim() : '';
     };
 
-    // Backend integration point — POST /api/users/bulk-import/
-    console.log('Uploading payload:', payload);
+    const id = find('id', 'pk', 'userid', 'sourceid');
+    const name = find('name', 'fullname');
+    const email = find('email', 'emailaddress');
+    const phone = find('phone', 'phonenumber', 'mobile', 'telephone');
+    const registration_number = find(
+      'registrationnumber',
+      'registrationno',
+      'regno',
+      'regno',
+      'id'
+    );
 
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    toastStore.success('Users imported and permissions set!');
-    data = [];
-    file = null;
-    processing = false;
+    return {
+      name,
+      email,
+      phone: phone || '0000000000',
+      registration_number: registration_number || id || email.split('@')[0] || `REG-${Date.now()}`,
+      access: mealAccess
+    };
+  }
+
+  async function uploadData() {
+    if (!data.length) {
+      toastStore.error('No rows to import');
+      return;
+    }
+
+    processing = true;
+    try {
+      const users = data.map(normalizeRow);
+      const result = await usersService.bulkImport({
+        users,
+        access: mealAccess,
+        daysRemaining: 30,
+        totalDays: 30
+      });
+
+      const created = result.created ?? 0;
+      const skipped = result.skipped ?? 0;
+      if (result.errors?.length) {
+        toastStore.warn(`Imported ${created} users, ${skipped} skipped. Check server errors.`);
+      } else {
+        toastStore.success(`Imported ${created} users successfully`);
+      }
+      data = [];
+      file = null;
+    } catch (err) {
+      toastStore.error(err.message || 'Import failed');
+    } finally {
+      processing = false;
+    }
   }
 </script>
 

@@ -101,7 +101,7 @@
 
     {#if import.meta.env.DEV}
       <p class="dev-note">
-        Dev tip: mock accounts are listed in the project README.
+        Dev tip: API accounts — admin@trackers.com / admin123, michel@example.com / password, scanner@trackers.com / scanner123
       </p>
     {/if}
   </div>

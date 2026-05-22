@@ -1,11 +1,24 @@
 <script>
+  import { onMount } from 'svelte';
   import { authStore } from '$lib/stores/auth.js';
+  import { mealsService } from '$lib/services/meals.service.js';
   import Card from '$lib/components/Card.svelte';
   import { progressPercent } from '$lib/utils/helpers.js';
   import { Coffee, Utensils, Moon, Clock, Calendar, CheckCircle2 } from 'lucide-svelte';
 
   const user = $derived($authStore.user);
-  const plan = $derived(user?.mealPlan);
+  let fetchedPlan = $state(null);
+  const plan = $derived(user?.mealPlan ?? fetchedPlan);
+
+  onMount(async () => {
+    const u = $authStore.user;
+    if (!u?.id || u.mealPlan) return;
+    try {
+      fetchedPlan = await mealsService.getPlanForUser(u.id);
+    } catch {
+      /* dashboard shows without plan block */
+    }
+  });
   const progress = $derived(
     plan ? progressPercent(plan.daysRemaining, plan.totalDays) : 0
   );
