@@ -1,4 +1,5 @@
 import { apiFetch, USE_MOCK } from './api.js';
+import { unwrapMealPlan } from './api-helpers.js';
 import { mockUser } from './mock-data.js';
 
 function delay(ms = 400) {
@@ -13,35 +14,43 @@ const mockMealPlans = {
 };
 
 export const mealsService = {
-  /** Backend integration point */
+  /** GET /api/users/:id/meal-plan/ */
   getPlanForUser: async (userId) => {
     if (USE_MOCK) {
       await delay();
-      return mockMealPlans[userId] || {
-        breakfast: false,
-        lunch: false,
-        dinner: false,
-        daysRemaining: 0,
-        totalDays: 30
-      };
+      return (
+        mockMealPlans[userId] || {
+          breakfast: false,
+          lunch: false,
+          dinner: false,
+          daysRemaining: 0,
+          totalDays: 30
+        }
+      );
     }
-    return apiFetch(`/users/${userId}/meal-plan/`);
+    const data = await apiFetch(`/users/${userId}/meal-plan/`);
+    const plan = unwrapMealPlan(data);
+    if (!plan) throw new Error('Invalid meal plan response');
+    return plan;
   },
 
-  /** Backend integration point */
+  /** PUT /api/users/:id/meal-plan/ */
   updatePlanForUser: async (userId, plan) => {
     if (USE_MOCK) {
       await delay();
       mockMealPlans[userId] = { ...mockMealPlans[userId], ...plan };
       return mockMealPlans[userId];
     }
-    return apiFetch(`/users/${userId}/meal-plan/`, {
+    const data = await apiFetch(`/users/${userId}/meal-plan/`, {
       method: 'PUT',
       body: JSON.stringify(plan)
     });
+    const updated = unwrapMealPlan(data);
+    if (!updated) throw new Error('Invalid meal plan response');
+    return updated;
   },
 
-  /** Backend integration point */
+  /** GET /api/meal-plans/ */
   getAllPlans: async () => {
     if (USE_MOCK) {
       await delay();
