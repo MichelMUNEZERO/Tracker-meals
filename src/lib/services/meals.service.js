@@ -42,7 +42,7 @@ export const mealsService = {
       return mockMealPlans[userId];
     }
     const data = await apiFetch(`/users/${userId}/meal-plan/`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(plan)
     });
     const updated = unwrapMealPlan(data);
