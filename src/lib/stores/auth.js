@@ -101,7 +101,7 @@ export const authStore = {
       if (!shouldLogout && !USE_MOCK) {
         try {
           const { authService } = await import('$lib/services/auth.service.js');
-          const data = await authService.getActiveSession();
+          const data = await authService.getActiveSession(state.user.id);
           if (data?.activeSession && data.activeSession !== state.sessionId) {
             shouldLogout = true;
           }
