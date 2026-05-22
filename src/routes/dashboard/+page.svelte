@@ -73,7 +73,7 @@
         <article class="meal-item" class:inactive={!plan.breakfast}>
           <Coffee size={22} />
           <h3>Breakfast</h3>
-          <p><Clock size={14} /> 07:00 – 09:30</p>
+          <p><Clock size={14} /> 06:00 – 11:50</p>
           <span class="meal-badge">{plan.breakfast ? 'Included' : 'Not included'}</span>
         </article>
       </Card>
@@ -81,7 +81,7 @@
         <article class="meal-item" class:inactive={!plan.lunch}>
           <Utensils size={22} />
           <h3>Lunch</h3>
-          <p><Clock size={14} /> 12:30 – 14:30</p>
+          <p><Clock size={14} /> 12:00 – 17:30</p>
           <span class="meal-badge">{plan.lunch ? 'Included' : 'Not included'}</span>
         </article>
       </Card>
@@ -89,7 +89,7 @@
         <article class="meal-item" class:inactive={!plan.dinner}>
           <Moon size={22} />
           <h3>Dinner</h3>
-          <p><Clock size={14} /> 19:30 – 21:30</p>
+          <p><Clock size={14} /> 18:00 – 22:00</p>
           <span class="meal-badge">{plan.dinner ? 'Included' : 'Not included'}</span>
         </article>
       </Card>
