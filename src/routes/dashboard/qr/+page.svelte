@@ -15,6 +15,13 @@
   /** @type {ReturnType<typeof setInterval> | undefined} */
   let timer;
 
+  function formatMealWindow(meal) {
+    if (!meal) return '';
+    const startMinute = String(meal.startMinute ?? 0).padStart(2, '0');
+    const endMinute = String(meal.endMinute ?? 0).padStart(2, '0');
+    return `${String(meal.startHour).padStart(2, '0')}:${startMinute}–${String(meal.endHour).padStart(2, '0')}:${endMinute}`;
+  }
+
   async function generateNewQR() {
     const user = $authStore.user;
     if (!user) return;
@@ -67,7 +74,7 @@
     <h1>Meal access QR</h1>
     <p>
       {#if activeMeal}
-        Present this code for <strong>{activeMeal.type}</strong> ({activeMeal.start}:00–{activeMeal.end}:00).
+        Present this code for <strong>{activeMeal.type}</strong> ({formatMealWindow(activeMeal)}).
       {:else}
         No meal window is active right now. Your code will refresh when a session starts.
       {/if}
