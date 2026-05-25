@@ -7,7 +7,7 @@
    * @typedef {{ name: string, path: string, icon: import('svelte').Component }}
    */
   let {
-    brand = 'Meal Trackers',
+    brand = 'Michel Events',
     brandInitial = 'M',
     navItems = [],
     userName = '',
