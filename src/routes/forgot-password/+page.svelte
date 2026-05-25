@@ -30,7 +30,7 @@
 </script>
 
 <svelte:head>
-  <title>Reset password — Meal Trackers</title>
+  <title>Reset password — Michel Events</title>
 </svelte:head>
 
 <div class="auth-page">
