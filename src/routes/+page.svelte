@@ -1,468 +1,1787 @@
 <script>
-  /**
-   * Public landing page (home route: /)
-   *
-   * - Visitors see product info and a link to sign in.
-   * - Logged-in users are sent to their dashboard automatically.
-   */
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import { authStore } from '$lib/stores/auth.js';
-  import {
-    UtensilsCrossed,
-    QrCode,
-    Users,
-    ScanLine,
-    ArrowRight,
-    CheckCircle2
-  } from 'lucide-svelte';
-  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+    import { browser } from '$app/environment';
+    import { themeStore } from '$lib/stores/theme.js';
+    import {
+      Menu,
+      X,
+      SunMoon,
+      LogIn,
+      X as CloseIcon
+    } from 'lucide-svelte';
 
-  // If someone is already signed in, skip the marketing page
-  onMount(() => {
-    if (!$authStore.isAuthenticated) return;
+    const serviceItems = [
+      {
+        title: 'Delivery Service',
+        image: "https://kamutaltd.vercel.app/Photo/Service's%20photo/Delivery%20Services%20photo.jpg",
+        description:
+          'Fresh, delicious meals delivered right to your doorstep. Perfect for corporate events and private gatherings.'
+      },
+      {
+        title: 'Wedding Catering',
+        image: "https://kamutaltd.vercel.app/Photo/Service's%20photo/Wedding%20Catering.jpg",
+        description: 'Make your special day unforgettable with our exquisite wedding catering services.'
+      },
+      {
+        title: 'Small Parties',
+        image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80',
+        description: 'Perfect catering solutions for intimate gatherings and small celebrations.'
+      },
+      {
+        title: 'Corporate Events',
+        image: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80',
+        description: 'Professional catering services for business meetings and corporate events.'
+      },
+      {
+        title: 'Meeting Catering',
+        image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80',
+        description: 'Keep your team energized with our professional meeting catering services.'
+      },
+      {
+        title: 'Fine Dining',
+        image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80',
+        description: 'Experience the art of fine dining with our premium catering services.'
+      }
+    ];
 
-    if ($authStore.role === 'admin') goto('/admin');
-    else if ($authStore.role === 'scanner') goto('/scanner');
-    else goto('/dashboard');
-  });
+    const teamItems = [
+      {
+        name: 'waiters',
+        role: 'Service Staff',
+        image: "https://kamutaltd.vercel.app/Photo/Photo's%20Team/WhatsApp%20Image%202025-11-18%20at%2011.18.28_f9dc515c.jpg"
+      },
+      {
+        name: 'Mind Master',
+        role: 'Owner',
+        image: "https://kamutaltd.vercel.app/Photo/Photo's%20Team/WhatsApp%20Image%202025-11-18%20at%2011.18.42_82541c8f.jpg"
+      },
+      {
+        name: 'Chef',
+        role: 'Head Chef',
+        image: "https://kamutaltd.vercel.app/Photo/Photo's%20Team/WhatsApp%20Image%202025-11-18%20at%2011.18.42_885f654a.jpg"
+      },
+      {
+        name: 'Cleaning Staff',
+        role: 'Janitorial Team',
+        image: "https://kamutaltd.vercel.app/Photo/Photo's%20Team/WhatsApp%20Image%202025-11-18%20at%2011.18.43_9960b09c.jpg"
+      }
+    ];
 
-  const features = [
-    {
-      title: 'QR meal access',
-      description: 'Members generate a short-lived QR code on their phone and show it at the counter.',
-      icon: QrCode
-    },
-    {
-      title: 'Admin control',
-      description: 'Manage users, meal packages, attendance logs, and bulk imports from one place.',
-      icon: Users
-    },
-    {
-      title: 'Fast scanning',
-      description: 'Staff scan codes with a camera and see instant granted or denied feedback.',
-      icon: ScanLine
+    const aboutBullets = [
+      'Experienced and professional team',
+      'Fresh, high-quality ingredients',
+      'Customized menu options',
+      'Exceptional customer service',
+      'Competitive pricing'
+    ];
+
+    const clientLogos = [
+      {
+        alt: 'Discovery School',
+        src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/Discovery%20School%20logo.jpg"
+      },
+      { alt: 'FAO', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/logo%20FAO.png" },
+      { alt: 'PAM', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/LOGO-PAM-300x151.jpg" },
+      {
+        alt: 'University of Rwanda',
+        src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/portrait_ur_logo.jpg"
+      },
+      { alt: 'REG', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/REG%20LOGO.png" },
+      { alt: 'UNDP', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/UNDP%20LOGO.png" }
+    ];
+
+    const galleryItems = [
+      {
+        title: 'Corporate Lunch Setup',
+        image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80'
+      },
+      {
+        title: 'Wedding Table Service',
+        image: 'https://images.unsplash.com/photo-1529543544282-51f2b7b8a5c2?auto=format&fit=crop&w=1200&q=80'
+      },
+      {
+        title: 'Event Buffet',
+        image: 'https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=1200&q=80'
+      },
+      {
+        title: 'Chef Presentation',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80'
+      },
+      {
+        title: 'Dessert Service',
+        image: 'https://images.unsplash.com/photo-1481833761820-0509d3217039?auto=format&fit=crop&w=1200&q=80'
+      },
+      {
+        title: 'Serving Team',
+        image: "https://kamutaltd.vercel.app/Photo/Photo's%20Team/WhatsApp%20Image%202025-11-18%20at%2011.18.28_f9dc515c.jpg"
+      }
+    ];
+
+    let menuOpen = $state(false);
+    let mapOpen = $state(false);
+    let lightboxItem = $state(null);
+    let contactName = $state('');
+    let contactEmail = $state('');
+    let contactSubject = $state('');
+    let contactMessage = $state('');
+
+    const emailAddress = 'delishkamuta@gmail.com';
+
+    function closeMenu() {
+      menuOpen = false;
     }
-  ];
 
-  const steps = [
-    'Admin uploads members and sets breakfast, lunch, or dinner access.',
-    'Members open the app and display their QR code during meal hours.',
-    'Scanner staff verify attendance; logs are available for export.'
-  ];
-</script>
+    function toggleMenu() {
+      menuOpen = !menuOpen;
+    }
 
-<svelte:head>
-  <title>Meal Trackers — Simple meal access for your organization</title>
-  <meta
-    name="description"
-    content="QR-based meal tracking for schools, camps, and workplaces. Easy for members, clear for admins."
-  />
-</svelte:head>
+    function makeMailto() {
+      const subject = encodeURIComponent(
+        contactSubject || 'Catering inquiry from Michel Events website'
+      );
+      const body = encodeURIComponent(
+        [
+          `Name: ${contactName || 'N/A'}`,
+          `Email: ${contactEmail || 'N/A'}`,
+          '',
+          contactMessage || 'Hello, I would like to book your catering services.'
+        ].join('\n')
+      );
 
-<div class="landing">
-  <!-- Top navigation: stays visible while scrolling -->
-  <header class="top-nav">
-    <a href="/" class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <UtensilsCrossed size={22} />
-      </span>
-      <span>Meal Trackers</span>
-    </a>
-    <nav class="nav-links" aria-label="Main">
-      <ThemeToggle compact />
-      <a href="#features">Features</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="/login" class="btn btn-primary nav-cta">Sign in</a>
-    </nav>
-  </header>
+      return `mailto:${emailAddress}?subject=${subject}&body=${body}`;
+    }
 
-  <main>
-    <!-- Hero: first thing visitors read -->
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Meal access made simple</p>
-        <h1>Track meals with QR codes your team can actually use</h1>
-        <p class="lead">
-          Meal Trackers helps organizations manage who can eat breakfast, lunch, or dinner—without
-          paper lists or long queues. Built as a modern web app you can connect to your own API later.
-        </p>
-        <div class="hero-actions">
-          <a href="/login" class="btn btn-primary">
-            Get started
-            <ArrowRight size={18} />
+    function makeWhatsAppLink() {
+      const text = encodeURIComponent(
+        [
+          contactSubject || 'Catering inquiry',
+          contactName ? `Name: ${contactName}` : null,
+          contactEmail ? `Email: ${contactEmail}` : null,
+          contactMessage || 'Hello, I would like to chat about catering services.'
+        ]
+          .filter(Boolean)
+          .join('\n')
+      );
+
+      return `https://wa.me/qr/CUQINPFSCEHSN1?text=${text}`;
+    }
+
+    function openMailClient() {
+      if (!browser) return;
+      window.location.href = makeMailto();
+    }
+
+    function openWhatsAppChat() {
+      if (!browser) return;
+      window.open(makeWhatsAppLink(), '_blank', 'noopener,noreferrer');
+    }
+
+    function openClientLink(index) {
+      const socialLinks = [
+        'https://www.facebook.com/profile.php?id=61568564767283',
+        'https://www.instagram.com/kamuta_ltd?igsh=eGFlYnAzY3hneXVl',
+        'https://x.com/KamutaLtd?t=mEMRo0_6QsFNGqRvOC84Rw&s=09',
+        'https://wa.me/qr/CUQINPFSCEHSN1',
+        'https://www.tiktok.com/@kamuta_ltd?_t=ZM-8sZ9j8wkRmq&_r=1'
+      ];
+
+      if (!browser) return;
+      window.open(socialLinks[index], '_blank', 'noopener,noreferrer');
+    }
+
+    function submitContact(event) {
+      event.preventDefault();
+      openMailClient();
+    }
+
+    function stopLightboxClick(event) {
+      event.stopPropagation();
+    }
+
+    function handleLightboxKeydown(event) {
+      if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        lightboxItem = null;
+      }
+    }
+
+    $effect(() => {
+      if (!browser) return;
+      document.body.classList.toggle('mobile-menu-open', menuOpen);
+      return () => document.body.classList.remove('mobile-menu-open');
+    });
+  </script>
+
+  <svelte:head>
+    <title>Michel Events</title>
+    <meta
+      name="description"
+          content="Michel Events catering services in Kigali, Rwanda. Book delivery, weddings, corporate events, and private celebrations."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+  </svelte:head>
+
+  <div class="landing">
+    <header class="site-header">
+      <div class="header-container">
+        <a href="#home" class="logo" onclick={closeMenu}>
+          <img src="https://kamutaltd.vercel.app/Photo/KAMUTA%20LTD%20%20LOGO.png" alt="Michel Events logo" />
+          <h1>MICHEL EVENTS</h1>
+        </a>
+
+        <nav class="main-nav {menuOpen ? 'mobile-nav-open' : ''}" aria-label="Main navigation">
+          <div class="mobile-menu-header">
+            <a href="#home" class="nav-link mobile-home-link" onclick={closeMenu}>
+              <span class="mobile-icon"><i class="fa-solid fa-house"></i></span>
+              Home
+            </a>
+            <button type="button" class="mobile-close-btn" aria-label="Close mobile menu" onclick={closeMenu}>
+              <X size={26} />
+            </button>
+          </div>
+          <a href="#home" class="nav-link" onclick={closeMenu}>Home</a>
+          <a href="#services" class="nav-link" onclick={closeMenu}>Services</a>
+          <a href="#team" class="nav-link" onclick={closeMenu}>Meet Our Team</a>
+          <a href="#about" class="nav-link" onclick={closeMenu}>About Us</a>
+          <a href="#gallery" class="nav-link" onclick={closeMenu}>Gallery</a>
+          <a href="#contact" class="nav-link" onclick={closeMenu}>Contact</a>
+          <a href="/login" class="nav-link login-mobile-link" onclick={closeMenu}>
+            <span class="mobile-icon"><LogIn size={18} /></span>
+            Login
           </a>
-          <a href="#features" class="btn btn-outline">See features</a>
+        </nav>
+
+        <div class="auth-nav">
+          <a href="/login" class="login-btn">
+            <LogIn size={18} />
+            Login
+          </a>
+
+          <button
+            type="button"
+            class="theme-toggle-btn"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+            onclick={() => themeStore.cyclePreference()}
+          >
+            {#if $themeStore.preference === 'dark'}
+              <SunMoon size={18} />
+            {:else}
+              <SunMoon size={18} />
+            {/if}
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            aria-label="Toggle mobile menu"
+            onclick={toggleMenu}
+          >
+            <Menu size={28} />
+          </button>
         </div>
       </div>
+    </header>
 
-      <div class="hero-card" aria-hidden="true">
-        <div class="mock-qr">
-          <QrCode size={120} strokeWidth={1.25} />
+    {#if menuOpen}
+      <button type="button" class="mobile-menu-backdrop active" aria-label="Close menu" onclick={closeMenu}></button>
+    {/if}
+
+    <main>
+      <section id="home" class="hero-section">
+        <div class="hero-content">
+          <h1 class="hero-title">Michel Events Catering Services</h1>
+          <span>Quality is our priority</span>
+          <p>Creating unforgettable culinary experiences for your special occasions</p>
+          <div class="hero-buttons">
+            <button type="button" class="cta-button hero-email-btn" onclick={openMailClient}>
+              <i class="fa-solid fa-envelope"></i>
+              Book via Email
+            </button>
+            <button type="button" class="cta-button hero-whatsapp-btn" onclick={openWhatsAppChat}>
+              <i class="fa-brands fa-whatsapp"></i>
+              Book via WhatsApp
+            </button>
+          </div>
         </div>
-        <p class="mock-label">Live QR · refreshes every 30 seconds</p>
-        <ul class="mock-stats">
-          <li><CheckCircle2 size={16} /> Breakfast 06:00–11:50</li>
-          <li><CheckCircle2 size={16} /> Lunch 12:00–17:30</li>
-          <li><CheckCircle2 size={16} /> Dinner 18:00–22:00</li>
-        </ul>
-      </div>
-    </section>
+      </section>
 
-    <!-- Feature cards -->
-    <section id="features" class="section">
-      <header class="section-head">
-        <h2>What you can do</h2>
-        <p>Three roles, one system: members, administrators, and scanner staff.</p>
-      </header>
-      <div class="feature-grid">
-        {#each features as item}
-          {@const Icon = item.icon}
-          <article class="feature-card">
-            <div class="feature-icon">
-              <Icon size={24} />
+      <section id="services" class="services-section">
+        <div class="section-title">
+          <h2>Our Services</h2>
+          <p>Discover our range of premium catering solutions</p>
+        </div>
+
+        <div class="cards">
+          {#each serviceItems as item}
+            <article class="Cards-contain fade-card">
+              <div class="card-image">
+                <img src={item.image} alt={item.title} loading="lazy" />
+              </div>
+              <div class="card-content">
+                <h2>{item.title}</h2>
+                <p>{item.description}</p>
+              </div>
+            </article>
+          {/each}
+        </div>
+      </section>
+
+      <section id="team" class="team-section">
+        <div class="section-title">
+          <h2>Meet Our Team</h2>
+          <p>The talented people behind Michel Events' exceptional services</p>
+        </div>
+
+        <div class="team-grid">
+          {#each teamItems as member}
+            <article class="team-card fade-card">
+              <div class="team-image">
+                <img src={member.image} alt={member.name} loading="lazy" />
+              </div>
+              <div class="team-info">
+                <h3>{member.name}</h3>
+                <p class="team-role">{member.role}</p>
+              </div>
+            </article>
+          {/each}
+        </div>
+      </section>
+
+      <section id="about" class="about-section">
+        <div class="section-title">
+          <h2>About Us</h2>
+          <p>Learn more about our story and commitment to excellence</p>
+        </div>
+
+        <div class="about-content">
+          <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" alt="Our Team" loading="lazy" />
+          </div>
+          <div class="about-text">
+            <h3>Our Story</h3>
+            <p>
+              Founded in 2024, Michel Events Catering Services has been serving Kigali with exceptional
+              culinary experiences. Our journey began with a simple mission: to provide high-quality,
+              delicious food for every occasion.
+            </p>
+
+            <h3>Our Mission</h3>
+            <p>
+              We are committed to creating memorable dining experiences through our passion for food,
+              attention to detail, and dedication to customer satisfaction. Our team of professional
+              chefs and staff work tirelessly to ensure every event is a success.
+            </p>
+
+            <h3>Why Choose Us</h3>
+            <ul>
+              {#each aboutBullets as bullet}
+                <li>{bullet}</li>
+              {/each}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="gallery" class="clients-section gallery-section">
+        <div class="section-title">
+          <h2>Our Gallery</h2>
+          <p>Moments from our catering and event setups</p>
+        </div>
+
+        <div class="gallery-grid">
+          {#each galleryItems as item}
+            <button type="button" class="gallery-item" onclick={() => (lightboxItem = item)}>
+              <img src={item.image} alt={item.title} loading="lazy" />
+              <span class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+            </button>
+          {/each}
+        </div>
+      </section>
+
+      <section class="clients-section">
+        <div class="section-title">
+          <h2>Our Clients</h2>
+          <p>Proud to serve leading organizations across Rwanda</p>
+        </div>
+
+        <div class="scroller-container">
+          <div class="scroller">
+            {#each Array(3) as _}
+              {#each clientLogos as client}
+                <div class="card">
+                  <img class="card-image" src={client.src} alt={client.alt} loading="lazy" />
+                </div>
+              {/each}
+            {/each}
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="contact-section">
+        <div class="section-title">
+          <h2>Contact Us</h2>
+          <p>Get in touch with us for your next event</p>
+        </div>
+
+        <div class="contact-container">
+          <div class="contact-info">
+            <button type="button" class="info-item clickable-location" onclick={() => (mapOpen = !mapOpen)}>
+              <i class="fa-solid fa-location-dot"></i>
+              <h3>Location</h3>
+              <p>KK61st Kn5rd kigali</p>
+              <p>Kigali, Rwanda</p>
+            </button>
+
+            <div class="info-item">
+              <i class="fa-solid fa-phone"></i>
+              <h3>Phone</h3>
+              <p>+250 788 301 848</p>
+              <p>+250 788 309 472</p>
             </div>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </article>
-        {/each}
+
+            <div class="info-item">
+              <i class="fa-solid fa-envelope"></i>
+              <h3>Email</h3>
+              <p>delishkamuta@gmail.com</p>
+              <p>fridamutesi@gmail.com</p>
+            </div>
+
+            {#if mapOpen}
+              <div class="map-preview">
+                <div class="map-preview-header">
+                  <h4>Kigali, Rwanda</h4>
+                  <button type="button" class="close-map-btn" aria-label="Close map" onclick={() => (mapOpen = false)}>
+                    <CloseIcon size={18} />
+                  </button>
+                </div>
+                <iframe
+                  title="Michel Events location map"
+                  src="https://www.google.com/maps?q=KK61st%20Kn5rd%20kigali%20Kigali%2C%20Rwanda&output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+            {/if}
+          </div>
+
+          <form class="contact-form" onsubmit={submitContact}>
+            <div class="form-group">
+              <input bind:value={contactName} type="text" placeholder="Your Name" aria-label="Your Name" />
+            </div>
+            <div class="form-group">
+              <input bind:value={contactEmail} type="email" placeholder="Your Email" aria-label="Your Email" />
+            </div>
+            <div class="form-group">
+              <input bind:value={contactSubject} type="text" placeholder="Subject" aria-label="Subject" />
+            </div>
+            <div class="form-group">
+              <textarea bind:value={contactMessage} placeholder="Your Message" aria-label="Your Message"></textarea>
+            </div>
+            <div class="contact-buttons">
+              <button type="submit" class="submit-email-btn">
+                <i class="fa-solid fa-envelope"></i>
+                Send via Email
+              </button>
+              <button type="button" class="whatsapp-btn" onclick={openWhatsAppChat}>
+                <i class="fa-brands fa-whatsapp"></i>
+                Chat on WhatsApp
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#team">Meet Our Team</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="/reviews">Reviews</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h4>Contact Information</h4>
+          <ul>
+            <li><i class="fa-solid fa-envelope"></i> delishkamuta@gmail.com</li>
+            <li><i class="fa-solid fa-envelope"></i> fridamutesi@gmail.com</li>
+            <li><i class="fa-solid fa-phone"></i> +250 788 301 848</li>
+            <li><i class="fa-solid fa-phone"></i> +250 788 309 472</li>
+            <li><i class="fa-solid fa-location-dot"></i> Kigali, Rwanda</li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h4>Follow Us</h4>
+          <div class="social-links">
+            <button type="button" aria-label="Facebook" onclick={() => openClientLink(0)}><i class="fa-brands fa-facebook-f"></i></button>
+            <button type="button" aria-label="Instagram" onclick={() => openClientLink(1)}><i class="fa-brands fa-instagram"></i></button>
+            <button type="button" aria-label="X" onclick={() => openClientLink(2)}><i class="fa-brands fa-x-twitter"></i></button>
+            <button type="button" aria-label="WhatsApp" onclick={() => openClientLink(3)}><i class="fa-brands fa-whatsapp"></i></button>
+            <button type="button" aria-label="TikTok" onclick={() => openClientLink(4)}><i class="fa-brands fa-tiktok"></i></button>
+          </div>
+        </div>
+
+        <div class="footer-section">
+          <h4>Business Hours</h4>
+          <ul>
+            <li>Monday - Friday: 8:00 AM - 6:00 PM</li>
+            <li>Saturday: 9:00 AM - 5:00 PM</li>
+            <li>Sunday: Closed</li>
+            <li class="theme-line">
+              <span>Dark / Light Mode:</span>
+              <button type="button" class="footer-theme-toggle" aria-label="Toggle dark mode" onclick={() => themeStore.cyclePreference()}>
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E" alt="" />
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
-    </section>
 
-    <!-- Simple 3-step explanation for learners reading the markup -->
-    <section id="how-it-works" class="section alt">
-      <header class="section-head">
-        <h2>How it works</h2>
-        <p>A straightforward flow from setup to check-in.</p>
-      </header>
-      <ol class="steps">
-        {#each steps as text, index}
-          <li>
-            <span class="step-num">{index + 1}</span>
-            <p>{text}</p>
-          </li>
-        {/each}
-      </ol>
-    </section>
+      <p class="copyright">Copyright © 2015 Michel Events. All Rights Reserved. Designed By Michel MUNEZERO</p>
+    </footer>
 
-    <!-- Final call to action -->
-    <section class="section cta-band">
-      <h2>Ready to try it?</h2>
-      <p>Sign in with your account, or ask your admin for access.</p>
-      <a href="/login" class="btn btn-primary">
-        Go to sign in
-        <ArrowRight size={18} />
-      </a>
-    </section>
-  </main>
+    {#if lightboxItem}
+      <div class="lightbox" role="dialog" tabindex="0" aria-modal="true" aria-label={lightboxItem.title} onclick={() => (lightboxItem = null)} onkeydown={handleLightboxKeydown}>
+        <div class="lightbox-content">
+          <button type="button" class="close-lightbox" aria-label="Close image preview" onclick={() => (lightboxItem = null)}>
+            <X size={34} />
+          </button>
+          <img src={lightboxItem.image} alt={lightboxItem.title} />
+        </div>
+      </div>
+    {/if}
+  </div>
 
-  <footer class="site-footer">
-    <p>Meal Trackers · Frontend demo · API integration ready</p>
-  </footer>
-</div>
+  <style>
+    :global(html) {
+      scroll-behavior: smooth;
+    }
 
-<style>
-  .landing {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: var(--color-bg);
-  }
+    :global(body) {
+      overflow-x: hidden;
+    }
 
-  .top-nav {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem 1.5rem;
-    background: var(--color-nav-backdrop);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-border);
-  }
+    :global(body.mobile-menu-open) {
+      overflow: hidden;
+    }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-weight: 700;
-    font-size: 1.0625rem;
-    color: var(--color-heading);
-    text-decoration: none;
-  }
+    .landing {
+      --primary-color: #2c3e50;
+      --secondary-color: #e74c3c;
+      --accent-color: #f39c12;
+      --text-color: #333333;
+      --light-bg: #f8f9fa;
+      --hover-color: #3498db;
+      --section-padding: 80px 20px;
+      font-family: 'Poppins', Arial, sans-serif;
+      background-color: #fff;
+      color: var(--text-color);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-  .brand-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    background: var(--color-accent);
-    color: white;
-    border-radius: var(--radius-md);
-  }
+    .site-header {
+      background-color: var(--primary-color);
+      padding: 1rem 3rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px #0000001a;
+      color: #130e0e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-  }
+    .header-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
 
-  @media (max-width: 1024px) {
-    .nav-links :global(.theme-toggle) {
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+    }
+
+    .logo img {
+      height: 50px;
+      width: auto;
+      border-radius: 10px;
+    }
+
+    .logo h1 {
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .main-nav {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .login-mobile-link {
       display: none;
     }
-  }
 
-  .nav-links a:not(.btn) {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  .nav-links a:not(.btn):hover {
-    color: var(--color-accent);
-  }
-
-  .nav-cta {
-    padding: 0.5rem 1rem;
-  }
-
-  @media (max-width: 640px) {
-    .nav-links a:not(.btn):not(.nav-cta) {
+    .mobile-menu-header,
+    .mobile-menu-toggle,
+    .mobile-icon,
+    .mobile-close-btn,
+    .mobile-menu-backdrop {
       display: none;
     }
-  }
 
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 4rem 1.5rem 3rem;
-  }
-
-  @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-      padding-top: 2.5rem;
+    .auth-nav {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
     }
 
-    .hero-card {
-      order: -1;
+    .login-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--primary-color);
+      background: #fff;
+      border: 2px solid #fff;
+      transition: all 0.3s ease;
     }
-  }
 
-  .eyebrow {
-    display: inline-block;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-accent);
-    margin-bottom: 0.75rem;
-  }
+    .login-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.92);
+    }
 
-  .hero h1 {
-    font-size: clamp(1.875rem, 4vw, 2.75rem);
-    line-height: 1.15;
-    margin-bottom: 1rem;
-  }
+    .theme-toggle-btn {
+      background-color: transparent;
+      color: #fff;
+      font-size: 1.5rem;
+      padding: 0.5rem 1rem;
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      border-radius: 25px;
+    }
 
-  .lead {
-    font-size: 1.0625rem;
-    color: var(--color-text-muted);
-    line-height: 1.7;
-    margin-bottom: 1.75rem;
-    max-width: 32rem;
-  }
+    .theme-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
 
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
+    .hero-section {
+      min-height: 100vh;
+      background: url('https://images.unsplash.com/photo-1556911220-bff31c812dba?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      padding: 96px 2rem 2rem;
+      position: relative;
+    }
 
-  .hero-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 2rem;
-    box-shadow: var(--shadow-lg);
-    text-align: center;
-  }
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #00000080;
+      z-index: 1;
+    }
 
-  .mock-qr {
-    display: flex;
-    justify-content: center;
-    color: var(--color-heading);
-    margin-bottom: 1rem;
-    opacity: 0.85;
-  }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+      animation: fadeIn 0.75s ease both;
+    }
 
-  .mock-qr :global(svg) {
-    color: currentColor;
-    stroke: currentColor;
-  }
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
 
-  .mock-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    margin-bottom: 1.25rem;
-  }
+    .hero-content span {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
 
-  .mock-stats {
-    list-style: none;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    color: var(--color-text);
-  }
+    .hero-content p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
 
-  .mock-stats li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-success);
-  }
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
 
-  .section {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 3rem 1.5rem;
-  }
+    .cta-button {
+      padding: 1rem 2.5rem;
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    }
 
-  .section.alt {
-    background: var(--color-surface);
-    border-top: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-    max-width: none;
-  }
+    .hero-email-btn {
+      background-color: var(--secondary-color);
+    }
 
-  .section.alt > * {
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
-  }
+    .hero-whatsapp-btn {
+      background-color: #25d366;
+    }
 
-  .section-head {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
 
-  .section-head h2 {
-    font-size: 1.75rem;
-    margin-bottom: 0.5rem;
-  }
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
 
-  .section-head p {
-    color: var(--color-text-muted);
-  }
+    .section-title h2 {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
 
-  .feature-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.25rem;
-  }
+    .section-title p {
+      color: #666;
+      font-size: 1.1rem;
+    }
 
-  .feature-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-  }
+    .services-section,
+    .about-section,
+    .contact-section,
+    .team-section,
+    .clients-section,
+    .gallery-section {
+      padding: var(--section-padding);
+      background-color: #fff;
+    }
 
-  .feature-card:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-  }
+    .team-section {
+      background-color: var(--light-bg);
+    }
 
-  .feature-icon {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-accent-muted);
-    color: var(--color-accent);
-    border-radius: var(--radius-md);
-    margin-bottom: 1rem;
-  }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
-  .feature-card h3 {
-    font-size: 1.0625rem;
-    margin-bottom: 0.5rem;
-  }
+    .Cards-contain,
+    .team-card {
+      background-color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px #0000001a;
+    }
 
-  .feature-card p {
-    font-size: 0.9375rem;
-    color: var(--color-text-muted);
-    line-height: 1.6;
-  }
+    .card-image,
+    .team-image {
+      height: 200px;
+      overflow: hidden;
+    }
 
-  .steps {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    max-width: 640px;
-    margin: 0 auto;
-  }
+    .card-image img,
+    .team-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
-  .steps li {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-  }
+    .card-content,
+    .team-info {
+      padding: 1.5rem;
+    }
 
-  .step-num {
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-accent);
-    color: white;
-    font-weight: 700;
-    font-size: 0.875rem;
-    border-radius: 50%;
-  }
+    .card-content h2,
+    .team-info h3 {
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
 
-  .steps p {
-    color: var(--color-text-muted);
-    line-height: 1.6;
-    padding-top: 0.25rem;
-  }
+    .card-content p {
+      color: #666;
+      line-height: 1.6;
+    }
 
-  .cta-band {
-    text-align: center;
-  }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
-  .cta-band h2 {
-    font-size: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
+    .team-role {
+      color: var(--accent-color);
+      font-weight: 500;
+      font-size: 1rem;
+    }
 
-  .cta-band p {
-    color: var(--color-text-muted);
-    margin-bottom: 1.25rem;
-  }
+    .about-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
 
-  .site-footer {
-    margin-top: auto;
-    padding: 1.5rem;
-    text-align: center;
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
-    border-top: 1px solid var(--color-border);
-  }
-</style>
+    .about-image img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px #0000001a;
+    }
+
+    .about-text h3 {
+      color: var(--primary-color);
+      margin: 1.5rem 0 1rem;
+      font-size: 1.5rem;
+    }
+
+    .about-text p {
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .about-text ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .about-text li {
+      color: #666;
+      margin-bottom: 0.5rem;
+      padding-left: 1.5rem;
+      position: relative;
+    }
+
+    .about-text li::before {
+      content: '✓';
+      color: var(--accent-color);
+      position: absolute;
+      left: 0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      cursor: pointer;
+      height: 240px;
+      box-shadow: 0 4px 6px #0000001a;
+      border: none;
+      padding: 0;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: #000000b3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      color: #fff;
+      font-size: 2rem;
+    }
+
+    .gallery-item:hover .gallery-overlay {
+      opacity: 1;
+    }
+
+    .clients-section {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .scroller-container {
+      width: 100%;
+      max-width: 1000px;
+      position: relative;
+      height: 400px;
+      overflow: hidden;
+    }
+
+    .scroller {
+      display: flex;
+      gap: 20px;
+      position: absolute;
+      left: 0;
+      animation: slide 30s linear infinite;
+    }
+
+    .clients-section .card {
+      width: 280px;
+      height: 400px;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+
+    .clients-section .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 15px;
+      box-shadow: 0 10px 20px #0000004d;
+      background: #fff;
+      padding: 30px;
+    }
+
+    .contact-section {
+      position: relative;
+      overflow: visible;
+    }
+
+    .contact-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .contact-info {
+      display: grid;
+      gap: 2rem;
+      position: relative;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1rem;
+      border-radius: 5px;
+      overflow: visible;
+      border: none;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+
+    .clickable-location {
+      cursor: pointer;
+    }
+
+    .clickable-location:active {
+      transform: translate(8px) scale(0.98);
+    }
+
+    .info-item i {
+      font-size: 2rem;
+      color: var(--accent-color);
+      margin-bottom: 1rem;
+    }
+
+    .info-item h3 {
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .info-item p {
+      color: #666;
+    }
+
+    .map-preview {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px #0000004d;
+      padding: 1rem;
+      margin-top: 1rem;
+      z-index: 1000;
+      animation: slideDown 0.3s ease;
+      max-width: 500px;
+    }
+
+    .map-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .map-preview-header h4 {
+      color: var(--primary-color);
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .close-map-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #999;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .map-preview iframe {
+      width: 100%;
+      height: 300px;
+      border: 0;
+      border-radius: 10px;
+    }
+
+    .contact-form {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+      background-color: #fff;
+      color: #333;
+      display: block;
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .form-group textarea {
+      height: 150px;
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #999;
+      opacity: 1;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 5px #f39c124d;
+    }
+
+    .contact-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .submit-email-btn,
+    .whatsapp-btn {
+      padding: 1rem 2.5rem;
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+      flex: 1;
+      min-width: 200px;
+      transition: all 0.3s ease;
+    }
+
+    .submit-email-btn {
+      background-color: var(--secondary-color);
+    }
+
+    .whatsapp-btn {
+      background-color: #25d366;
+    }
+
+    .submit-email-btn:hover,
+    .whatsapp-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    footer {
+      background-color: var(--primary-color);
+      color: #fff;
+      padding: 3rem 2rem 1rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-section h4 {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .footer-section h4::after {
+      content: '';
+      position: absolute;
+      width: 50px;
+      height: 2px;
+      background-color: var(--accent-color);
+      bottom: -8px;
+      left: 0;
+    }
+
+    .footer-section ul {
+      list-style: none;
+    }
+
+    .footer-section ul li {
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-section a {
+      color: #ddd;
+      text-decoration: none;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .social-links button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 45px;
+      height: 45px;
+      border: none;
+      background-color: #ffffff1a;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.2rem;
+    }
+
+    .theme-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .footer-theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 2rem;
+      color: #fff;
+      padding: 0.5rem;
+      background: transparent;
+      border: none;
+    }
+
+    .footer-theme-toggle img {
+      width: 28px;
+      height: 28px;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: #000000e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: fadeIn 0.3s ease;
+      padding: 1rem;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 90%;
+      max-height: 90%;
+      animation: zoomIn 0.3s ease;
+    }
+
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px #00000080;
+    }
+
+    .close-lightbox {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      color: #fff;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .fade-card {
+      animation: slideUp 0.45s ease both;
+    }
+
+    .gallery-section .section-title p {
+      margin-bottom: 0;
+    }
+
+    .mobile-menu-toggle {
+      width: 45px;
+      height: 45px;
+      background-color: transparent;
+      border: 2px solid white;
+      border-radius: 25px;
+      cursor: pointer;
+      padding: 0;
+      color: white;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slide {
+      from { transform: translate(0); }
+      to { transform: translate(-1800px); }
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.8); }
+      to { transform: scale(1); }
+    }
+
+    @media (max-width: 1024px) {
+      .site-header {
+        padding: 1rem 2rem;
+      }
+
+      .cards,
+      .team-grid,
+      .gallery-grid,
+      .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .site-header {
+        padding: 1rem 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .logo h1 {
+        font-size: 1.2rem;
+      }
+
+      .logo img {
+        height: 40px;
+      }
+
+      .main-nav {
+        display: none;
+      }
+
+      .main-nav.mobile-nav-open {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        position: fixed;
+        top: 80px;
+        left: 0;
+        right: 50%;
+        width: 50%;
+        max-width: 100%;
+        background-color: var(--primary-color);
+        box-shadow: 0 4px 10px #0003;
+        transition: transform 0.3s ease;
+        z-index: 999;
+        padding: 0;
+        animation: fadeIn 0.2s ease;
+      }
+
+      .mobile-menu-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        width: 100%;
+      }
+
+      .mobile-menu-header .nav-link {
+        flex: 1;
+        border-bottom: none;
+      }
+
+      .mobile-close-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 2rem;
+        padding: 1rem;
+        cursor: pointer;
+      }
+
+      .main-nav .nav-link {
+        width: 100%;
+        padding: 1rem 2rem;
+        border-radius: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: left;
+      }
+
+      .login-mobile-link {
+        display: flex;
+      }
+
+      .login-btn {
+        display: none;
+      }
+
+      .mobile-menu-toggle {
+        display: flex;
+      }
+
+      .mobile-icon {
+        display: inline-block;
+        font-size: 1.2rem;
+      }
+
+      .mobile-menu-backdrop.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: #00000080;
+        z-index: 998;
+        border: none;
+        padding: 0;
+      }
+
+      .hero-section {
+        min-height: 100vh;
+        padding: 0 1.5rem;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .hero-content span,
+      .hero-content p {
+        font-size: 1rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.8rem;
+      }
+
+      .hero-buttons button {
+        width: 100%;
+        padding: 0.9rem 1.5rem;
+        font-size: 1rem;
+      }
+
+      .section-title h2 {
+        font-size: 1.8rem;
+      }
+
+      .section-title p {
+        font-size: 1rem;
+      }
+
+      .services-section,
+      .about-section,
+      .contact-section,
+      .team-section,
+      .clients-section,
+      .gallery-section {
+        padding: 3rem 1.5rem;
+      }
+
+      .cards,
+      .team-grid,
+      .gallery-grid,
+      .contact-container,
+      .about-content,
+      .footer-content {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .team-image {
+        height: 250px;
+      }
+
+      .gallery-item {
+        height: 200px;
+      }
+
+      .contact-container {
+        gap: 2rem;
+      }
+
+      .map-preview {
+        position: relative;
+        left: 0;
+        right: 0;
+        max-width: 100%;
+        margin-top: 0;
+      }
+
+      .map-preview iframe {
+        height: 250px;
+      }
+
+      .contact-buttons {
+        flex-direction: column;
+      }
+
+      .submit-email-btn,
+      .whatsapp-btn {
+        width: 100%;
+        min-width: 100%;
+      }
+
+      .cta-button {
+        padding: 0.9rem 2rem;
+        font-size: 1rem;
+      }
+
+      .social-links {
+        justify-content: center;
+      }
+
+      .social-links button {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+
+      .scroller-container {
+        height: 300px;
+        max-width: 100%;
+      }
+
+      .clients-section .card {
+        width: 200px;
+        height: 300px;
+      }
+
+      .clients-section .card-image {
+        padding: 20px;
+      }
+
+      .scroller {
+        animation: slide 15s linear infinite;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-content h1,
+      .hero-title {
+        font-size: 1.8rem;
+      }
+
+      .section-title h2 {
+        font-size: 1.5rem;
+      }
+
+      .section-title p {
+        font-size: 0.9rem;
+      }
+
+      .card-content h2 {
+        font-size: 1.3rem;
+      }
+
+      .card-content p,
+      .team-role,
+      .about-text p,
+      .about-text li,
+      .info-item p,
+      .footer-section ul li {
+        font-size: 0.9rem;
+      }
+
+      .services-section,
+      .about-section,
+      .contact-section,
+      .team-section,
+      .clients-section,
+      .gallery-section {
+        padding: 2.5rem 1rem;
+      }
+
+      .info-item i {
+        font-size: 1.5rem;
+      }
+
+      .info-item h3 {
+        font-size: 1.1rem;
+      }
+
+      .form-group input,
+      .form-group textarea {
+        font-size: 0.9rem;
+        padding: 0.8rem;
+      }
+
+      .form-group textarea {
+        height: 120px;
+      }
+
+      .team-info h3 {
+        font-size: 1.2rem;
+      }
+
+      .team-role {
+        font-size: 0.9rem;
+      }
+
+      .scroller-container {
+        height: 250px;
+      }
+
+      .clients-section .card {
+        width: 180px;
+        height: 250px;
+      }
+
+      .clients-section .card-image {
+        padding: 15px;
+      }
+
+      .scroller-container::before,
+      .scroller-container::after {
+        width: 50px;
+      }
+
+      .scroller {
+        animation: slide 12s linear infinite !important;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .nav-link,
+      .footer-section ul li,
+      .submit-email-btn,
+      .whatsapp-btn {
+        font-size: 0.8rem;
+      }
+
+      .hero-title {
+        font-size: 1.6rem;
+      }
+
+      .mobile-menu-toggle {
+        width: 42px;
+        height: 42px;
+      }
+    }
+
+    :global([data-theme='dark']) .landing {
+      --text-color: #e0e0e0;
+      background-color: #1a1a1a;
+      color: var(--text-color);
+    }
+
+    :global([data-theme='dark']) .services-section,
+    :global([data-theme='dark']) .about-section,
+    :global([data-theme='dark']) .contact-section,
+    :global([data-theme='dark']) .clients-section,
+    :global([data-theme='dark']) .gallery-section {
+      background-color: #1a1a1a;
+    }
+
+    :global([data-theme='dark']) .team-section {
+      background-color: #2a2a2a;
+    }
+
+    :global([data-theme='dark']) .Cards-contain,
+    :global([data-theme='dark']) .team-card,
+    :global([data-theme='dark']) .gallery-item,
+    :global([data-theme='dark']) .map-preview {
+      background-color: #2a2a2a;
+      color: var(--text-color);
+    }
+
+    :global([data-theme='dark']) .section-title h2,
+    :global([data-theme='dark']) .card-content h2,
+    :global([data-theme='dark']) .team-info h3,
+    :global([data-theme='dark']) .about-text h3,
+    :global([data-theme='dark']) .map-preview-header h4 {
+      color: var(--text-color);
+    }
+
+    :global([data-theme='dark']) .section-title p,
+    :global([data-theme='dark']) .card-content p,
+    :global([data-theme='dark']) .about-text p,
+    :global([data-theme='dark']) .about-text li,
+    :global([data-theme='dark']) .info-item p,
+    :global([data-theme='dark']) .footer-section ul li,
+    :global([data-theme='dark']) .copyright {
+      color: #b0b0b0;
+    }
+
+    :global([data-theme='dark']) .form-group input,
+    :global([data-theme='dark']) .form-group textarea {
+      background-color: #2a2a2a;
+      color: #e0e0e0;
+      border-color: #666;
+    }
+
+    :global([data-theme='dark']) .form-group input::placeholder,
+    :global([data-theme='dark']) .form-group textarea::placeholder {
+      color: #999;
+    }
+
+    :global([data-theme='dark']) .footer-theme-toggle,
+    :global([data-theme='dark']) .social-links button,
+    :global([data-theme='dark']) .theme-toggle-btn {
+      color: #fff;
+    }
+  </style>
