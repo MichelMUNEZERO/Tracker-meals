@@ -2,8 +2,8 @@
   import { toastStore } from '$lib/stores/toast.js';
   import { usersService } from '$lib/services/users.service.js';
   import Card from '$lib/components/Card.svelte';
-  import * as XLSX from 'xlsx';
   import { Upload, FileSpreadsheet, Check, X, AlertCircle, Loader2 } from 'lucide-svelte';
+  import { parseSpreadsheetFile } from '$lib/utils/spreadsheet.js';
 
   let dragging = $state(false);
   let file = $state(null);
@@ -17,49 +17,41 @@
   });
 
   function handleFile(f) {
-    if (!f.name.match(/\.(xlsx|xls|csv)$/)) {
-      toastStore.error('Please upload an Excel or CSV file');
+    if (!f.name.match(/\.(xlsx|csv)$/i)) {
+      toastStore.error('Please upload a CSV or .xlsx file');
       return;
     }
     file = f;
     parseExcel(f);
   }
 
-  function parseExcel(f) {
+  async function parseExcel(f) {
     processing = true;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const bstr = e.target.result;
-        const wb = XLSX.read(bstr, { type: 'binary' });
-        const wsname = wb.SheetNames[0];
-        const ws = wb.Sheets[wsname];
-        data = XLSX.utils.sheet_to_json(ws);
-        
-        if (data.length === 0) {
-          toastStore.error('The uploaded file is empty');
-          processing = false;
-          return;
-        }
+    try {
+      data = await parseSpreadsheetFile(f);
 
-        // Validate headers if needed
-        const headers = Object.keys(data[0] || {});
-        const required = ['name', 'email', 'phone', 'registration_number'];
-        const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const missing = required.filter((h) => !headers.some((head) => normalize(head).includes(normalize(h))));
-        
-        if (missing.length > 0) {
-          toastStore.warn(`Warning: Missing columns: ${missing.join(', ')}`);
-        } else {
-          toastStore.success(`Successfully parsed ${data.length} rows`);
-        }
-      } catch (err) {
-        toastStore.error('Failed to parse file');
-      } finally {
-        processing = false;
+      if (data.length === 0) {
+        toastStore.error('The uploaded file is empty');
+        return;
       }
-    };
-    reader.readAsBinaryString(f);
+
+      const headers = Object.keys(data[0] || {});
+      const required = ['name', 'email', 'phone', 'registration_number'];
+      const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const missing = required.filter((h) => !headers.some((head) => normalize(head).includes(normalize(h))));
+
+      if (missing.length > 0) {
+        toastStore.warn(`Warning: Missing columns: ${missing.join(', ')}`);
+      } else {
+        toastStore.success(`Successfully parsed ${data.length} rows`);
+      }
+    } catch (err) {
+      toastStore.error(err?.message || 'Failed to parse file');
+      data = [];
+      file = null;
+    } finally {
+      processing = false;
+    }
   }
 
   function normalizeRow(row) {
@@ -174,12 +166,12 @@
             <Upload size={48} />
           </div>
           <h3>Click or drag file to upload</h3>
-          <p>Columns: Full Name, Email, Phone, Registration Number</p>
+            <p>Columns: Full Name, Email, Phone, Registration Number</p>
           <input 
             type="file" 
             id="fileInput" 
             hidden 
-            accept=".xlsx,.xls,.csv"
+            accept=".xlsx,.csv"
             onchange={(e) => handleFile(e.target.files[0])}
           />
           <button class="btn btn-primary" tabindex="-1">
