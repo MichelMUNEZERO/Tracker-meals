@@ -1,6 +1,5 @@
 <script>
   import { onMount } from 'svelte';
-  import * as XLSX from 'xlsx';
   import { attendanceService } from '$lib/services/attendance.service.js';
   import { authStore } from '$lib/stores/auth.js';
   import Card from '$lib/components/Card.svelte';
@@ -9,6 +8,7 @@
   import { Search, Download } from 'lucide-svelte';
   import { paginate } from '$lib/utils/helpers.js';
   import { PAGINATION_DEFAULT_SIZE } from '$lib/utils/constants.js';
+  import { exportRowsToExcel } from '$lib/utils/spreadsheet.js';
 
   let history = $state([]);
   let loading = $state(true);
@@ -43,12 +43,9 @@
     if (page > paged.totalPages) page = paged.totalPages;
   });
 
-  function exportCsv() {
-    const worksheet = XLSX.utils.json_to_sheet(filtered);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'History');
+  async function exportCsv() {
     const date = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `My_Attendance_${date}.xlsx`);
+    await exportRowsToExcel(filtered, 'History', `My_Attendance_${date}.xlsx`);
   }
 </script>
 
