@@ -50,7 +50,7 @@
 </script>
 
 <svelte:head>
-  <title>History — Meal Trackers</title>
+  <title>History — Michel Events</title>
 </svelte:head>
 
 <div class="history-page fade-in">
