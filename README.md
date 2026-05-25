@@ -5,7 +5,7 @@ QR-based meal access and attendance frontend built with **SvelteKit 2** and **Sv
 ## Features
 
 - **Member dashboard** — meal plan overview, rotating QR codes, attendance history
-- **Admin panel** — users, meal packages, attendance export, bulk Excel import
+- **Admin panel** — users, meal packages, attendance export, bulk Excel and CSV import
 - **Scanner** — camera QR verification with session log
 - **Auth** — login, forgot password, reset password (token link), change password in account settings
 - **Mock API layer** — full UI works offline until `VITE_USE_MOCK=false`
