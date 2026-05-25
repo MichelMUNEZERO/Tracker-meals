@@ -12,7 +12,7 @@
 
 <Card title="Appearance">
   <p class="appearance-hint">
-    Choose how Meal Trackers looks. <strong>System</strong> follows your OS and browser
+    Choose how Michel Events looks. <strong>System</strong> follows your OS and browser
     (<code>prefers-color-scheme</code>) and updates automatically when you change it.
   </p>
   <div class="theme-options" role="radiogroup" aria-label="Color theme">
