@@ -54,7 +54,7 @@
 </script>
 
 <svelte:head>
-  <title>Set new password — Meal Trackers</title>
+  <title>Set new password — Michel Events</title>
 </svelte:head>
 
 <div class="auth-page">
