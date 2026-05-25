@@ -36,7 +36,7 @@
 </script>
 
 <svelte:head>
-  <title>Sign in — Meal Trackers</title>
+  <title>Sign in — Michel Events</title>
 </svelte:head>
 
 <div class="auth-page">
