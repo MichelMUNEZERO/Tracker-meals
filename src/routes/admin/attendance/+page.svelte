@@ -4,9 +4,9 @@
   import Card from '$lib/components/Card.svelte';
   import Pagination from '$lib/components/Pagination.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
-  import * as XLSX from 'xlsx';
   import { Search, Download, Calendar, Clock } from 'lucide-svelte';
   import { paginate } from '$lib/utils/helpers.js';
+  import { exportRowsToExcel } from '$lib/utils/spreadsheet.js';
 
   let logs = $state([]);
   let loading = $state(true);
@@ -44,12 +44,9 @@
     }
   });
 
-  function exportToExcel() {
-    const worksheet = XLSX.utils.json_to_sheet(filteredLogs);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance');
+  async function exportToExcel() {
     const date = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Attendance_Report_${date}.xlsx`);
+    await exportRowsToExcel(filteredLogs, 'Attendance', `Attendance_Report_${date}.xlsx`);
   }
 </script>
 
