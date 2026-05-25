@@ -112,7 +112,7 @@
 </script>
 
 <svelte:head>
-  <title>Dashboard - Meal Trackers</title>
+  <title>Dashboard - Michel Events</title>
 </svelte:head>
 
 <div class="dashboard-page fade-in">
