@@ -66,7 +66,7 @@
 </script>
 
 <svelte:head>
-  <title>QR code — Meal Trackers</title>
+  <title>QR code — Michel Events</title>
 </svelte:head>
 
 <div class="qr-page fade-in">
