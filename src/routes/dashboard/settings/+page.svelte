@@ -43,7 +43,7 @@
 </script>
 
 <svelte:head>
-  <title>Account settings — Meal Trackers</title>
+  <title>Account settings — Michel Events</title>
 </svelte:head>
 
 <div class="settings-page fade-in">
