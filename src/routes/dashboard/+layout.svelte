@@ -27,7 +27,7 @@
 </script>
 
 <AppShell
-  brand="Meal Trackers"
+  brand="Michel Events"
   brandInitial="M"
   {navItems}
   userName={$authStore.user?.name}
