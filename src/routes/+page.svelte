@@ -1,12 +1,7 @@
 <script>
     import { browser } from '$app/environment';
     import { themeStore } from '$lib/stores/theme.js';
-    import {
-      Menu,
-      X,
-      LogIn,
-      X as CloseIcon
-    } from 'lucide-svelte';
+    import { Menu, X, LogIn } from 'lucide-svelte';
 
     const serviceItems = [
       {
@@ -215,6 +210,24 @@
       lightboxItem = null;
     }
 
+    function openMapModal() {
+      mapOpen = true;
+    }
+
+    function closeMapModal() {
+      mapOpen = false;
+    }
+
+    function handleMapModalKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMapModal();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        closeMapModal();
+      }
+    }
+
     function handleGalleryModalKeydown(event) {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -236,6 +249,12 @@
       if (!browser) return;
       document.body.classList.toggle('gallery-modal-open', galleryModalOpen);
       return () => document.body.classList.remove('gallery-modal-open');
+    });
+
+    $effect(() => {
+      if (!browser) return;
+      document.body.classList.toggle('map-modal-open', mapOpen);
+      return () => document.body.classList.remove('map-modal-open');
     });
   </script>
 
@@ -480,43 +499,41 @@
 
         <div class="contact-container">
           <div class="contact-info">
-            <button type="button" class="info-item clickable-location" onclick={() => (mapOpen = !mapOpen)}>
+            <button
+              type="button"
+              class="info-item clickable-location"
+              aria-expanded={mapOpen}
+              aria-controls="location-map-modal"
+              onclick={openMapModal}
+            >
               <i class="fa-solid fa-location-dot"></i>
               <h3>Location</h3>
               <p>KK61st Kn5rd kigali</p>
               <p>Kigali, Rwanda</p>
+              <span class="location-hint">Click to view on map</span>
             </button>
 
             <div class="info-item">
               <i class="fa-solid fa-phone"></i>
               <h3>Phone</h3>
-              <p>+250 788 301 848</p>
-              <p>+250 788 309 472</p>
+              <p>
+                <a href="tel:+250788301848">+250 788 301 848</a>
+              </p>
+              <p>
+                <a href="tel:+250788309472">+250 788 309 472</a>
+              </p>
             </div>
 
             <div class="info-item">
               <i class="fa-solid fa-envelope"></i>
               <h3>Email</h3>
-              <p>delishkamuta@gmail.com</p>
-              <p>fridamutesi@gmail.com</p>
+              <p>
+                <a href="mailto:delishkamuta@gmail.com">delishkamuta@gmail.com</a>
+              </p>
+              <p>
+                <a href="mailto:fridamutesi@gmail.com">fridamutesi@gmail.com</a>
+              </p>
             </div>
-
-            {#if mapOpen}
-              <div class="map-preview">
-                <div class="map-preview-header">
-                  <h4>Kigali, Rwanda</h4>
-                  <button type="button" class="close-map-btn" aria-label="Close map" onclick={() => (mapOpen = false)}>
-                    <CloseIcon size={18} />
-                  </button>
-                </div>
-                <iframe
-                  title="Michel Events location map"
-                  src="https://www.google.com/maps?q=KK61st%20Kn5rd%20kigali%20Kigali%2C%20Rwanda&output=embed"
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                ></iframe>
-              </div>
-            {/if}
           </div>
 
           <form class="contact-form" onsubmit={submitContact}>
@@ -651,6 +668,49 @@
         </div>
       </div>
     {/if}
+
+    {#if mapOpen}
+      <div
+        class="map-modal-backdrop"
+        role="dialog"
+        tabindex="0"
+        aria-modal="true"
+        aria-labelledby="location-map-title"
+        onclick={(e) => {
+          if (e.target === e.currentTarget) closeMapModal();
+        }}
+        onkeydown={handleMapModalKeydown}
+      >
+        <div class="map-modal" id="location-map-modal">
+          <div class="map-modal-header">
+            <div class="map-modal-heading">
+              <h3 id="location-map-title">Kigali, Rwanda</h3>
+              <p class="map-modal-address">KK61st Kn5rd kigali, Kigali, Rwanda</p>
+            </div>
+            <button type="button" class="close-map-btn" aria-label="Close map" onclick={closeMapModal}>
+              <X size={28} />
+            </button>
+          </div>
+          <iframe
+            title="Michel Events location map"
+            src="https://www.google.com/maps?q=KK61st%20Kn5rd%20kigali%20Kigali%2C%20Rwanda&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <div class="map-modal-footer">
+            <a
+              class="map-external-link"
+              href="https://www.google.com/maps/search/?api=1&query=KK61st+Kn5rd+kigali+Kigali+Rwanda"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              Open in Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    {/if}
   </div>
 
   <style>
@@ -666,20 +726,22 @@
       overflow: hidden;
     }
 
-    :global(body.gallery-modal-open) {
+    :global(body.gallery-modal-open),
+    :global(body.map-modal-open) {
       overflow: hidden;
     }
 
     .landing {
-      --primary-color: #2c3e50;
-      --secondary-color: #e74c3c;
-      --accent-color: #f39c12;
-      --text-color: #333333;
-      --light-bg: #f8f9fa;
-      --hover-color: #3498db;
+      /* Reuse the app-wide theme tokens for consistent colors. */
+      --primary-color: var(--color-primary);
+      --secondary-color: var(--color-secondary);
+      --accent-color: var(--color-accent);
+      --text-color: var(--color-text);
+      --light-bg: var(--color-surface);
+      --hover-color: var(--color-accent-hover);
       --section-padding: 80px 20px;
       font-family: 'Poppins', Arial, sans-serif;
-      background-color: #fff;
+      background-color: var(--color-bg);
       color: var(--text-color);
       min-height: 100vh;
       overflow-x: hidden;
@@ -871,6 +933,8 @@
       font-weight: 700;
       margin-bottom: 1rem;
       text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      /* Override global heading color for consistent readability on hero overlay. */
+      color: #ffffff;
     }
 
     .hero-content span {
@@ -1262,51 +1326,132 @@
     }
 
     .info-item p {
-      color: #666;
-    }
-
-    .map-preview {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 10px 40px #0000004d;
-      padding: 1rem;
-      margin-top: 1rem;
-      z-index: 1000;
-      animation: slideDown 0.3s ease;
-      max-width: 500px;
-    }
-
-    .map-preview-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .map-preview-header h4 {
-      color: var(--primary-color);
+      color: var(--text-color);
+      line-height: 1.65;
       margin: 0;
-      font-size: 1.2rem;
+    }
+
+    .info-item p + p {
+      margin-top: 0.35rem;
+    }
+
+    .info-item a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .info-item a:hover {
+      color: var(--accent-color);
+    }
+
+    .clickable-location .location-hint {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    .clickable-location:hover .location-hint {
+      text-decoration: underline;
+    }
+
+    .map-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1600;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .map-modal {
+      width: min(900px, 100%);
+      max-height: min(90vh, 820px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: zoomIn 0.25s ease;
+    }
+
+    .map-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .map-modal-heading h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    .map-modal-address {
+      margin: 0;
+      color: #475467;
+      font-size: 0.95rem;
+      line-height: 1.5;
     }
 
     .close-map-btn {
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      color: #999;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.7);
+      color: #0f172a;
       cursor: pointer;
-      padding: 0.25rem 0.5rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    .map-preview iframe {
+    .close-map-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .map-modal iframe {
       width: 100%;
-      height: 300px;
+      height: min(52vh, 480px);
+      min-height: 280px;
       border: 0;
-      border-radius: 10px;
+      flex: 1;
+    }
+
+    .map-modal-footer {
+      padding: 0.9rem 1.25rem 1.15rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      background: #fff;
+    }
+
+    .map-external-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-color);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .map-external-link:hover {
+      color: var(--hover-color);
+      text-decoration: underline;
     }
 
     .contact-form {
@@ -1396,6 +1541,11 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 2rem;
+    }
+
+    /* Override global h4 theme color (h4 is styled in src/app.css). */
+    .footer-section h4 {
+      color: #ffffff;
     }
 
     .footer-section h4 {
@@ -1841,16 +1991,9 @@
         gap: 2rem;
       }
 
-      .map-preview {
-        position: relative;
-        left: 0;
-        right: 0;
-        max-width: 100%;
-        margin-top: 0;
-      }
-
-      .map-preview iframe {
-        height: 250px;
+      .map-modal iframe {
+        min-height: 220px;
+        height: 45vh;
       }
 
       .contact-buttons {
@@ -2026,9 +2169,8 @@
     }
 
     :global([data-theme='dark']) .landing {
-      --text-color: #e0e0e0;
-      background-color: #1a1a1a;
-      color: var(--text-color);
+      background-color: var(--color-bg);
+      color: var(--color-text);
     }
 
     :global([data-theme='dark']) .services-section,
@@ -2036,26 +2178,50 @@
     :global([data-theme='dark']) .contact-section,
     :global([data-theme='dark']) .clients-section,
     :global([data-theme='dark']) .gallery-section {
-      background-color: #1a1a1a;
+      background-color: var(--color-bg);
     }
 
     :global([data-theme='dark']) .team-section {
-      background-color: #2a2a2a;
+      background-color: var(--color-surface);
     }
 
     :global([data-theme='dark']) .Cards-contain,
     :global([data-theme='dark']) .team-card,
-    :global([data-theme='dark']) .gallery-item,
-    :global([data-theme='dark']) .map-preview {
+    :global([data-theme='dark']) .gallery-item {
       background-color: #2a2a2a;
       color: var(--text-color);
+    }
+
+    :global([data-theme='dark']) .map-modal {
+      background: #0b1220;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :global([data-theme='dark']) .map-modal-header,
+    :global([data-theme='dark']) .map-modal-footer {
+      background: rgba(11, 18, 32, 0.95);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :global([data-theme='dark']) .map-modal-heading h3 {
+      color: #f2f4f7;
+    }
+
+    :global([data-theme='dark']) .map-modal-address {
+      color: #d0d5dd;
+    }
+
+    :global([data-theme='dark']) .close-map-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e5e7eb;
     }
 
     :global([data-theme='dark']) .section-title h2,
     :global([data-theme='dark']) .card-content h2,
     :global([data-theme='dark']) .team-info h3,
     :global([data-theme='dark']) .about-text h3,
-    :global([data-theme='dark']) .map-preview-header h4 {
+    :global([data-theme='dark']) .info-item h3 {
       color: var(--text-color);
     }
 
@@ -2063,10 +2229,14 @@
     :global([data-theme='dark']) .card-content p,
     :global([data-theme='dark']) .about-text p,
     :global([data-theme='dark']) .about-text li,
-    :global([data-theme='dark']) .info-item p,
     :global([data-theme='dark']) .footer-section ul li,
     :global([data-theme='dark']) .copyright {
       color: #b0b0b0;
+    }
+
+    :global([data-theme='dark']) .info-item p,
+    :global([data-theme='dark']) .info-item a {
+      color: rgba(242, 244, 247, 0.92);
     }
 
     :global([data-theme='dark']) .form-group input,
