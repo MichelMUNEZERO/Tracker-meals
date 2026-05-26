@@ -4,7 +4,6 @@
     import {
       Menu,
       X,
-      SunMoon,
       LogIn,
       X as CloseIcon
     } from 'lucide-svelte';
@@ -119,6 +118,7 @@
     let menuOpen = $state(false);
     let mapOpen = $state(false);
     let lightboxItem = $state(null);
+    let galleryModalOpen = $state(false);
     let contactName = $state('');
     let contactEmail = $state('');
     let contactSubject = $state('');
@@ -204,10 +204,38 @@
       }
     }
 
+    function openGalleryModal() {
+      galleryModalOpen = true;
+      // If a lightbox was open before, ensure we start clean.
+      lightboxItem = null;
+    }
+
+    function closeGalleryModal() {
+      galleryModalOpen = false;
+      lightboxItem = null;
+    }
+
+    function handleGalleryModalKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeGalleryModal();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        // Allow closing when the backdrop itself is focused.
+        event.preventDefault();
+        closeGalleryModal();
+      }
+    }
+
     $effect(() => {
       if (!browser) return;
       document.body.classList.toggle('mobile-menu-open', menuOpen);
       return () => document.body.classList.remove('mobile-menu-open');
+    });
+
+    $effect(() => {
+      if (!browser) return;
+      document.body.classList.toggle('gallery-modal-open', galleryModalOpen);
+      return () => document.body.classList.remove('gallery-modal-open');
     });
   </script>
 
@@ -233,8 +261,19 @@
     <header class="site-header">
       <div class="header-container">
         <a href="#home" class="logo" onclick={closeMenu}>
-          <img src="https://kamutaltd.vercel.app/Photo/KAMUTA%20LTD%20%20LOGO.png" alt="Michel Events logo" />
-          <h1>MICHEL EVENTS</h1>
+          <span class="logo-mark" aria-hidden="true">
+            <img
+              src="https://kamutaltd.vercel.app/Photo/KAMUTA%20LTD%20%20LOGO.png"
+              alt="Michel Events logo"
+              loading="eager"
+            />
+          </span>
+          <span class="logo-text">
+            <span class="logo-title">
+              MICHEL <span class="logo-title-accent">EVENTS</span>
+            </span>
+            <span class="logo-subtitle">Catering Services</span>
+          </span>
         </a>
 
         <nav class="main-nav {menuOpen ? 'mobile-nav-open' : ''}" aria-label="Main navigation">
@@ -251,7 +290,17 @@
           <a href="#services" class="nav-link" onclick={closeMenu}>Services</a>
           <a href="#team" class="nav-link" onclick={closeMenu}>Meet Our Team</a>
           <a href="#about" class="nav-link" onclick={closeMenu}>About Us</a>
-          <a href="#gallery" class="nav-link" onclick={closeMenu}>Gallery</a>
+          <button
+            type="button"
+            class="nav-link gallery-nav-link"
+            aria-label="Open gallery"
+            onclick={() => {
+              closeMenu();
+              openGalleryModal();
+            }}
+          >
+            Gallery
+          </button>
           <a href="#contact" class="nav-link" onclick={closeMenu}>Contact</a>
           <a href="/login" class="nav-link login-mobile-link" onclick={closeMenu}>
             <span class="mobile-icon"><LogIn size={18} /></span>
@@ -264,20 +313,6 @@
             <LogIn size={18} />
             Login
           </a>
-
-          <button
-            type="button"
-            class="theme-toggle-btn"
-            aria-label="Toggle dark mode"
-            title="Toggle dark mode"
-            onclick={() => themeStore.cyclePreference()}
-          >
-            {#if $themeStore.preference === 'dark'}
-              <SunMoon size={18} />
-            {:else}
-              <SunMoon size={18} />
-            {/if}
-          </button>
 
           <button
             type="button"
@@ -397,13 +432,24 @@
           <p>Moments from our catering and event setups</p>
         </div>
 
-        <div class="gallery-grid">
-          {#each galleryItems as item}
-            <button type="button" class="gallery-item" onclick={() => (lightboxItem = item)}>
-              <img src={item.image} alt={item.title} loading="lazy" />
-              <span class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+        <div class="gallery-feature">
+          <div class="gallery-feature-media">
+            <img
+              src={galleryItems[0].image}
+              alt={galleryItems[0].title}
+              loading="lazy"
+            />
+            <div class="gallery-feature-media-sheen" aria-hidden="true"></div>
+          </div>
+
+          <div class="gallery-feature-content">
+            <h3>View the full gallery</h3>
+            <p>Tap the button to explore all photos in a clean, professional view.</p>
+            <button type="button" class="cta-button gallery-open-btn" onclick={openGalleryModal}>
+              <i class="fa-solid fa-images" aria-hidden="true"></i>
+              View Full Gallery
             </button>
-          {/each}
+          </div>
         </div>
       </section>
 
@@ -557,6 +603,44 @@
       <p class="copyright">Copyright © 2015 Michel Events. All Rights Reserved. Designed By Michel MUNEZERO</p>
     </footer>
 
+    {#if galleryModalOpen}
+      <div
+        class="gallery-modal-backdrop"
+        role="dialog"
+        tabindex="0"
+        aria-modal="true"
+        aria-label="Gallery"
+        onclick={(e) => {
+          // Close only when clicking the backdrop itself.
+          if (e.target === e.currentTarget) closeGalleryModal();
+        }}
+        onkeydown={handleGalleryModalKeydown}
+      >
+        <div class="gallery-modal">
+          <div class="gallery-modal-header">
+            <h3>Our Gallery</h3>
+            <button
+              type="button"
+              class="close-gallery-btn"
+              aria-label="Close gallery"
+              onclick={closeGalleryModal}
+            >
+              <X size={28} />
+            </button>
+          </div>
+
+          <div class="gallery-grid gallery-modal-grid">
+            {#each galleryItems as item}
+              <button type="button" class="gallery-item" onclick={() => (lightboxItem = item)}>
+                <img src={item.image} alt={item.title} loading="lazy" />
+                <span class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+              </button>
+            {/each}
+          </div>
+        </div>
+      </div>
+    {/if}
+
     {#if lightboxItem}
       <div class="lightbox" role="dialog" tabindex="0" aria-modal="true" aria-label={lightboxItem.title} onclick={() => (lightboxItem = null)} onkeydown={handleLightboxKeydown}>
         <div class="lightbox-content">
@@ -582,6 +666,10 @@
       overflow: hidden;
     }
 
+    :global(body.gallery-modal-open) {
+      overflow: hidden;
+    }
+
     .landing {
       --primary-color: #2c3e50;
       --secondary-color: #e74c3c;
@@ -598,17 +686,19 @@
     }
 
     .site-header {
-      background-color: var(--primary-color);
-      padding: 1rem 3rem;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 0.85rem 3rem;
       position: fixed;
       width: 100%;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 2px 10px #0000001a;
-      color: #130e0e;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      backdrop-filter: blur(10px);
     }
 
     .header-container {
@@ -624,19 +714,55 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.9rem;
       text-decoration: none;
     }
 
-    .logo img {
-      height: 50px;
-      width: auto;
-      border-radius: 10px;
+    .logo-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem;
+      flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .logo h1 {
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      min-width: 180px;
+    }
+
+    .logo-title {
       color: #fff;
-      font-size: 1.5rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .logo-title-accent {
+      color: var(--accent-color);
+      letter-spacing: 0.08em;
+    }
+
+    .logo-subtitle {
+      margin-top: 0.25rem;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.78rem;
       font-weight: 600;
       letter-spacing: 0.02em;
     }
@@ -658,11 +784,19 @@
       align-items: center;
       gap: 0.5rem;
       transition: all 0.3s ease;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
     }
 
     .nav-link:hover {
       background-color: rgba(255, 255, 255, 0.08);
       transform: translateY(-1px);
+    }
+
+    .nav-link:focus-visible {
+      outline: 2px solid rgba(243, 156, 18, 0.9);
+      outline-offset: 2px;
     }
 
     .login-mobile-link {
@@ -691,32 +825,16 @@
       border-radius: 999px;
       text-decoration: none;
       font-weight: 600;
-      color: var(--primary-color);
-      background: #fff;
-      border: 2px solid #fff;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+      border: 1px solid rgba(255, 255, 255, 0.25);
       transition: all 0.3s ease;
+      box-shadow: 0 12px 24px rgba(231, 76, 60, 0.18);
     }
 
     .login-btn:hover {
       transform: translateY(-1px);
-      background: rgba(255, 255, 255, 0.92);
-    }
-
-    .theme-toggle-btn {
-      background-color: transparent;
-      color: #fff;
-      font-size: 1.5rem;
-      padding: 0.5rem 1rem;
-      border: 2px solid white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 50px;
-      border-radius: 25px;
-    }
-
-    .theme-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 30px rgba(231, 76, 60, 0.25);
     }
 
     .hero-section {
@@ -945,6 +1063,72 @@
       gap: 1rem;
       max-width: 1200px;
       margin: 0 auto;
+    }
+
+    .gallery-feature {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .gallery-feature-media {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+      background: #fff;
+      min-height: 360px;
+      display: flex;
+    }
+
+    .gallery-feature-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.01);
+    }
+
+    .gallery-feature-media-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+      transform: translateX(-60%);
+      opacity: 0.8;
+      animation: sheenSlide 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheenSlide {
+      0% { transform: translateX(-60%); }
+      50% { transform: translateX(10%); }
+      100% { transform: translateX(60%); }
+    }
+
+    .gallery-feature-content h3 {
+      color: var(--primary-color);
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 0 0 0.8rem;
+    }
+
+    .gallery-feature-content p {
+      color: #666;
+      line-height: 1.7;
+      margin-bottom: 1.6rem;
+    }
+
+    .gallery-open-btn {
+      background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+    }
+
+    .gallery-open-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(231, 76, 60, 0.25);
     }
 
     .gallery-item {
@@ -1315,6 +1499,99 @@
       padding: 1rem;
     }
 
+    .gallery-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .gallery-modal {
+      width: min(1100px, 100%);
+      max-height: min(86vh, 900px);
+      overflow: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    :global([data-theme='dark']) .gallery-modal {
+      background: #0b1220;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .gallery-modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 1rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    :global([data-theme='dark']) .gallery-modal-header {
+      background: rgba(11, 18, 32, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gallery-modal-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    :global([data-theme='dark']) .gallery-modal-header h3 {
+      color: #e5e7eb;
+    }
+
+    .close-gallery-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.7);
+      color: #0f172a;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    :global([data-theme='dark']) .close-gallery-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e5e7eb;
+    }
+
+    .close-gallery-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .gallery-modal-grid {
+      padding: 1rem;
+      max-width: none;
+      margin: 0;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .gallery-modal .gallery-item {
+      height: 220px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+    }
+
     .lightbox-content {
       position: relative;
       max-width: 90%;
@@ -1404,11 +1681,16 @@
         flex-wrap: wrap;
       }
 
-      .logo h1 {
-        font-size: 1.2rem;
+      .logo-text {
+        min-width: 0;
       }
 
-      .logo img {
+      .logo-title {
+        font-size: 1.05rem;
+      }
+
+      .logo-mark {
+        width: 40px;
         height: 40px;
       }
 
@@ -1615,6 +1897,26 @@
       }
     }
 
+    @media (max-width: 900px) {
+      .gallery-feature {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-feature-media {
+        min-height: 280px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .gallery-modal-grid {
+        padding: 0.85rem;
+      }
+
+      .gallery-modal .gallery-item {
+        height: 170px;
+      }
+    }
+
     @media (max-width: 480px) {
       .hero-content h1,
       .hero-title {
@@ -1781,7 +2083,7 @@
 
     :global([data-theme='dark']) .footer-theme-toggle,
     :global([data-theme='dark']) .social-links button,
-    :global([data-theme='dark']) .theme-toggle-btn {
+    :global([data-theme='dark']) .footer-theme-toggle {
       color: #fff;
     }
   </style>
