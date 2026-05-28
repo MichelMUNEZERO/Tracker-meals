@@ -1,6 +1,9 @@
 <script>
     import { browser } from '$app/environment';
+    import { goto } from '$app/navigation';
     import { themeStore } from '$lib/stores/theme.js';
+    import { authStore } from '$lib/stores/auth.js';
+    import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
     import { Menu, X, LogIn } from 'lucide-svelte';
 
     const serviceItems = [
@@ -110,8 +113,21 @@
       }
     ];
 
+    const sectionNavItems = [
+      { key: 'home', label: 'Home', href: '#home', kind: 'home', icon: 'fa-solid fa-house' },
+      { key: 'services', label: 'Services', href: '#services', icon: 'fa-solid fa-bell-concierge' },
+      { key: 'team', label: 'Meet Our Team', href: '#team', icon: 'fa-solid fa-users' },
+      { key: 'about', label: 'About Us', href: '#about', icon: 'fa-solid fa-circle-info' },
+      { key: 'gallery', label: 'Gallery', kind: 'gallery', icon: 'fa-regular fa-images' },
+      { key: 'contact', label: 'Contact', href: '#contact', icon: 'fa-solid fa-envelope' }
+    ];
+
     let menuOpen = $state(false);
     let mapOpen = $state(false);
+    let authState = $state({
+      isAuthenticated: false,
+      role: null
+    });
     let lightboxItem = $state(null);
     let galleryModalOpen = $state(false);
     let contactName = $state('');
@@ -127,6 +143,60 @@
 
     function toggleMenu() {
       menuOpen = !menuOpen;
+    }
+
+    let homeHref = $derived(getAuthHomePath(authState));
+    let loginHref = $derived(
+      authState.isAuthenticated ? getRoleHomePath(authState.role) : '/login'
+    );
+    let loginLabel = $derived(authState.isAuthenticated ? 'Dashboard' : 'Login');
+
+    function scrollToSection(id) {
+      if (!browser) return;
+      const section = document.getElementById(id);
+      if (!section) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.replaceState(null, '', `#${id}`);
+    }
+
+    function navigateHome(event) {
+      closeMenu();
+      const target = getAuthHomePath(authState);
+
+      if (target !== '/') {
+        event.preventDefault();
+        goto(target);
+        return;
+      }
+
+      event.preventDefault();
+      scrollToSection('home');
+    }
+
+    function navigateNavItem(item, event) {
+      closeMenu();
+
+      if (item.kind === 'gallery') {
+        event.preventDefault();
+        openGalleryModal();
+        return;
+      }
+
+      if (item.kind === 'home') {
+        navigateHome(event);
+        return;
+      }
+
+      if (item.href?.startsWith('#')) {
+        event.preventDefault();
+        scrollToSection(item.href.slice(1));
+      }
+    }
+
+    function navigateLogin(event) {
+      event.preventDefault();
+      closeMenu();
+      goto(loginHref);
     }
 
     function makeMailto() {
@@ -240,6 +310,16 @@
     }
 
     $effect(() => {
+      const unsubscribe = authStore.subscribe((value) => {
+        authState = {
+          isAuthenticated: value.isAuthenticated,
+          role: value.role
+        };
+      });
+      return unsubscribe;
+    });
+
+    $effect(() => {
       if (!browser) return;
       document.body.classList.toggle('mobile-menu-open', menuOpen);
       return () => document.body.classList.remove('mobile-menu-open');
@@ -279,7 +359,7 @@
   <div class="landing">
     <header class="site-header">
       <div class="header-container">
-        <a href="#home" class="logo" onclick={closeMenu}>
+        <a href={homeHref} class="logo" onclick={navigateHome}>
           <span class="logo-mark" aria-hidden="true">
             <img
               src="https://kamutaltd.vercel.app/Photo/KAMUTA%20LTD%20%20LOGO.png"
@@ -297,46 +377,81 @@
 
         <nav class="main-nav {menuOpen ? 'mobile-nav-open' : ''}" aria-label="Main navigation">
           <div class="mobile-menu-header">
-            <a href="#home" class="nav-link mobile-home-link" onclick={closeMenu}>
-              <span class="mobile-icon"><i class="fa-solid fa-house"></i></span>
-              Home
-            </a>
+            <div class="mobile-menu-header-brand">
+              <span class="mobile-menu-eyebrow">Navigation</span>
+              <h3 class="mobile-menu-title">Michel Events</h3>
+            </div>
             <button type="button" class="mobile-close-btn" aria-label="Close mobile menu" onclick={closeMenu}>
-              <X size={26} />
+              <X size={24} />
             </button>
           </div>
-          <a href="#home" class="nav-link" onclick={closeMenu}>Home</a>
-          <a href="#services" class="nav-link" onclick={closeMenu}>Services</a>
-          <a href="#team" class="nav-link" onclick={closeMenu}>Meet Our Team</a>
-          <a href="#about" class="nav-link" onclick={closeMenu}>About Us</a>
-          <button
-            type="button"
-            class="nav-link gallery-nav-link"
-            aria-label="Open gallery"
-            onclick={() => {
-              closeMenu();
-              openGalleryModal();
-            }}
-          >
-            Gallery
-          </button>
-          <a href="#contact" class="nav-link" onclick={closeMenu}>Contact</a>
-          <a href="/login" class="nav-link login-mobile-link" onclick={closeMenu}>
-            <span class="mobile-icon"><LogIn size={18} /></span>
-            Login
-          </a>
+          <div class="nav-links desktop-nav-links">
+            {#each sectionNavItems as item}
+              {#if item.kind === 'gallery'}
+                <button
+                  type="button"
+                  class="nav-link gallery-nav-link"
+                  aria-label="Open gallery"
+                  onclick={(event) => navigateNavItem(item, event)}
+                >
+                  {item.label}
+                </button>
+              {:else}
+                <a
+                  href={item.kind === 'home' ? homeHref : item.href}
+                  class="nav-link"
+                  onclick={(event) => navigateNavItem(item, event)}
+                >
+                  {item.label}
+                </a>
+              {/if}
+            {/each}
+          </div>
+
+          <div class="nav-links mobile-menu-links">
+            {#each sectionNavItems as item}
+              {#if item.kind === 'gallery'}
+                <button
+                  type="button"
+                  class="nav-link gallery-nav-link"
+                  aria-label="Open gallery"
+                  onclick={(event) => navigateNavItem(item, event)}
+                >
+                  <span class="menu-item-icon"><i class={item.icon}></i></span>
+                  {item.label}
+                </button>
+              {:else}
+                <a
+                  href={item.kind === 'home' ? homeHref : item.href}
+                  class="nav-link"
+                  onclick={(event) => navigateNavItem(item, event)}
+                >
+                  <span class="menu-item-icon"><i class={item.icon}></i></span>
+                  {item.label}
+                </a>
+              {/if}
+            {/each}
+            <a href={loginHref} class="nav-link login-mobile-link" onclick={navigateLogin}>
+              <span class="menu-item-icon"><LogIn size={17} /></span>
+              {loginLabel}
+            </a>
+          </div>
+          <div class="mobile-menu-footer">
+            <p>Quality catering services in Kigali, Rwanda.</p>
+          </div>
         </nav>
 
         <div class="auth-nav">
-          <a href="/login" class="login-btn">
+          <a href={loginHref} class="login-btn" onclick={navigateLogin}>
             <LogIn size={18} />
-            Login
+            {loginLabel}
           </a>
 
           <button
             type="button"
             class="mobile-menu-toggle"
             aria-label="Toggle mobile menu"
+            aria-expanded={menuOpen}
             onclick={toggleMenu}
           >
             <Menu size={28} />
@@ -569,13 +684,21 @@
         <div class="footer-section">
           <h4>Quick Links</h4>
           <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#team">Meet Our Team</a></li>
-            <li><a href="#about">About Us</a></li>
+            {#each sectionNavItems as item}
+              <li>
+                {#if item.kind === 'gallery'}
+                  <a href="#gallery" onclick={(event) => navigateNavItem(item, event)}>{item.label}</a>
+                {:else}
+                  <a
+                    href={item.kind === 'home' ? homeHref : item.href}
+                    onclick={(event) => navigateNavItem(item, event)}
+                  >
+                    {item.label}
+                  </a>
+                {/if}
+              </li>
+            {/each}
             <li><a href="/reviews">Reviews</a></li>
-            <li><a href="#gallery">Gallery</a></li>
-            <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
 
@@ -865,9 +988,21 @@
       display: none;
     }
 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .desktop-nav-links {
+      display: flex;
+    }
+
     .mobile-menu-header,
+    .mobile-menu-links,
+    .mobile-menu-footer,
+    .menu-item-icon,
     .mobile-menu-toggle,
-    .mobile-icon,
     .mobile-close-btn,
     .mobile-menu-backdrop {
       display: none;
@@ -1777,14 +1912,22 @@
     .mobile-menu-toggle {
       width: 45px;
       height: 45px;
-      background-color: transparent;
-      border: 2px solid white;
-      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
       cursor: pointer;
       padding: 0;
-      color: white;
+      color: #fff;
       align-items: center;
       justify-content: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mobile-menu-toggle:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.55);
     }
 
     @keyframes fadeIn {
@@ -1848,55 +1991,126 @@
         display: none;
       }
 
+      .desktop-nav-links {
+        display: none;
+      }
+
       .main-nav.mobile-nav-open {
         display: flex;
         flex-direction: column;
         gap: 0;
         position: fixed;
-        top: 80px;
+        top: 0;
         left: 0;
-        right: 50%;
-        width: 50%;
+        width: min(84vw, var(--sidebar-width));
         max-width: 100%;
-        background-color: var(--primary-color);
-        box-shadow: 0 4px 10px #0003;
-        transition: transform 0.3s ease;
-        z-index: 999;
+        height: 100dvh;
+        background: var(--color-surface);
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.25s ease;
+        z-index: 1200;
         padding: 0;
+        border-right: 1px solid var(--color-border);
         animation: fadeIn 0.2s ease;
       }
 
       .mobile-menu-header {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        align-items: flex-start;
+        border-bottom: 1px solid var(--color-border);
         width: 100%;
+        padding: 1.15rem 1rem 0.95rem;
       }
 
-      .mobile-menu-header .nav-link {
-        flex: 1;
-        border-bottom: none;
+      .mobile-menu-header-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .mobile-menu-eyebrow {
+        color: var(--color-text-muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 0.65rem;
+        font-weight: 700;
+      }
+
+      .mobile-menu-title {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--color-heading);
+        font-weight: 700;
       }
 
       .mobile-close-btn {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: none;
-        border: none;
-        color: #fff;
-        font-size: 2rem;
-        padding: 1rem;
+        background: transparent;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        color: var(--color-heading);
+        width: 40px;
+        height: 40px;
         cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      }
+
+      .mobile-close-btn:hover {
+        color: var(--color-accent);
+        border-color: var(--color-accent);
+        background: var(--color-bg);
+      }
+
+      .mobile-menu-links {
+        display: grid;
+        gap: 0.35rem;
+        width: 100%;
+        padding: 0.9rem 0.75rem;
       }
 
       .main-nav .nav-link {
         width: 100%;
-        padding: 1rem 2rem;
-        border-radius: 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.82rem 0.85rem;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        color: var(--color-text);
         text-align: left;
+        font-weight: 500;
+        font-size: 0.97rem;
+        justify-content: flex-start;
+      }
+
+      .main-nav .nav-link:hover {
+        background: var(--color-bg);
+        border-color: var(--color-border);
+        color: var(--color-accent);
+        transform: none;
+      }
+
+      .menu-item-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        font-size: 0.95rem;
+        color: var(--color-text-muted);
+      }
+
+      .mobile-menu-footer {
+        display: block;
+        margin-top: auto;
+        border-top: 1px solid var(--color-border);
+        padding: 0.9rem 1rem 1.1rem;
+      }
+
+      .mobile-menu-footer p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: 0.78rem;
+        line-height: 1.45;
       }
 
       .login-mobile-link {
@@ -1911,17 +2125,12 @@
         display: flex;
       }
 
-      .mobile-icon {
-        display: inline-block;
-        font-size: 1.2rem;
-      }
-
       .mobile-menu-backdrop.active {
         display: block;
         position: fixed;
         inset: 0;
-        background-color: #00000080;
-        z-index: 998;
+        background: var(--color-overlay);
+        z-index: 1100;
         border: none;
         padding: 0;
       }
