@@ -3,13 +3,21 @@
   import { authStore } from '$lib/stores/auth.js';
   import { toastStore } from '$lib/stores/toast.js';
   import PasswordField from '$lib/components/PasswordField.svelte';
+  import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
+  import { get } from 'svelte/store';
+  import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
   import { LogIn, Mail, Loader2, ArrowLeft } from 'lucide-svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 
   let email = $state('');
   let password = $state('');
   let loading = $state(false);
+
+  onMount(() => {
+    const home = getAuthHomePath(get(authStore));
+    if (home !== '/') goto(home);
+  });
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -24,9 +32,7 @@
       authStore.login(user, token);
       toastStore.success(`Welcome back, ${user.name}`);
 
-      if (user.role === 'admin') goto('/admin');
-      else if (user.role === 'scanner') goto('/scanner');
-      else goto('/dashboard');
+      goto(getRoleHomePath(user.role));
     } catch (err) {
       toastStore.error(err.message || 'Login failed');
     } finally {
