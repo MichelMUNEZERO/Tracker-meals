@@ -71,19 +71,20 @@
       'Competitive pricing'
     ];
 
+    import discoveryLogo from '$lib/Photo/Discovery School logo.jpg';
+    import faoLogo from '$lib/Photo/logo FAO.png';
+    import pamLogo from '$lib/Photo/LOGO-PAM-300x151.jpg';
+    import urLogo from '$lib/Photo/portrait_ur_logo.jpg';
+    import regLogo from '$lib/Photo/REG LOGO.png';
+    import undpLogo from '$lib/Photo/UNDP LOGO.png';
+
     const clientLogos = [
-      {
-        alt: 'Discovery School',
-        src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/Discovery%20School%20logo.jpg"
-      },
-      { alt: 'FAO', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/logo%20FAO.png" },
-      { alt: 'PAM', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/LOGO-PAM-300x151.jpg" },
-      {
-        alt: 'University of Rwanda',
-        src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/portrait_ur_logo.jpg"
-      },
-      { alt: 'REG', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/REG%20LOGO.png" },
-      { alt: 'UNDP', src: "https://kamutaltd.vercel.app/Photo/Our%20client's%20Logo/UNDP%20LOGO.png" }
+      { alt: 'Discovery School', src: discoveryLogo },
+      { alt: 'FAO', src: faoLogo },
+      { alt: 'PAM', src: pamLogo },
+      { alt: 'University of Rwanda', src: urLogo },
+      { alt: 'REG', src: regLogo },
+      { alt: 'UNDP', src: undpLogo }
     ];
 
     const galleryItems = [
