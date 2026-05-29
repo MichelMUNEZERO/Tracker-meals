@@ -4,7 +4,7 @@
     import { themeStore } from '$lib/stores/theme.js';
     import { authStore } from '$lib/stores/auth.js';
     import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
-    import { Menu, X, LogIn } from 'lucide-svelte';
+    import { X, LogIn } from 'lucide-svelte';
 
     const serviceItems = [
       {
@@ -122,7 +122,7 @@
       { key: 'contact', label: 'Contact', href: '#contact', icon: 'fa-solid fa-envelope' }
     ];
 
-    let menuOpen = $state(false);
+    
     let mapOpen = $state(false);
     let authState = $state({
       isAuthenticated: false,
@@ -137,13 +137,7 @@
 
     const emailAddress = 'delishkamuta@gmail.com';
 
-    function closeMenu() {
-      menuOpen = false;
-    }
-
-    function toggleMenu() {
-      menuOpen = !menuOpen;
-    }
+    function closeMenu() {}
 
     let homeHref = $derived(getAuthHomePath(authState));
     let loginHref = $derived(
@@ -319,11 +313,7 @@
       return unsubscribe;
     });
 
-    $effect(() => {
-      if (!browser) return;
-      document.body.classList.toggle('mobile-menu-open', menuOpen);
-      return () => document.body.classList.remove('mobile-menu-open');
-    });
+    
 
     $effect(() => {
       if (!browser) return;
@@ -375,16 +365,7 @@
           </span>
         </a>
 
-        <nav class="main-nav {menuOpen ? 'mobile-nav-open' : ''}" aria-label="Main navigation">
-          <div class="mobile-menu-header">
-            <div class="mobile-menu-header-brand">
-              <span class="mobile-menu-eyebrow">Navigation</span>
-              <h3 class="mobile-menu-title">Michel Events</h3>
-            </div>
-            <button type="button" class="mobile-close-btn" aria-label="Close mobile menu" onclick={closeMenu}>
-              <X size={24} />
-            </button>
-          </div>
+        <nav class="main-nav" aria-label="Main navigation">
           <div class="nav-links desktop-nav-links">
             {#each sectionNavItems as item}
               {#if item.kind === 'gallery'}
@@ -408,37 +389,7 @@
             {/each}
           </div>
 
-          <div class="nav-links mobile-menu-links">
-            {#each sectionNavItems as item}
-              {#if item.kind === 'gallery'}
-                <button
-                  type="button"
-                  class="nav-link gallery-nav-link"
-                  aria-label="Open gallery"
-                  onclick={(event) => navigateNavItem(item, event)}
-                >
-                  <span class="menu-item-icon"><i class={item.icon}></i></span>
-                  {item.label}
-                </button>
-              {:else}
-                <a
-                  href={item.kind === 'home' ? homeHref : item.href}
-                  class="nav-link"
-                  onclick={(event) => navigateNavItem(item, event)}
-                >
-                  <span class="menu-item-icon"><i class={item.icon}></i></span>
-                  {item.label}
-                </a>
-              {/if}
-            {/each}
-            <a href={loginHref} class="nav-link login-mobile-link" onclick={navigateLogin}>
-              <span class="menu-item-icon"><LogIn size={17} /></span>
-              {loginLabel}
-            </a>
-          </div>
-          <div class="mobile-menu-footer">
-            <p>Quality catering services in Kigali, Rwanda.</p>
-          </div>
+          
         </nav>
 
         <div class="auth-nav">
@@ -446,23 +397,11 @@
             <LogIn size={18} />
             {loginLabel}
           </a>
-
-          <button
-            type="button"
-            class="mobile-menu-toggle"
-            aria-label="Toggle mobile menu"
-            aria-expanded={menuOpen}
-            onclick={toggleMenu}
-          >
-            <Menu size={28} />
-          </button>
         </div>
       </div>
     </header>
 
-    {#if menuOpen}
-      <button type="button" class="mobile-menu-backdrop active" aria-label="Close menu" onclick={closeMenu}></button>
-    {/if}
+    
 
     <main>
       <section id="home" class="hero-section">
