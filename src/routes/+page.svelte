@@ -2130,13 +2130,6 @@
         padding: 0.9rem 1rem 1.1rem;
       }
 
-      .mobile-menu-footer p {
-        margin: 0;
-        color: var(--color-text-muted);
-        font-size: 0.78rem;
-        line-height: 1.45;
-      }
-
       .login-btn {
         display: none;
       }
