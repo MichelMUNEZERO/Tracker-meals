@@ -475,10 +475,9 @@
       </nav>
 
       <div class="mobile-menu-footer">
-        <p>Use the menu to jump between sections, open the gallery, or sign in.</p>
         <a href={loginHref} class="login-btn login-mobile-link" onclick={navigateLogin}>
           <LogIn size={18} />
-          {loginLabel}
+          <span class="login-mobile-text">{loginLabel}</span>
         </a>
       </div>
     </aside>
@@ -2145,6 +2144,13 @@
       .login-btn.login-mobile-link {
         display: inline-flex;
         width: 100%;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--color-accent);
+        color: var(--color-on-brand);
+        border: none;
+        padding: 0.9rem 1rem;
       }
 
       .mobile-menu-toggle {
