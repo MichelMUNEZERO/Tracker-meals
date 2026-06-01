@@ -1,5 +1,9 @@
-import ExcelJS from 'exceljs';
 import Papa from 'papaparse';
+
+async function loadExcelJS() {
+	const module = await import('exceljs');
+	return module.default;
+}
 
 function triggerDownload(blob, filename) {
 	if (typeof document === 'undefined') return;
@@ -18,6 +22,7 @@ function triggerDownload(blob, filename) {
 export async function exportRowsToExcel(rows, sheetName, filename) {
 	if (!rows?.length) return;
 
+	const ExcelJS = await loadExcelJS();
 	const workbook = new ExcelJS.Workbook();
 	const worksheet = workbook.addWorksheet(sheetName);
 	const columns = Object.keys(rows[0]);
@@ -56,6 +61,7 @@ export async function parseSpreadsheetFile(file) {
 	}
 
 	if (extension === 'xlsx') {
+		const ExcelJS = await loadExcelJS();
 		const workbook = new ExcelJS.Workbook();
 		await workbook.xlsx.load(await file.arrayBuffer());
 		const worksheet = workbook.worksheets[0];
