@@ -119,7 +119,7 @@
       <div class="viewport-wrap">
         {#if processing}
           <div class="processing">
-            <Loader2 size={40} class="spin" />
+            <span class="spin"><Loader2 size={40} /></span>
             <p>Verifying…</p>
           </div>
         {/if}
