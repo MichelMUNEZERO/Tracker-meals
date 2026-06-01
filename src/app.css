@@ -128,7 +128,7 @@ button:disabled {
     transform 0.15s ease;
 }
 
-.btn :global(svg) {
+.btn svg {
   flex-shrink: 0;
   color: currentColor;
   stroke: currentColor;
@@ -275,10 +275,10 @@ body svg {
   color: var(--color-text-muted);
 }
 
-.profile-row :global(svg),
-.feature-icon :global(svg),
-.stat-icon :global(svg),
-.icon-wrap :global(svg) {
+.profile-row svg,
+.feature-icon svg,
+.stat-icon svg,
+.icon-wrap svg {
   color: currentColor;
   stroke: currentColor;
 }
@@ -298,10 +298,6 @@ body svg {
 .mt-2 { margin-top: 0.5rem; }
 .mt-4 { margin-top: 1rem; }
 .mt-8 { margin-top: 2rem; }
-
-:global(.spin) {
-  animation: global-spin 1s linear infinite;
-}
 
 @keyframes global-spin {
   to { transform: rotate(360deg); }
