@@ -4,7 +4,7 @@
     import { themeStore } from '$lib/stores/theme.js';
     import { authStore } from '$lib/stores/auth.js';
     import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
-    import { Menu, X, LogIn } from 'lucide-svelte';
+    import { Menu, X, LogIn, Star } from 'lucide-svelte';
 
     const serviceItems = [
       {
@@ -120,6 +120,7 @@
       { key: 'team', label: 'Meet Our Team', href: '#team', icon: 'fa-solid fa-users' },
       { key: 'about', label: 'About Us', href: '#about', icon: 'fa-solid fa-circle-info' },
       { key: 'gallery', label: 'Gallery', kind: 'gallery', icon: 'fa-regular fa-images' },
+      { key: 'reviews', label: 'Reviews', href: '#reviews', icon: 'fa-solid fa-star' },
       { key: 'contact', label: 'Contact', href: '#contact', icon: 'fa-solid fa-envelope' }
     ];
 
@@ -342,6 +343,82 @@
       document.body.classList.toggle('map-modal-open', mapOpen);
       return () => document.body.classList.remove('map-modal-open');
     });
+
+    // --- Reviews State & Logic ---
+    const REVIEWS_STORAGE_KEY = 'michel_reviews_v1';
+
+    let reviews = $state([]);
+    let reviewName = $state('');
+    let rating = $state(0);
+    let comment = $state('');
+    let submittingReview = $state(false);
+    let showForm = $state(false);
+
+    function sampleReviews() {
+      return [
+        { id: 1, name: 'Alice', rating: 5, comment: 'Excellent catering — great flavours and timely service.', date: Date.now() - 1000 * 60 * 60 * 24 * 7 },
+        { id: 2, name: 'James', rating: 4, comment: 'Very good overall. A little late but food was delicious.', date: Date.now() - 1000 * 60 * 60 * 24 * 3 }
+      ];
+    }
+
+    function loadReviews() {
+      if (!browser) return;
+      try {
+        const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+        reviews = raw ? JSON.parse(raw) : sampleReviews();
+      } catch {
+        reviews = sampleReviews();
+      }
+    }
+
+    function saveReviews() {
+      if (!browser) return;
+      try {
+        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+      } catch {}
+    }
+
+    $effect(() => {
+      if (!browser) return;
+      loadReviews();
+    });
+
+    const averageRating = $derived(reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) : 0);
+
+    function setRating(value) {
+      rating = value;
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      if (!rating || !comment.trim()) return;
+      submittingReview = true;
+      const newReview = {
+        id: Date.now(),
+        name: reviewName.trim() || 'Anonymous',
+        rating,
+        comment: comment.trim(),
+        date: Date.now()
+      };
+
+      reviews = [newReview, ...reviews];
+      saveReviews();
+
+      // reset
+      reviewName = '';
+      rating = 0;
+      comment = '';
+      submittingReview = false;
+      showForm = false;
+    }
+
+    function formatReviewDate(ts) {
+      try {
+        return new Date(ts).toLocaleDateString();
+      } catch {
+        return '';
+      }
+    }
   </script>
 
   <svelte:head>
@@ -626,6 +703,110 @@
         </div>
       </section>
 
+      <section id="reviews" class="reviews-section">
+        <div class="section-title">
+          <h2>Customer Reviews</h2>
+          <p>Read what our clients say and share your own experience</p>
+        </div>
+
+        <div class="reviews-container">
+          <div class="reviews-summary-card">
+            <div class="avg-rating-box">
+              <span class="avg-num">{averageRating.toFixed(1)}</span>
+              <div class="avg-meta-info">
+                <div class="avg-stars">
+                  {#each Array(5) as _, i}
+                    <Star size={18} class={i < Math.round(averageRating) ? 'star-filled' : 'star-empty'} />
+                  {/each}
+                </div>
+                <span class="review-count">{reviews.length} review{reviews.length === 1 ? '' : 's'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="reviews-grid">
+            <div class="reviews-list">
+              {#if reviews.length === 0}
+                <p class="empty-reviews">No reviews yet — be the first to leave feedback!</p>
+              {:else}
+                {#each reviews as r}
+                  <article class="review-card">
+                    <header class="review-card-header">
+                      <div class="reviewer-meta">
+                        <strong class="reviewer-name">{r.name}</strong>
+                        <time class="review-date" datetime={new Date(r.date).toISOString()}>{formatReviewDate(r.date)}</time>
+                      </div>
+                      <div class="review-rating-stars">
+                        {#each Array(5) as _, i}
+                          <Star size={14} class={i < r.rating ? 'star-filled' : 'star-empty'} />
+                        {/each}
+                      </div>
+                    </header>
+                    <p class="review-text">{r.comment}</p>
+                  </article>
+                {/each}
+              {/if}
+            </div>
+
+            <div class="reviews-form-wrapper">
+              {#if !showForm}
+                <div class="write-review-invite-card fade-card">
+                  <i class="fa-solid fa-pen-to-square invite-icon"></i>
+                  <h3>Share Your Experience</h3>
+                  <p>Have you booked Michel Events catering services? We would love to hear your thoughts!</p>
+                  <button type="button" class="btn btn-primary invite-btn" onclick={() => showForm = true}>
+                    Write a Review
+                  </button>
+                </div>
+              {:else}
+                <form onsubmit={submitReview} class="review-form-card fade-card">
+                  <div class="form-header">
+                    <h3>Leave a review</h3>
+                    <button type="button" class="close-form-btn" onclick={() => showForm = false} aria-label="Close review form">
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <p class="form-instructions">Choose a rating and share your thoughts.</p>
+
+                  <div class="form-field">
+                    <label for="review-name" class="field-label">Your Name (optional)</label>
+                    <input id="review-name" type="text" bind:value={reviewName} placeholder="Jane Doe" class="review-input" />
+                  </div>
+
+                  <div class="form-field">
+                    <span class="field-label">Your Rating</span>
+                    <div class="star-rating-selector" role="radiogroup" aria-label="Star rating">
+                      {#each [1, 2, 3, 4, 5] as v}
+                        <button
+                          type="button"
+                          class="star-select-btn"
+                          aria-pressed={rating === v}
+                          onclick={() => setRating(v)}
+                          aria-label={`${v} star${v > 1 ? 's' : ''}`}
+                        >
+                          <Star size={20} class={v <= rating ? 'star-filled' : 'star-empty'} />
+                        </button>
+                      {/each}
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="review-comment" class="field-label">Comment</label>
+                    <textarea id="review-comment" rows="4" bind:value={comment} placeholder="Tell us about your experience..." class="review-textarea"></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="submit-review-btn" disabled={submittingReview || !rating || !comment.trim()}>
+                      Submit Review
+                    </button>
+                  </div>
+                </form>
+              {/if}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="contact" class="contact-section">
         <div class="section-title">
           <h2>Contact Us</h2>
@@ -718,7 +899,6 @@
                 {/if}
               </li>
             {/each}
-            <li><a href="/reviews">Reviews</a></li>
           </ul>
         </div>
 
@@ -2489,5 +2669,447 @@
     :global([data-theme='dark']) .social-links button,
     :global([data-theme='dark']) .footer-theme-toggle {
       color: #fff;
+    }
+
+    /* --- Reviews Section Styles --- */
+    .write-review-invite-card {
+      background-color: var(--light-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .write-review-invite-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent-color);
+    }
+
+    .invite-icon {
+      font-size: 2.5rem;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    .write-review-invite-card h3 {
+      font-size: 1.5rem;
+      margin: 0;
+      color: var(--color-heading);
+    }
+
+    .write-review-invite-card p {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin: 0;
+      max-width: 24rem;
+    }
+
+    .invite-btn {
+      width: 100%;
+      max-width: 200px;
+      padding: 0.8rem 1.5rem;
+      font-weight: 700;
+    }
+
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 0.25rem;
+    }
+
+    .close-form-btn {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      color: var(--color-text-muted);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .close-form-btn:hover {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-muted);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .reviews-section {
+      padding: var(--section-padding);
+      background-color: var(--color-bg);
+    }
+
+    .reviews-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .reviews-summary-card {
+      background: linear-gradient(135deg, var(--light-bg), color-mix(in srgb, var(--light-bg) 75%, var(--accent-color) 25%));
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .reviews-summary-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .avg-rating-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .avg-num {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--color-heading);
+      line-height: 1;
+    }
+
+    .avg-meta-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .avg-stars {
+      display: flex;
+      gap: 0.2rem;
+    }
+
+    .avg-stars :global(svg) {
+      transition: transform 0.2s ease;
+    }
+
+    .avg-stars:hover :global(svg) {
+      transform: scale(1.15);
+    }
+
+    .review-count {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    @media (min-width: 992px) {
+      .reviews-grid {
+        grid-template-columns: 3fr 2fr;
+        align-items: start;
+      }
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      max-height: 650px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    /* Elegant custom scrollbar for reviews list */
+    .reviews-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .reviews-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .reviews-list::-webkit-scrollbar-thumb {
+      background-color: var(--color-border);
+      border-radius: var(--radius-full);
+    }
+
+    .review-card {
+      background-color: var(--light-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    .review-card:hover {
+      transform: translateX(4px);
+      border-color: var(--accent-color);
+      box-shadow: var(--shadow-md);
+    }
+
+    .review-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .reviewer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .reviewer-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-heading);
+    }
+
+    .review-date {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+
+    .review-rating-stars {
+      display: flex;
+      gap: 0.1rem;
+    }
+
+    .review-text {
+      font-size: 0.95rem;
+      color: var(--text-color);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .empty-reviews {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      border: 2px dashed var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      font-weight: 500;
+      font-size: 1.1rem;
+      background: var(--light-bg);
+    }
+
+    .reviews-form-wrapper {
+      position: sticky;
+      top: 100px;
+    }
+
+    .review-form-card {
+      background-color: var(--light-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .review-form-card h3 {
+      font-size: 1.5rem;
+      color: var(--color-heading);
+      margin: 0;
+    }
+
+    .form-instructions {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin: -0.75rem 0 0.5rem 0;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-heading);
+    }
+
+    .review-input,
+    .review-textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background-color: var(--light-bg);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .review-input:focus,
+    .review-textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--color-accent-muted);
+    }
+
+    .star-rating-selector {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .star-select-btn {
+      background: transparent;
+      border: none;
+      padding: 0.2rem;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .star-select-btn:hover {
+      transform: scale(1.2);
+    }
+
+    .star-select-btn:active {
+      transform: scale(0.9);
+    }
+
+    .star-filled {
+      color: var(--accent-color) !important;
+      fill: var(--accent-color);
+    }
+
+    .star-empty {
+      color: var(--color-border) !important;
+      fill: transparent;
+    }
+
+    .submit-review-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background-color: var(--accent-color);
+      color: var(--color-on-brand);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .submit-review-btn:hover:not(:disabled) {
+      background-color: var(--hover-color);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .submit-review-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-review-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* --- Dark Mode and Responsive Adjustments --- */
+    :global([data-theme='dark']) .reviews-section {
+      background-color: var(--color-bg);
+    }
+
+    :global([data-theme='dark']) .review-card,
+    :global([data-theme='dark']) .review-form-card,
+    :global([data-theme='dark']) .write-review-invite-card,
+    :global([data-theme='dark']) .empty-reviews {
+      background-color: var(--light-bg);
+      border-color: var(--color-border);
+    }
+
+    :global([data-theme='dark']) .review-input,
+    :global([data-theme='dark']) .review-textarea {
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--text-color);
+      border-color: var(--color-border);
+    }
+
+    :global([data-theme='dark']) .reviewer-name {
+      color: var(--color-heading);
+    }
+
+    :global([data-theme='dark']) .star-empty {
+      color: var(--color-border) !important;
+    }
+
+    @media (max-width: 768px) {
+      .reviews-section {
+        padding: 40px 15px;
+      }
+
+      .reviews-summary-card {
+        padding: 1.5rem;
+      }
+
+      .avg-num {
+        font-size: 2.75rem;
+      }
+
+      .review-card {
+        padding: 1.25rem;
+      }
+
+      .review-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+
+      .review-rating-stars {
+        margin-top: 0.15rem;
+      }
+
+      .review-form-card {
+        padding: 1.5rem;
+      }
     }
   </style>
