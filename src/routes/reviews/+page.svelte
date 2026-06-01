@@ -4,11 +4,11 @@
 
   const STORAGE_KEY = 'michel_reviews_v1';
 
-  let reviews = [];
-  let name = '';
-  let rating = 0;
-  let comment = '';
-  let submitting = false;
+  let reviews = $state([]);
+  let name = $state('');
+  let rating = $state(0);
+  let comment = $state('');
+  let submitting = $state(false);
 
   function load() {
     try {
@@ -80,17 +80,26 @@
 
 <div class="reviews-page container">
   <header class="reviews-header">
-    <h1>Customer Reviews</h1>
-    <div class="reviews-summary">
+    <div class="header-copy">
+      <p class="eyebrow">Feedback</p>
+      <h1>Customer Reviews</h1>
+      <p class="intro">
+        See what other customers say about Michel Events and share your own experience.
+      </p>
+    </div>
+
+    <div class="reviews-summary" aria-label="Review summary">
       <div class="avg">
         <div class="avg-number">{average.toFixed(1)}</div>
-          <div class="avg-stars">
-          {#each Array(5) as _, i}
-            <Star size={16} class={i < Math.round(average) ? 'filled' : ''} />
-          {/each}
+        <div class="avg-meta">
+          <div class="avg-stars" aria-hidden="true">
+            {#each Array(5) as _, i}
+              <Star size={16} class={i < Math.round(average) ? 'filled' : ''} />
+            {/each}
+          </div>
+          <div class="count">{reviews.length} review{reviews.length === 1 ? '' : 's'}</div>
         </div>
       </div>
-      <div class="count">{reviews.length} review{reviews.length === 1 ? '' : 's'}</div>
     </div>
   </header>
 
@@ -119,8 +128,9 @@
     </section>
 
     <aside class="reviews-form">
-      <form on:submit|preventDefault={submitReview} class="card">
+      <form onsubmit={submitReview} class="card review-form-card">
         <h2>Leave a review</h2>
+        <p class="form-subtitle">Choose a rating and explain what stood out.</p>
 
         <label class="field">
           <span class="label">Your name (optional)</span>
@@ -135,7 +145,7 @@
                 type="button"
                 class="star-btn"
                 aria-pressed={rating === v}
-                on:click={() => setRating(v)}
+                onclick={() => setRating(v)}
                 aria-label={`${v} star${v>1?'s':''}`}
               >
                 <Star size={20} class={v <= rating ? 'filled' : ''} />
@@ -160,70 +170,191 @@
 </div>
 
 <style>
+  .reviews-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+
   .reviews-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    margin: 1.5rem 0;
+    align-items: flex-end;
+    gap: 1.5rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .header-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-width: 42rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .reviews-header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+  }
+
+  .intro {
+    margin: 0;
+    max-width: 34rem;
+    color: var(--color-text-muted);
+  }
+
+  .reviews-summary {
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--color-surface), color-mix(in srgb, var(--color-surface) 74%, var(--color-accent) 26%));
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
   }
 
   .reviews-summary {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .avg {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
 
   .avg-number {
-    font-size: 1.5rem;
+    font-size: 2rem;
     font-weight: 800;
     color: var(--color-heading);
+    line-height: 1;
   }
 
-  .avg-stars :global(svg) { color: var(--color-accent); }
-  .reviews-grid { display: grid; gap: 1.25rem; }
+  .avg-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
 
-  .reviews-list { }
+  .avg-stars {
+    display: flex;
+    gap: 0.15rem;
+  }
+
+  .avg-stars :global(svg) { color: var(--color-border); }
+  .reviews-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .reviews-list {
+    display: grid;
+    gap: 0.85rem;
+  }
 
   .review-card {
-    padding: 1rem;
+    padding: 1.05rem 1.1rem;
     border-radius: var(--radius-md);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-sm);
   }
 
-  .review-card-head { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
-  .meta { display:flex; flex-direction:column; }
+  .review-card-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:1rem;
+  }
+
+  .meta { display:flex; flex-direction:column; gap:0.2rem; }
   .reviewer { font-weight:700; color: var(--color-heading); }
   .review-date { font-size:0.85rem; color: var(--color-text-muted); }
-  .review-body { margin-top:0.5rem; color: var(--color-text); }
+  .review-body { margin-top:0.65rem; color: var(--color-text); }
 
-  .reviews-form .card { padding:1rem; background: var(--color-surface); border:1px solid var(--color-border); }
-  .reviews-form h2 { margin:0 0 0.75rem 0; }
-  .field { display:flex; flex-direction:column; gap:0.5rem; margin-bottom:0.75rem; }
+  .reviews-form .card,
+  .review-form-card {
+    padding: 1.15rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reviews-form h2 { margin:0; }
+  .form-subtitle {
+    margin: 0.35rem 0 1rem;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+
+  .field { display:flex; flex-direction:column; gap:0.45rem; margin-bottom:0.9rem; }
   .label { font-weight:600; font-size:0.9rem; color:var(--color-heading); }
-  input, textarea { width:100%; padding:0.6rem 0.75rem; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); }
+  input, textarea {
+    width:100%;
+    padding:0.72rem 0.85rem;
+    border-radius:var(--radius-md);
+    border:1px solid var(--color-border);
+    background:var(--color-surface);
+    color:var(--color-text);
+  }
 
-  .star-input { display:flex; gap:0.25rem; }
-  .star-btn { background:transparent; border:none; padding:0.15rem; cursor:pointer; }
+  .star-input { display:flex; gap:0.35rem; }
+  .star-btn { background:transparent; border:none; padding:0.1rem; cursor:pointer; }
   .star-btn :global(svg) { color: var(--color-border); }
-  .star-btn .filled, :global(.filled) { color: var(--color-accent); }
+  .star-btn :global(svg.filled),
+  .avg-stars :global(svg.filled),
+  .review-stars :global(svg.filled) { color: var(--color-accent); }
 
-  .form-actions { margin-top:0.5rem; display:flex; justify-content:flex-end; }
+  .form-actions { margin-top:0.25rem; display:flex; justify-content:flex-end; }
+
+  .empty {
+    margin: 0;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    color: var(--color-text-muted);
+  }
 
   /* Responsive layout */
   @media (min-width: 768px) {
-    .reviews-grid { grid-template-columns: 1fr 320px; align-items:start; }
+    .reviews-grid { grid-template-columns: minmax(0, 1fr) 340px; align-items:start; }
   }
 
   @media (max-width: 767px) {
-    .reviews-header { flex-direction:column; align-items:flex-start; }
+    .reviews-page {
+      padding-top: 0.75rem;
+    }
+
+    .reviews-header {
+      flex-direction:column;
+      align-items:flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .reviews-summary {
+      width: 100%;
+    }
+
+    .review-card-head {
+      align-items:flex-start;
+      flex-direction:column;
+    }
+
+    .form-actions {
+      justify-content: stretch;
+    }
+
+    .form-actions :global(.btn) {
+      width: 100%;
+    }
   }
 </style>
