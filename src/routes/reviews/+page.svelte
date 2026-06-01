@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { Star } from 'lucide-svelte';
+  import { Star, ArrowLeft } from 'lucide-svelte';
 
   const STORAGE_KEY = 'michel_reviews_v1';
 
@@ -79,6 +79,13 @@
 </svelte:head>
 
 <div class="reviews-page container">
+  <div class="back-navigation">
+    <a href="/" class="back-link">
+      <ArrowLeft size={16} />
+      <span>Back to Home</span>
+    </a>
+  </div>
+
   <header class="reviews-header">
     <div class="header-copy">
       <p class="eyebrow">Feedback</p>
@@ -170,6 +177,40 @@
 </div>
 
 <style>
+  .back-navigation {
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-muted) !important;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
+    width: fit-content;
+  }
+
+  .back-link:hover {
+    color: var(--color-accent) !important;
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .back-link :global(svg) {
+    transition: transform 0.2s ease;
+  }
+
+  .back-link:hover :global(svg) {
+    transform: translateX(-4px);
+  }
+
   .reviews-page {
     padding-top: 1.25rem;
     padding-bottom: 2rem;
