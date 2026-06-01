@@ -4,7 +4,7 @@
     import { themeStore } from '$lib/stores/theme.js';
     import { authStore } from '$lib/stores/auth.js';
     import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
-    import { X, LogIn } from 'lucide-svelte';
+    import { Menu, X, LogIn } from 'lucide-svelte';
 
     const serviceItems = [
       {
@@ -129,6 +129,7 @@
       isAuthenticated: false,
       role: null
     });
+    let mobileMenuOpen = $state(false);
     let lightboxItem = $state(null);
     let galleryModalOpen = $state(false);
     let contactName = $state('');
@@ -138,7 +139,15 @@
 
     const emailAddress = 'delishkamuta@gmail.com';
 
-    function closeMenu() {}
+    const mobileMenuId = 'landing-mobile-menu';
+
+    function openMenu() {
+      mobileMenuOpen = true;
+    }
+
+    function closeMenu() {
+      mobileMenuOpen = false;
+    }
 
     let homeHref = $derived(getAuthHomePath(authState));
     let loginHref = $derived(
@@ -324,6 +333,12 @@
 
     $effect(() => {
       if (!browser) return;
+      document.body.classList.toggle('mobile-menu-open', mobileMenuOpen);
+      return () => document.body.classList.remove('mobile-menu-open');
+    });
+
+    $effect(() => {
+      if (!browser) return;
       document.body.classList.toggle('map-modal-open', mapOpen);
       return () => document.body.classList.remove('map-modal-open');
     });
@@ -389,11 +404,23 @@
               {/if}
             {/each}
           </div>
-
-          
         </nav>
 
         <div class="auth-nav">
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuId}
+            onclick={() => (mobileMenuOpen ? closeMenu() : openMenu())}
+          >
+            {#if mobileMenuOpen}
+              <X size={24} />
+            {:else}
+              <Menu size={24} />
+            {/if}
+          </button>
           <a href={loginHref} class="login-btn" onclick={navigateLogin}>
             <LogIn size={18} />
             {loginLabel}
@@ -401,6 +428,60 @@
         </div>
       </div>
     </header>
+
+    {#if mobileMenuOpen}
+      <button
+        type="button"
+        class="mobile-menu-backdrop active"
+        aria-label="Close menu"
+        onclick={closeMenu}
+      ></button>
+    {/if}
+
+    <aside id={mobileMenuId} class:mobile-nav-open={mobileMenuOpen} class="mobile-menu-panel" aria-label="Main navigation">
+      <div class="mobile-menu-header">
+        <div class="mobile-menu-header-brand">
+          <span class="mobile-menu-eyebrow">Navigation</span>
+          <span class="mobile-menu-title">Michel Events</span>
+        </div>
+        <button type="button" class="mobile-close-btn" aria-label="Close menu" onclick={closeMenu}>
+          <X size={22} />
+        </button>
+      </div>
+
+      <nav class="mobile-menu-links" aria-label="Mobile navigation">
+        {#each sectionNavItems as item}
+          {#if item.kind === 'gallery'}
+            <button
+              type="button"
+              class="nav-link gallery-nav-link"
+              aria-label="Open gallery"
+              onclick={(event) => navigateNavItem(item, event)}
+            >
+              <i class={`${item.icon} menu-item-icon`} aria-hidden="true"></i>
+              {item.label}
+            </button>
+          {:else}
+            <a
+              href={item.kind === 'home' ? homeHref : item.href}
+              class="nav-link"
+              onclick={(event) => navigateNavItem(item, event)}
+            >
+              <i class={`${item.icon} menu-item-icon`} aria-hidden="true"></i>
+              {item.label}
+            </a>
+          {/if}
+        {/each}
+      </nav>
+
+      <div class="mobile-menu-footer">
+        <p>Use the menu to jump between sections, open the gallery, or sign in.</p>
+        <a href={loginHref} class="login-btn login-mobile-link" onclick={navigateLogin}>
+          <LogIn size={18} />
+          {loginLabel}
+        </a>
+      </div>
+    </aside>
 
     
 
@@ -811,15 +892,15 @@
     }
 
     .site-header {
-      background: rgba(15, 23, 42, 0.78);
+      background: color-mix(in srgb, var(--color-surface) 82%, transparent);
       padding: 0.85rem 3rem;
       position: fixed;
       width: 100%;
       top: 0;
       z-index: 1000;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      color: #fff;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-heading);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -847,8 +928,8 @@
       width: 46px;
       height: 46px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -872,7 +953,7 @@
     }
 
     .logo-title {
-      color: #fff;
+      color: var(--color-heading);
       font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: 0.06em;
@@ -886,7 +967,7 @@
 
     .logo-subtitle {
       margin-top: 0.25rem;
-      color: rgba(255, 255, 255, 0.75);
+      color: var(--color-text-muted);
       font-size: 0.78rem;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -898,8 +979,12 @@
       align-items: center;
     }
 
+    .mobile-menu-panel {
+      display: none;
+    }
+
     .nav-link {
-      color: #fff;
+      color: var(--color-heading);
       text-decoration: none;
       font-weight: 500;
       position: relative;
@@ -915,7 +1000,7 @@
     }
 
     .nav-link:hover {
-      background-color: rgba(255, 255, 255, 0.08);
+      background-color: var(--color-bg);
       transform: translateY(-1px);
     }
 
@@ -962,9 +1047,9 @@
       border-radius: 999px;
       text-decoration: none;
       font-weight: 600;
-      color: #fff;
+      color: var(--color-on-brand);
       background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid color-mix(in srgb, var(--color-surface) 22%, transparent);
       transition: all 0.3s ease;
       box-shadow: 0 12px 24px rgba(231, 76, 60, 0.18);
     }
@@ -1852,12 +1937,12 @@
     .mobile-menu-toggle {
       width: 45px;
       height: 45px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 999px;
       cursor: pointer;
       padding: 0;
-      color: #fff;
+      color: var(--color-heading);
       align-items: center;
       justify-content: center;
       backdrop-filter: blur(10px);
@@ -1866,8 +1951,8 @@
 
     .mobile-menu-toggle:hover {
       transform: translateY(-1px);
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.55);
+      background: var(--color-bg);
+      border-color: var(--color-accent);
     }
 
     @keyframes fadeIn {
@@ -1935,7 +2020,7 @@
         display: none;
       }
 
-      .main-nav.mobile-nav-open {
+      .mobile-menu-panel.mobile-nav-open {
         display: flex;
         flex-direction: column;
         gap: 0;
@@ -2011,7 +2096,7 @@
         padding: 0.9rem 0.75rem;
       }
 
-      .main-nav .nav-link {
+      .mobile-menu-panel .nav-link {
         width: 100%;
         padding: 0.82rem 0.85rem;
         border-radius: 10px;
@@ -2023,7 +2108,7 @@
         justify-content: flex-start;
       }
 
-      .main-nav .nav-link:hover {
+      .mobile-menu-panel .nav-link:hover {
         background: var(--color-bg);
         border-color: var(--color-border);
         color: var(--color-accent);
@@ -2053,12 +2138,13 @@
         line-height: 1.45;
       }
 
-      .login-mobile-link {
-        display: flex;
-      }
-
       .login-btn {
         display: none;
+      }
+
+      .login-btn.login-mobile-link {
+        display: inline-flex;
+        width: 100%;
       }
 
       .mobile-menu-toggle {
