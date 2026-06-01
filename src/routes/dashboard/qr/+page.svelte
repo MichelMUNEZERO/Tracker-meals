@@ -86,7 +86,7 @@
       <div class="qr-panel">
         {#if loading && !qrImage}
           <div class="qr-placeholder" aria-busy="true">
-            <RefreshCw size={40} class="spin" />
+            <span class="spin"><RefreshCw size={40} /></span>
           </div>
         {:else}
           <div class="qr-wrap">
@@ -105,7 +105,11 @@
         </div>
 
         <button type="button" class="btn btn-primary btn-block" onclick={generateNewQR} disabled={loading}>
-          <RefreshCw size={18} class={loading ? 'spin' : ''} />
+          {#if loading}
+            <span class="spin"><RefreshCw size={18} /></span>
+          {:else}
+            <RefreshCw size={18} />
+          {/if}
           Regenerate
         </button>
       </div>
