@@ -120,7 +120,6 @@
       { key: 'team', label: 'Meet Our Team', href: '#team', icon: 'fa-solid fa-users' },
       { key: 'about', label: 'About Us', href: '#about', icon: 'fa-solid fa-circle-info' },
       { key: 'gallery', label: 'Gallery', kind: 'gallery', icon: 'fa-regular fa-images' },
-      { key: 'reviews', label: 'Reviews', href: '#reviews', icon: 'fa-solid fa-star' },
       { key: 'contact', label: 'Contact', href: '#contact', icon: 'fa-solid fa-envelope' }
     ];
 
