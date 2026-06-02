@@ -1928,6 +1928,21 @@
     .footer-section a {
       color: #ddd;
       text-decoration: none;
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .footer-section a:hover {
+      color: var(--accent-color);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-section a:focus-visible {
+      color: var(--accent-color);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
     }
 
     .social-links {
