@@ -898,17 +898,6 @@
                 {/if}
               </li>
             {/each}
-            <li>
-              <a
-                href="#reviews"
-                onclick={(event) => {
-                  event.preventDefault();
-                  scrollToSection('reviews');
-                }}
-              >
-                Reviews
-              </a>
-            </li>
           </ul>
         </div>
 
@@ -2765,6 +2754,7 @@
     }
 
     .reviews-section {
+      display: none;
       padding: var(--section-padding);
       background-color: var(--color-bg);
     }
