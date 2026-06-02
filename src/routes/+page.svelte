@@ -898,6 +898,17 @@
                 {/if}
               </li>
             {/each}
+            <li>
+              <a
+                href="#reviews"
+                onclick={(event) => {
+                  event.preventDefault();
+                  scrollToSection('reviews');
+                }}
+              >
+                Reviews
+              </a>
+            </li>
           </ul>
         </div>
 
