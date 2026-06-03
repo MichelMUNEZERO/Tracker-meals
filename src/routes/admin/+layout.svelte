@@ -12,6 +12,7 @@
     ClipboardList,
     Upload,
     ScanLine,
+    Image,
     MessageSquare,
     Settings
   } from 'lucide-svelte';
@@ -35,6 +36,7 @@
     { name: 'Attendance', path: '/admin/attendance', icon: ClipboardList },
     { name: 'QR scanner', path: '/admin/scanner', icon: ScanLine },
     { name: 'Bulk upload', path: '/admin/upload', icon: Upload },
+    { name: 'Gallery', path: '/admin/gallery', icon: Image },
     { name: 'Reviews', path: '/admin/reviews', icon: MessageSquare },
     { name: 'Settings', path: '/admin/settings', icon: Settings }
   ];
