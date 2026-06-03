@@ -343,6 +343,12 @@
       return () => document.body.classList.remove('map-modal-open');
     });
 
+    $effect(() => {
+      if (!browser) return;
+      document.body.classList.toggle('reviews-modal-open', reviewsModalOpen);
+      return () => document.body.classList.remove('reviews-modal-open');
+    });
+
     // --- Reviews State & Logic ---
     const REVIEWS_STORAGE_KEY = 'michel_reviews_v1';
 
@@ -352,6 +358,23 @@
     let comment = $state('');
     let submittingReview = $state(false);
     let showForm = $state(false);
+    let reviewsModalOpen = $state(false);
+
+    function openReviewsModal() {
+      reviewsModalOpen = true;
+      mobileMenuOpen = false;
+    }
+
+    function closeReviewsModal() {
+      reviewsModalOpen = false;
+    }
+
+    function handleReviewsModalKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeReviewsModal();
+      }
+    }
 
     function sampleReviews() {
       return [
@@ -702,109 +725,7 @@
         </div>
       </section>
 
-      <section id="reviews" class="reviews-section">
-        <div class="section-title">
-          <h2>Customer Reviews</h2>
-          <p>Read what our clients say and share your own experience</p>
-        </div>
 
-        <div class="reviews-container">
-          <div class="reviews-summary-card">
-            <div class="avg-rating-box">
-              <span class="avg-num">{averageRating.toFixed(1)}</span>
-              <div class="avg-meta-info">
-                <div class="avg-stars">
-                  {#each Array(5) as _, i}
-                    <Star size={18} class={i < Math.round(averageRating) ? 'star-filled' : 'star-empty'} />
-                  {/each}
-                </div>
-                <span class="review-count">{reviews.length} review{reviews.length === 1 ? '' : 's'}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="reviews-grid">
-            <div class="reviews-list">
-              {#if reviews.length === 0}
-                <p class="empty-reviews">No reviews yet — be the first to leave feedback!</p>
-              {:else}
-                {#each reviews as r}
-                  <article class="review-card">
-                    <header class="review-card-header">
-                      <div class="reviewer-meta">
-                        <strong class="reviewer-name">{r.name}</strong>
-                        <time class="review-date" datetime={new Date(r.date).toISOString()}>{formatReviewDate(r.date)}</time>
-                      </div>
-                      <div class="review-rating-stars">
-                        {#each Array(5) as _, i}
-                          <Star size={14} class={i < r.rating ? 'star-filled' : 'star-empty'} />
-                        {/each}
-                      </div>
-                    </header>
-                    <p class="review-text">{r.comment}</p>
-                  </article>
-                {/each}
-              {/if}
-            </div>
-
-            <div class="reviews-form-wrapper">
-              {#if !showForm}
-                <div class="write-review-invite-card fade-card">
-                  <i class="fa-solid fa-pen-to-square invite-icon"></i>
-                  <h3>Share Your Experience</h3>
-                  <p>Have you booked Michel Events catering services? We would love to hear your thoughts!</p>
-                  <button type="button" class="btn btn-primary invite-btn" onclick={() => showForm = true}>
-                    Write a Review
-                  </button>
-                </div>
-              {:else}
-                <form onsubmit={submitReview} class="review-form-card fade-card">
-                  <div class="form-header">
-                    <h3>Leave a review</h3>
-                    <button type="button" class="close-form-btn" onclick={() => showForm = false} aria-label="Close review form">
-                      <X size={20} />
-                    </button>
-                  </div>
-                  <p class="form-instructions">Choose a rating and share your thoughts.</p>
-
-                  <div class="form-field">
-                    <label for="review-name" class="field-label">Your Name (optional)</label>
-                    <input id="review-name" type="text" bind:value={reviewName} placeholder="Jane Doe" class="review-input" />
-                  </div>
-
-                  <div class="form-field">
-                    <span class="field-label">Your Rating</span>
-                    <div class="star-rating-selector" role="radiogroup" aria-label="Star rating">
-                      {#each [1, 2, 3, 4, 5] as v}
-                        <button
-                          type="button"
-                          class="star-select-btn"
-                          aria-pressed={rating === v}
-                          onclick={() => setRating(v)}
-                          aria-label={`${v} star${v > 1 ? 's' : ''}`}
-                        >
-                          <Star size={20} class={v <= rating ? 'star-filled' : 'star-empty'} />
-                        </button>
-                      {/each}
-                    </div>
-                  </div>
-
-                  <div class="form-field">
-                    <label for="review-comment" class="field-label">Comment</label>
-                    <textarea id="review-comment" rows="4" bind:value={comment} placeholder="Tell us about your experience..." class="review-textarea"></textarea>
-                  </div>
-
-                  <div class="form-actions">
-                    <button type="submit" class="submit-review-btn" disabled={submittingReview || !rating || !comment.trim()}>
-                      Submit Review
-                    </button>
-                  </div>
-                </form>
-              {/if}
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section id="contact" class="contact-section">
         <div class="section-title">
@@ -903,7 +824,7 @@
                 href="#reviews"
                 onclick={(event) => {
                   event.preventDefault();
-                  scrollToSection('reviews');
+                  openReviewsModal();
                 }}
               >
                 Reviews
@@ -1040,6 +961,133 @@
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
               Open in Google Maps
             </a>
+          </div>
+        </div>
+      </div>
+    {/if}
+
+    {#if reviewsModalOpen}
+      <div
+        class="reviews-modal-backdrop"
+        role="dialog"
+        tabindex="0"
+        aria-modal="true"
+        aria-label="Customer Reviews"
+        onclick={(e) => {
+          if (e.target === e.currentTarget) closeReviewsModal();
+        }}
+        onkeydown={handleReviewsModalKeydown}
+      >
+        <div class="reviews-modal">
+          <div class="reviews-modal-header">
+            <h3>Customer Reviews</h3>
+            <button
+              type="button"
+              class="close-reviews-btn"
+              aria-label="Close reviews"
+              onclick={closeReviewsModal}
+            >
+              <X size={28} />
+            </button>
+          </div>
+
+          <div class="reviews-modal-body">
+            <div class="reviews-container">
+              <div class="reviews-summary-card">
+                <div class="avg-rating-box">
+                  <span class="avg-num">{averageRating.toFixed(1)}</span>
+                  <div class="avg-meta-info">
+                    <div class="avg-stars">
+                      {#each Array(5) as _, i}
+                        <Star size={18} class={i < Math.round(averageRating) ? 'star-filled' : 'star-empty'} />
+                      {/each}
+                    </div>
+                    <span class="review-count">{reviews.length} review{reviews.length === 1 ? '' : 's'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reviews-grid">
+                <div class="reviews-list">
+                  {#if reviews.length === 0}
+                    <p class="empty-reviews">No reviews yet — be the first to leave feedback!</p>
+                  {:else}
+                    {#each reviews as r}
+                      <article class="review-card">
+                        <header class="review-card-header">
+                          <div class="reviewer-meta">
+                            <strong class="reviewer-name">{r.name}</strong>
+                            <time class="review-date" datetime={new Date(r.date).toISOString()}>{formatReviewDate(r.date)}</time>
+                          </div>
+                          <div class="review-rating-stars">
+                            {#each Array(5) as _, i}
+                              <Star size={14} class={i < r.rating ? 'star-filled' : 'star-empty'} />
+                            {/each}
+                          </div>
+                        </header>
+                        <p class="review-text">{r.comment}</p>
+                      </article>
+                    {/each}
+                  {/if}
+                </div>
+
+                <div class="reviews-form-wrapper">
+                  {#if !showForm}
+                    <div class="write-review-invite-card fade-card">
+                      <i class="fa-solid fa-pen-to-square invite-icon"></i>
+                      <h3>Share Your Experience</h3>
+                      <p>Have you booked Michel Events catering services? We would love to hear your thoughts!</p>
+                      <button type="button" class="btn btn-primary invite-btn" onclick={() => showForm = true}>
+                        Write a Review
+                      </button>
+                    </div>
+                  {:else}
+                    <form onsubmit={submitReview} class="review-form-card fade-card">
+                      <div class="form-header">
+                        <h3>Leave a review</h3>
+                        <button type="button" class="close-form-btn" onclick={() => showForm = false} aria-label="Close review form">
+                          <X size={20} />
+                        </button>
+                      </div>
+                      <p class="form-instructions">Choose a rating and share your thoughts.</p>
+
+                      <div class="form-field">
+                        <label for="review-name" class="field-label">Your Name (optional)</label>
+                        <input id="review-name" type="text" bind:value={reviewName} placeholder="Jane Doe" class="review-input" />
+                      </div>
+
+                      <div class="form-field">
+                        <span class="field-label">Your Rating</span>
+                        <div class="star-rating-selector" role="radiogroup" aria-label="Star rating">
+                          {#each [1, 2, 3, 4, 5] as v}
+                            <button
+                              type="button"
+                              class="star-select-btn"
+                              aria-pressed={rating === v}
+                              onclick={() => setRating(v)}
+                              aria-label={`${v} star${v > 1 ? 's' : ''}`}
+                            >
+                              <Star size={20} class={v <= rating ? 'star-filled' : 'star-empty'} />
+                            </button>
+                          {/each}
+                        </div>
+                      </div>
+
+                      <div class="form-field">
+                        <label for="review-comment" class="field-label">Comment</label>
+                        <textarea id="review-comment" rows="4" bind:value={comment} placeholder="Tell us about your experience..." class="review-textarea"></textarea>
+                      </div>
+
+                      <div class="form-actions">
+                        <button type="submit" class="submit-review-btn" disabled={submittingReview || !rating || !comment.trim()}>
+                          Submit Review
+                        </button>
+                      </div>
+                    </form>
+                  {/if}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2779,10 +2827,99 @@
       100% { transform: scale(1); }
     }
 
-    .reviews-section {
-      display: none;
-      padding: var(--section-padding);
-      background-color: var(--color-bg);
+    :global(body.reviews-modal-open) {
+      overflow: hidden;
+    }
+
+    .reviews-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .reviews-modal {
+      width: min(1000px, 100%);
+      max-height: min(90vh, 850px);
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :global([data-theme='dark']) .reviews-modal {
+      background: #0b1220;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .reviews-modal-header {
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    :global([data-theme='dark']) .reviews-modal-header {
+      background: rgba(11, 18, 32, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .reviews-modal-header h3 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    :global([data-theme='dark']) .reviews-modal-header h3 {
+      color: #e5e7eb;
+    }
+
+    .close-reviews-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-color);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .close-reviews-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+      transform: scale(1.05);
+    }
+
+    :global([data-theme='dark']) .close-reviews-btn {
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e5e7eb;
+    }
+
+    :global([data-theme='dark']) .close-reviews-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .reviews-modal-body {
+      padding: 2.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
     }
 
     .reviews-container {
@@ -3080,9 +3217,7 @@
     }
 
     /* --- Dark Mode and Responsive Adjustments --- */
-    :global([data-theme='dark']) .reviews-section {
-      background-color: var(--color-bg);
-    }
+
 
     :global([data-theme='dark']) .review-card,
     :global([data-theme='dark']) .review-form-card,
@@ -3108,8 +3243,8 @@
     }
 
     @media (max-width: 768px) {
-      .reviews-section {
-        padding: 40px 15px;
+      .reviews-modal-body {
+        padding: 1.5rem 1rem;
       }
 
       .reviews-summary-card {
