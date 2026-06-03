@@ -862,11 +862,11 @@
         <div class="footer-section">
           <h4>Follow Us</h4>
           <div class="social-links">
-            <button type="button" aria-label="Facebook" onclick={() => openClientLink(0)}><i class="fa-brands fa-facebook-f"></i></button>
-            <button type="button" aria-label="Instagram" onclick={() => openClientLink(1)}><i class="fa-brands fa-instagram"></i></button>
-            <button type="button" aria-label="X" onclick={() => openClientLink(2)}><i class="fa-brands fa-x-twitter"></i></button>
-            <button type="button" aria-label="WhatsApp" onclick={() => openClientLink(3)}><i class="fa-brands fa-whatsapp"></i></button>
-            <button type="button" aria-label="TikTok" onclick={() => openClientLink(4)}><i class="fa-brands fa-tiktok"></i></button>
+            <button type="button" class="facebook" aria-label="Facebook" onclick={() => openClientLink(0)}><i class="fa-brands fa-facebook-f"></i></button>
+            <button type="button" class="instagram" aria-label="Instagram" onclick={() => openClientLink(1)}><i class="fa-brands fa-instagram"></i></button>
+            <button type="button" class="x-twitter" aria-label="X" onclick={() => openClientLink(2)}><i class="fa-brands fa-x-twitter"></i></button>
+            <button type="button" class="whatsapp" aria-label="WhatsApp" onclick={() => openClientLink(3)}><i class="fa-brands fa-whatsapp"></i></button>
+            <button type="button" class="tiktok" aria-label="TikTok" onclick={() => openClientLink(4)}><i class="fa-brands fa-tiktok"></i></button>
           </div>
         </div>
 
@@ -2028,6 +2028,35 @@
       border-radius: 50%;
       color: #fff;
       font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .social-links button:hover {
+      transform: translateY(-4px) scale(1.1);
+      color: #ffffff;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .social-links button.facebook:hover {
+      background-color: #1877f2;
+    }
+
+    .social-links button.instagram:hover {
+      background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285aeb 90%);
+    }
+
+    .social-links button.x-twitter:hover {
+      background-color: #111111;
+    }
+
+    .social-links button.whatsapp:hover {
+      background-color: #25d366;
+    }
+
+    .social-links button.tiktok:hover {
+      background-color: #010101;
+      box-shadow: 0 8px 16px rgba(255, 0, 80, 0.25), 0 8px 16px rgba(0, 242, 254, 0.25);
     }
 
     .theme-line {
