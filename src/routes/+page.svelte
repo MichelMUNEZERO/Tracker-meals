@@ -1310,6 +1310,7 @@
     .login-btn:hover {
       transform: translateY(-1px);
       box-shadow: 0 16px 30px rgba(231, 76, 60, 0.25);
+      color: #ffffff;
     }
 
     .hero-section {
