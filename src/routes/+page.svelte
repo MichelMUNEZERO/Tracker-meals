@@ -1254,6 +1254,7 @@
     .nav-link:hover {
       background-color: var(--color-bg);
       transform: translateY(-1px);
+      color: var(--color-accent-hover);
     }
 
     .nav-link:focus-visible {
