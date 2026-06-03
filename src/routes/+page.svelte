@@ -87,7 +87,9 @@
       { alt: 'UNDP', src: undpLogo }
     ];
 
-    const galleryItems = [
+    const GALLERY_STORAGE_KEY = 'michel_gallery_v1';
+
+    let galleryItems = $state([
       {
         title: 'Corporate Lunch Setup',
         image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80'
@@ -112,7 +114,17 @@
         title: 'Serving Team',
         image: "https://kamutaltd.vercel.app/Photo/Photo's%20Team/WhatsApp%20Image%202025-11-18%20at%2011.18.28_f9dc515c.jpg"
       }
-    ];
+    ]);
+
+    function loadGallery() {
+      if (!browser) return;
+      try {
+        const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+        if (raw) {
+          galleryItems = JSON.parse(raw);
+        }
+      } catch {}
+    }
 
     const sectionNavItems = [
       { key: 'home', label: 'Home', href: '#home', kind: 'home', icon: 'fa-solid fa-house' },
@@ -403,6 +415,7 @@
     $effect(() => {
       if (!browser) return;
       loadReviews();
+      loadGallery();
     });
 
     const approvedReviews = $derived(reviews.filter(r => !r.status || r.status === 'approved'));
