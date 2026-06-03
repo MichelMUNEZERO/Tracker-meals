@@ -405,7 +405,8 @@
       loadReviews();
     });
 
-    const averageRating = $derived(reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) : 0);
+    const approvedReviews = $derived(reviews.filter(r => !r.status || r.status === 'approved'));
+    const averageRating = $derived(approvedReviews.length ? (approvedReviews.reduce((s, r) => s + r.rating, 0) / approvedReviews.length) : 0);
 
     function setRating(value) {
       rating = value;
@@ -420,7 +421,8 @@
         name: reviewName.trim() || 'Anonymous',
         rating,
         comment: comment.trim(),
-        date: Date.now()
+        date: Date.now(),
+        status: 'pending'
       };
 
       reviews = [newReview, ...reviews];
@@ -1002,17 +1004,17 @@
                         <Star size={18} class={i < Math.round(averageRating) ? 'star-filled' : 'star-empty'} />
                       {/each}
                     </div>
-                    <span class="review-count">{reviews.length} review{reviews.length === 1 ? '' : 's'}</span>
+                    <span class="review-count">{approvedReviews.length} review{approvedReviews.length === 1 ? '' : 's'}</span>
                   </div>
                 </div>
               </div>
 
               <div class="reviews-grid">
                 <div class="reviews-list">
-                  {#if reviews.length === 0}
+                  {#if approvedReviews.length === 0}
                     <p class="empty-reviews">No reviews yet — be the first to leave feedback!</p>
                   {:else}
-                    {#each reviews as r}
+                    {#each approvedReviews as r}
                       <article class="review-card">
                         <header class="review-card-header">
                           <div class="reviewer-meta">
