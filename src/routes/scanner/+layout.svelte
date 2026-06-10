@@ -6,7 +6,7 @@
   import { requireRole } from '$lib/utils/guards.js';
   import { ROLES } from '$lib/utils/constants.js';
   import AppShell from '$lib/components/AppShell.svelte';
-  import { LayoutDashboard, History, Users, Settings } from 'lucide-svelte';
+  import { LayoutDashboard, History, Users, MessageCircle, Settings } from 'lucide-svelte';
   import '$lib/styles/admin-pages.css';
 
   let { children } = $props();
@@ -23,6 +23,7 @@
   const navItems = [
     { name: 'Scanner', path: '/scanner', icon: LayoutDashboard },
     { name: 'Recent scans', path: '/scanner/history', icon: History },
+    { name: 'Feedback', path: '/scanner/feedback', icon: MessageCircle },
     { name: 'Settings', path: '/scanner/settings', icon: Settings }
   ];
 </script>
