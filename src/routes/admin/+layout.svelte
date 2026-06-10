@@ -14,6 +14,7 @@
     ScanLine,
     Image,
     MessageSquare,
+    MessageCircle,
     Settings
   } from 'lucide-svelte';
   import '$lib/styles/admin-pages.css';
@@ -38,6 +39,7 @@
     { name: 'Bulk upload', path: '/admin/upload', icon: Upload },
     { name: 'Gallery', path: '/admin/gallery', icon: Image },
     { name: 'Reviews', path: '/admin/reviews', icon: MessageSquare },
+    { name: 'Feedback', path: '/admin/feedback', icon: MessageCircle },
     { name: 'Settings', path: '/admin/settings', icon: Settings }
   ];
 </script>
