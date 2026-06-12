@@ -1339,7 +1339,6 @@
       position: relative;
       z-index: 2;
       max-width: 800px;
-      animation: fadeIn 0.75s ease both;
     }
 
     .hero-title {
@@ -1349,17 +1348,22 @@
       text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
       /* Override global heading color for consistent readability on hero overlay. */
       color: #ffffff;
+      animation: slideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
     .hero-content span {
       display: block;
       font-size: 1.2rem;
       margin-bottom: 0.25rem;
+      animation: slideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: 0.15s;
     }
 
     .hero-content p {
       font-size: 1.2rem;
       margin-bottom: 2rem;
+      animation: slideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: 0.3s;
     }
 
     .hero-buttons {
@@ -1387,10 +1391,14 @@
 
     .hero-email-btn {
       background-color: var(--secondary-color);
+      animation: slideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: 0.45s;
     }
 
     .hero-whatsapp-btn {
       background-color: #25d366;
+      animation: slideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: 0.6s;
     }
 
     .cta-button:hover {
