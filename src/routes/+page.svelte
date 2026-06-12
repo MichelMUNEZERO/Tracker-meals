@@ -3219,12 +3219,12 @@
       transform: scale(0.9);
     }
 
-    .star-filled {
+    :global(.star-filled) {
       color: var(--accent-color) !important;
       fill: var(--accent-color);
     }
 
-    .star-empty {
+    :global(.star-empty) {
       color: var(--color-border) !important;
       fill: transparent;
     }
@@ -3284,7 +3284,7 @@
       color: var(--color-heading);
     }
 
-    :global([data-theme='dark']) .star-empty {
+    :global([data-theme='dark']) :global(.star-empty) {
       color: var(--color-border) !important;
     }
 
