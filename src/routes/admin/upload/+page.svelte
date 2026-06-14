@@ -71,7 +71,6 @@
       'registrationnumber',
       'registrationno',
       'regno',
-      'regno',
       'id'
     );
 
@@ -207,12 +206,6 @@
               <Check size={18} />
             </span>
             <p><strong>phone:</strong> Phone number</p>
-          </div>
-          <div class="inst-item">
-            <span class="check">
-              <Check size={18} />
-            </span>
-            <p><strong>registration_number:</strong> Registration number</p>
           </div>
         </div>
       </Card>
