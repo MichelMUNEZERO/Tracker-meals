@@ -35,9 +35,9 @@ export const mockAttendance = [
 ];
 
 export const mockUsers = [
-  { id: 'u1', name: 'Michel Munezero', email: 'michel@example.com', role: 'user', status: 'Active', plan: 'B/L' },
-  { id: 'u2', name: 'John Doe', email: 'john@example.com', role: 'user', status: 'Active', plan: 'B/L/D' },
-  { id: 'u3', name: 'Jane Smith', email: 'jane@example.com', role: 'user', status: 'Inactive', plan: 'None' }
+  { id: 'u1', name: 'Michel Munezero', email: 'michel@example.com', role: 'user', status: 'Active', plan: 'B/L', created_at: '2026-06-12T10:00:00.000Z', registration_number: 'REG-001' },
+  { id: 'u2', name: 'John Doe', email: 'john@example.com', role: 'user', status: 'Active', plan: 'B/L/D', created_at: '2026-06-12T12:00:00.000Z', registration_number: 'REG-002' },
+  { id: 'u3', name: 'Jane Smith', email: 'jane@example.com', role: 'user', status: 'Inactive', plan: 'None', created_at: '2026-06-14T08:00:00.000Z', registration_number: 'REG-003' }
 ];
 
 /** Dev-only credentials — never shown in production UI */
