@@ -43,6 +43,7 @@ export const usersService = {
         role: payload.role || 'user',
         status: payload.status || 'Active',
         plan: 'B/L',
+        created_at: new Date().toISOString(),
         mealPlan: {
           breakfast: true,
           lunch: true,
