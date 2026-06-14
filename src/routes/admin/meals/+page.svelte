@@ -7,24 +7,24 @@
   import { Save, Loader2 } from 'lucide-svelte';
 
   let users = $state([]);
-  let selectedId = $state('');
+  let selectedUser = $state(null);
   let plan = $state({
-    breakfast: false,
-    lunch: false,
+    breakfast: true,
+    lunch: true,
     dinner: false,
-    daysRemaining: 0,
+    daysRemaining: 30,
     totalDays: 30
   });
   let loading = $state(true);
   let saving = $state(false);
 
+  let nameQuery = $state('');
+  let regQuery = $state('');
+  let dateQuery = $state('');
+
   onMount(async () => {
     try {
-      users = await usersService.getAll();
-      if (users.length) {
-        selectedId = users[0].id;
-        await loadPlan(selectedId);
-      }
+      users = await usersService.getAll({ role: 'user' });
     } catch (err) {
       toastStore.error(err.message || 'Failed to load users');
     } finally {
@@ -32,23 +32,114 @@
     }
   });
 
-  async function loadPlan(userId) {
-    plan = await mealsService.getPlanForUser(userId);
+  function getUserDate(user) {
+    const dateVal = user.created_at || user.date_joined || user.createdAt;
+    if (dateVal) {
+      return new Date(dateVal).toISOString().split('T')[0];
+    }
+    if (user.id && !isNaN(Number(user.id)) && Number(user.id) > 1000000000000) {
+      return new Date(Number(user.id)).toISOString().split('T')[0];
+    }
+    return '';
   }
 
-  async function onUserChange(e) {
-    selectedId = e.target.value;
-    await loadPlan(selectedId);
+  const filteredUsers = $derived(
+    users.filter((user) => {
+      if (nameQuery && !user.name?.toLowerCase().includes(nameQuery.toLowerCase()) && !user.email?.toLowerCase().includes(nameQuery.toLowerCase())) {
+        return false;
+      }
+      const reg = user.registration_number || '';
+      if (regQuery && !reg.toLowerCase().includes(regQuery.toLowerCase())) {
+        return false;
+      }
+      if (dateQuery) {
+        const userDate = getUserDate(user);
+        if (userDate !== dateQuery) {
+          return false;
+        }
+      }
+      return true;
+    })
+  );
+
+  async function selectUser(user) {
+    selectedUser = user;
+    saving = true;
+    try {
+      const userPlan = await mealsService.getPlanForUser(user.id);
+      plan = { ...userPlan };
+    } catch (err) {
+      toastStore.error(err.message || 'Could not load student meal plan');
+    } finally {
+      saving = false;
+    }
+  }
+
+  function clearSelection() {
+    selectedUser = null;
+    plan = {
+      breakfast: true,
+      lunch: true,
+      dinner: false,
+      daysRemaining: 30,
+      totalDays: 30
+    };
   }
 
   async function savePlan() {
-    if (!selectedId) return;
+    const targets = selectedUser ? [selectedUser] : filteredUsers;
+    if (!targets.length) {
+      toastStore.error('No students selected to update');
+      return;
+    }
+
     saving = true;
+    let successCount = 0;
+    let failCount = 0;
+
     try {
-      await mealsService.updatePlanForUser(selectedId, plan);
-      toastStore.success('Meal package updated');
+      const promises = targets.map(async (user) => {
+        try {
+          await mealsService.updatePlanForUser(user.id, {
+            breakfast: plan.breakfast,
+            lunch: plan.lunch,
+            dinner: plan.dinner,
+            daysRemaining: plan.daysRemaining,
+            totalDays: plan.totalDays
+          });
+          successCount++;
+        } catch (err) {
+          console.error(`Failed to update plan for user ${user.id}:`, err);
+          failCount++;
+        }
+      });
+
+      await Promise.all(promises);
+
+      if (failCount === 0) {
+        if (targets.length === 1) {
+          toastStore.success(`Updated meal package for ${targets[0].name}`);
+        } else {
+          toastStore.success(`Successfully updated meal packages for ${successCount} students`);
+        }
+      } else {
+        toastStore.warn(`Updated ${successCount} students; ${failCount} updates failed.`);
+      }
+
+      // Reload users to refresh UI
+      users = await usersService.getAll({ role: 'user' });
+
+      // If editing a single user, reload their plan to match
+      if (selectedUser) {
+        const stillExists = users.some(u => u.id === selectedUser.id);
+        if (stillExists) {
+          await selectUser(selectedUser);
+        } else {
+          clearSelection();
+        }
+      }
     } catch (err) {
-      toastStore.error(err.message || 'Could not save plan');
+      toastStore.error(err.message || 'Could not update meal packages');
     } finally {
       saving = false;
     }
@@ -62,71 +153,273 @@
 <div class="admin-content fade-in">
   <header class="page-header">
     <h1>Meal packages</h1>
-    <p>Assign breakfast, lunch, and dinner access per member.</p>
+    <p>Configure and assign meal packages (breakfast, lunch, dinner) to student accounts.</p>
   </header>
 
-  <Card>
-    {#if loading}
-      <p class="data-empty">Loading…</p>
-    {:else}
-      <div class="field">
-        <label for="user" class="label">Select member</label>
-        <select id="user" class="input" value={selectedId} onchange={onUserChange}>
-          {#each users as user}
-            <option value={user.id}>{user.name} ({user.email})</option>
-          {/each}
-        </select>
+  {#if loading}
+    <Card>
+      <p class="data-empty">Loading student accounts…</p>
+    </Card>
+  {:else}
+    <div class="meals-layout">
+      <!-- Left Side: Filter and List of Students -->
+      <div class="list-section">
+        <Card>
+          <div class="filters-grid">
+            <div class="field">
+              <label for="search-name" class="label">Name or Email</label>
+              <input
+                id="search-name"
+                type="text"
+                class="input"
+                placeholder="Search name/email..."
+                bind:value={nameQuery}
+              />
+            </div>
+            <div class="field">
+              <label for="search-reg" class="label">Reg. Number</label>
+              <input
+                id="search-reg"
+                type="text"
+                class="input"
+                placeholder="Search reg. number..."
+                bind:value={regQuery}
+              />
+            </div>
+            <div class="field">
+              <label for="search-date" class="label">Created Date</label>
+              <input
+                id="search-date"
+                type="date"
+                class="input"
+                bind:value={dateQuery}
+              />
+            </div>
+          </div>
+
+          <div class="list-header">
+            <h3>Matching Students ({filteredUsers.length})</h3>
+            {#if selectedUser}
+              <button type="button" class="btn btn-outline btn-sm" onclick={clearSelection}>
+                Clear selection
+              </button>
+            {/if}
+          </div>
+
+          {#if filteredUsers.length === 0}
+            <p class="data-empty">No student accounts match the filter criteria.</p>
+          {:else}
+            <div class="table-container">
+              <table class="students-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Reg. Number</th>
+                    <th>Created On</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each filteredUsers as user}
+                    <tr
+                      class="student-row {selectedUser?.id === user.id ? 'selected' : ''}"
+                      onclick={() => selectUser(user)}
+                    >
+                      <td>
+                        <div class="student-info">
+                          <span class="student-name">{user.name}</span>
+                          <span class="student-email">{user.email}</span>
+                        </div>
+                      </td>
+                      <td>{user.registration_number || 'N/A'}</td>
+                      <td>{getUserDate(user) || 'N/A'}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          {/if}
+        </Card>
       </div>
 
-      <div class="checks">
-        <label class="check">
-          <input type="checkbox" bind:checked={plan.breakfast} />
-          Breakfast (06:00–11:50)
-        </label>
-        <label class="check">
-          <input type="checkbox" bind:checked={plan.lunch} />
-          Lunch (12:00–17:30)
-        </label>
-        <label class="check">
-          <input type="checkbox" bind:checked={plan.dinner} />
-          Dinner (18:00–22:00)
-        </label>
-      </div>
+      <!-- Right Side: Meal Plan Update Config -->
+      <div class="editor-section">
+        <Card>
+          <div class="editor-header">
+            <h3>
+              {#if selectedUser}
+                Configure: {selectedUser.name}
+              {:else}
+                Bulk Update ({filteredUsers.length} Students)
+              {/if}
+            </h3>
+            {#if !selectedUser && filteredUsers.length > 0}
+              <p class="editor-sub">Configure meal package settings to apply to all filtered students.</p>
+            {:else if selectedUser}
+              <p class="editor-sub">Editing settings for this specific student.</p>
+            {:else}
+              <p class="editor-sub">Filter students on the left to perform bulk updates.</p>
+            {/if}
+          </div>
 
-      <div class="field">
-        <label for="days" class="label">Days remaining</label>
-        <input
-          id="days"
-          type="number"
-          class="input"
-          min="0"
-          max={plan.totalDays}
-          bind:value={plan.daysRemaining}
-        />
-      </div>
+          <div class="checks">
+            <label class="check">
+              <input type="checkbox" bind:checked={plan.breakfast} disabled={saving} />
+              Breakfast (06:00–11:50)
+            </label>
+            <label class="check">
+              <input type="checkbox" bind:checked={plan.lunch} disabled={saving} />
+              Lunch (12:00–17:30)
+            </label>
+            <label class="check">
+              <input type="checkbox" bind:checked={plan.dinner} disabled={saving} />
+              Dinner (18:00–22:00)
+            </label>
+          </div>
 
-      <button type="button" class="btn btn-primary save-btn" onclick={savePlan} disabled={saving}>
-        {#if saving}
-          <Loader2 size={18} class="spin" />
-        {:else}
-          <Save size={18} />
-        {/if}
-        Save package
-      </button>
-    {/if}
-  </Card>
+          <div class="field">
+            <label for="days" class="label">Days remaining</label>
+            <input
+              id="days"
+              type="number"
+              class="input"
+              min="0"
+              max={plan.totalDays}
+              bind:value={plan.daysRemaining}
+              disabled={saving}
+            />
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-primary save-btn"
+            onclick={savePlan}
+            disabled={saving || filteredUsers.length === 0}
+          >
+            {#if saving}
+              <Loader2 size={18} class="spin" />
+              Saving...
+            {:else}
+              <Save size={18} />
+              {#if selectedUser}
+                Save Package
+              {:else}
+                Apply to {filteredUsers.length} Students
+              {/if}
+            {/if}
+          </button>
+        </Card>
+      </div>
+    </div>
+  {/if}
 </div>
 
 <style>
-  .field {
-    margin-bottom: 1.25rem;
+  .meals-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .meals-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.5rem;
+  }
+
+  .list-header h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .students-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .students-table th {
+    padding: 0.75rem 1rem;
+    background-color: var(--color-bg);
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .students-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .student-row {
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .student-row:hover {
+    background-color: var(--color-bg);
+  }
+
+  .student-row.selected {
+    background-color: var(--color-accent-muted);
+    border-left: 3px solid var(--color-accent);
+  }
+
+  .student-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .student-name {
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
+  .student-email {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+
+  .editor-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .editor-header h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.25rem;
+  }
+
+  .editor-sub {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
   }
 
   .checks {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
     padding: 1rem;
     background: var(--color-bg);
     border-radius: var(--radius-md);
@@ -148,13 +441,23 @@
     accent-color: var(--color-accent);
   }
 
-  .save-btn {
-    width: 100%;
+  .field {
+    margin-bottom: 1.25rem;
   }
 
-  @media (min-width: 480px) {
-    .save-btn {
-      width: auto;
-    }
+  .save-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  :global(.spin) {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
   }
 </style>
