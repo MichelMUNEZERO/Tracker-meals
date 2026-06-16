@@ -18,8 +18,7 @@
   let loading = $state(true);
   let saving = $state(false);
 
-  let nameQuery = $state('');
-  let regQuery = $state('');
+  let searchQuery = $state('');
   let dateQuery = $state('');
 
   onMount(async () => {
@@ -45,12 +44,14 @@
 
   const filteredUsers = $derived(
     users.filter((user) => {
-      if (nameQuery && !user.name?.toLowerCase().includes(nameQuery.toLowerCase()) && !user.email?.toLowerCase().includes(nameQuery.toLowerCase())) {
-        return false;
-      }
-      const reg = user.registration_number || '';
-      if (regQuery && !reg.toLowerCase().includes(regQuery.toLowerCase())) {
-        return false;
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const matchesName = user.name?.toLowerCase().includes(query);
+        const matchesEmail = user.email?.toLowerCase().includes(query);
+        const matchesReg = (user.registration_number || '').toLowerCase().includes(query);
+        if (!matchesName && !matchesEmail && !matchesReg) {
+          return false;
+        }
       }
       if (dateQuery) {
         const userDate = getUserDate(user);
@@ -167,23 +168,13 @@
         <Card>
           <div class="filters-grid">
             <div class="field">
-              <label for="search-name" class="label">Name or Email</label>
+              <label for="search-query" class="label">Search Student</label>
               <input
-                id="search-name"
+                id="search-query"
                 type="text"
                 class="input"
-                placeholder="Search name/email..."
-                bind:value={nameQuery}
-              />
-            </div>
-            <div class="field">
-              <label for="search-reg" class="label">Reg. Number</label>
-              <input
-                id="search-reg"
-                type="text"
-                class="input"
-                placeholder="Search reg. number..."
-                bind:value={regQuery}
+                placeholder="Search name, email, or reg. number..."
+                bind:value={searchQuery}
               />
             </div>
             <div class="field">
