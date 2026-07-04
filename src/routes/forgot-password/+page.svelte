@@ -17,10 +17,9 @@
 
     loading = true;
     try {
-      // Backend integration point
-      await usersService.requestPasswordReset(email.trim());
+      const response = await usersService.requestPasswordReset(email.trim());
       success = true;
-      toastStore.success('Check your inbox for reset instructions');
+      toastStore.success(response?.message || 'Check your inbox for reset instructions');
     } catch {
       toastStore.error('Could not send reset email. Try again later.');
     } finally {
