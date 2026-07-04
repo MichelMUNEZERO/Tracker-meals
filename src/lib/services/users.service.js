@@ -115,7 +115,12 @@ export const usersService = {
     }
     return apiFetch('/auth/password-reset/confirm/', {
       method: 'POST',
-      body: JSON.stringify({ token, password: newPassword })
+      body: JSON.stringify({
+        token,
+        new_password: newPassword,
+        confirm_password: newPassword,
+        password: newPassword
+      })
     });
   },
 
