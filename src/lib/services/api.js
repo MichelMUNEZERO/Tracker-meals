@@ -1,15 +1,19 @@
 import { browser } from '$app/environment';
 
+const DEFAULT_API_BASE_URL = 'https://meal-server-s4fz.onrender.com/api';
+
 /**
  * Toggle mock services vs real Django REST API.
  * Set VITE_USE_MOCK=false in .env when the backend is ready.
  */
 export const USE_MOCK =
-  import.meta.env.VITE_USE_MOCK !== 'false';
+  import.meta.env.VITE_USE_MOCK
+    ? import.meta.env.VITE_USE_MOCK === 'true'
+    : !import.meta.env.PROD;
 
 /** Backend integration point — set VITE_API_BASE_URL in production */
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? DEFAULT_API_BASE_URL : 'http://localhost:8000/api');
 
 /**
  * Base fetch wrapper for Django REST API calls.
