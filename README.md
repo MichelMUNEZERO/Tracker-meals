@@ -42,9 +42,67 @@ Do not use these credentials in production.
 
 ## Backend integration
 
-1. Set `VITE_API_BASE_URL` to your Django API root.
-2. Set `VITE_USE_MOCK=false`.
-3. Implement endpoints referenced in `src/lib/services/` (search for `Backend integration point`).
+1. Set `VITE_API_BASE_URL=https://meal-server-s4fz.onrender.com/api` in the Vercel project settings.
+2. Set `VITE_USE_MOCK=false` in Vercel and in local `.env` when testing the live backend.
+3. Deploy the Django backend on Render with CORS allowed for your Vercel domain.
+4. Confirm the backend endpoints referenced in `src/lib/services/` are live and return data.
+
+### Django / Render checklist
+
+Use the following backend settings in the Django project that is deployed on Render:
+
+```python
+import os
+
+ALLOWED_HOSTS = [
+  'meal-server-s4fz.onrender.com',
+  'localhost',
+  '127.0.0.1',
+]
+
+CORS_ALLOWED_ORIGINS = [
+  'https://tracker-meals.vercel.app',
+  'https://tracker-meals-git-main-michel-munezeros-projects.vercel.app',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+  'https://tracker-meals.vercel.app',
+  'https://tracker-meals-git-main-michel-munezeros-projects.vercel.app',
+]
+
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+  ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
+```
+
+Install and enable `django-cors-headers` if it is not already part of the backend:
+
+```python
+INSTALLED_APPS = [
+  # ...
+  'corsheaders',
+  # ...
+]
+
+MIDDLEWARE = [
+  'corsheaders.middleware.CorsMiddleware',
+  # ...
+]
+```
+
+If your API uses session auth or CSRF-protected POST requests, also ensure:
+
+```python
+CORS_ALLOW_CREDENTIALS = True
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+```
+
+### Quick verification
+
+1. Open the deployed frontend on Vercel.
+2. Open DevTools and confirm requests go to `https://meal-server-s4fz.onrender.com/api/...`.
+3. Check the Network tab for successful `200` or `201` responses from the live API.
+4. If a request is blocked, fix CORS on the Django side and redeploy Render.
 
 Core services:
 
