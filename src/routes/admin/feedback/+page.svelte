@@ -28,6 +28,8 @@
   let categoryFilter = $state('all'); // 'all', categories...
   let audioEnabled = $state(true);
   let highlightedIds = $state(new Set());
+  let feedbackSaveHandle;
+  let pendingFeedbackSnapshot = '';
 
   // Web Audio API notification chime
   function playNotificationChime() {
@@ -109,11 +111,27 @@
     if (confirm('Are you sure you want to delete this feedback item?')) {
       const updated = feedbacks.filter(f => f.id !== id);
       feedbacks = updated;
-      try {
-        localStorage.setItem('michel_service_feedback_v1', JSON.stringify(updated));
-        toastStore.success('Feedback item removed');
-      } catch {
-        toastStore.error('Failed to delete');
+      pendingFeedbackSnapshot = JSON.stringify(updated);
+
+      if (feedbackSaveHandle === undefined) {
+        const flush = () => {
+          feedbackSaveHandle = undefined;
+
+          try {
+            localStorage.setItem('michel_service_feedback_v1', pendingFeedbackSnapshot);
+            toastStore.success('Feedback item removed');
+          } catch {
+            toastStore.error('Failed to delete');
+          }
+
+          pendingFeedbackSnapshot = '';
+        };
+
+        if (window.requestIdleCallback) {
+          feedbackSaveHandle = window.requestIdleCallback(flush);
+        } else {
+          feedbackSaveHandle = window.setTimeout(flush, 0);
+        }
       }
     }
   }
