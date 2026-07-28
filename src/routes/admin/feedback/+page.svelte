@@ -302,48 +302,52 @@
   <Card>
     <!-- Toolbar / Filters -->
     <div class="feedback-toolbar">
-      <div class="search-field">
-        <Search size={16} />
-        <input
-          type="search"
-          placeholder="Search submitter name, email, or content..."
-          bind:value={searchQuery}
-        />
+      <div class="toolbar-row search-row">
+        <div class="search-field">
+          <Search size={16} />
+          <input
+            type="search"
+            placeholder="Search submitter name, email, or content..."
+            bind:value={searchQuery}
+          />
+        </div>
       </div>
 
-      <div class="toolbar-filters">
-        <!-- Role Filter -->
-        <div class="filter-select-wrapper">
-          <Filter size={14} class="select-icon" />
-          <select class="input input-sm" bind:value={roleFilter}>
-            <option value="all">All Submitter Roles</option>
-            <option value="user">Members Only</option>
-            <option value="scanner">Scanners Only</option>
-          </select>
-        </div>
+      <div class="toolbar-row filter-row">
+        <div class="toolbar-filters">
+          <!-- Role Filter -->
+          <div class="filter-select-wrapper">
+            <Filter size={14} class="select-icon" />
+            <select class="input input-sm" bind:value={roleFilter}>
+              <option value="all">All Submitter Roles</option>
+              <option value="user">Members Only</option>
+              <option value="scanner">Scanners Only</option>
+            </select>
+          </div>
 
-        <!-- Rating Filter -->
-        <div class="filter-select-wrapper">
-          <Star size={14} class="select-icon" />
-          <select class="input input-sm" bind:value={ratingFilter}>
-            <option value="all">All Ratings</option>
-            <option value="5">5 Stars</option>
-            <option value="4">4 Stars</option>
-            <option value="3">3 Stars</option>
-            <option value="2">2 Stars</option>
-            <option value="1">1 Star</option>
-          </select>
-        </div>
+          <!-- Rating Filter -->
+          <div class="filter-select-wrapper">
+            <Star size={14} class="select-icon" />
+            <select class="input input-sm" bind:value={ratingFilter}>
+              <option value="all">All Ratings</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          </div>
 
-        <!-- Category Filter -->
-        <div class="filter-select-wrapper">
-          <Activity size={14} class="select-icon" />
-          <select class="input input-sm" bind:value={categoryFilter}>
-            <option value="all">All Categories</option>
-            {#each availableCategories as cat}
-              <option value={cat}>{cat}</option>
-            {/each}
-          </select>
+          <!-- Category Filter -->
+          <div class="filter-select-wrapper">
+            <Activity size={14} class="select-icon" />
+            <select class="input input-sm" bind:value={categoryFilter}>
+              <option value="all">All Categories</option>
+              {#each availableCategories as cat}
+                <option value={cat}>{cat}</option>
+              {/each}
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -567,70 +571,73 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--color-border);
   }
 
-  @media (min-width: 1024px) {
-    .feedback-toolbar {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    width: 100%;
   }
 
-  .feedback-toolbar .search-field {
+  .search-row {
+    align-items: stretch;
+  }
+
+  .filter-row {
+    justify-content: flex-start;
+  }
+
+  .search-field {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    width: 100%;
+    flex: 1 1 17rem;
     padding: 0 0.875rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
-    width: 100%;
-    max-width: 400px;
+    min-width: 0;
   }
 
-  .feedback-toolbar .search-field input {
+  .search-field input {
+    flex: 1;
+    min-width: 0;
     border: none;
-    background: transparent;
-    padding: 0.5rem 0;
+    padding: 0.625rem 0;
     font-size: 0.875rem;
     color: var(--color-text);
-    width: 100%;
+    background: transparent;
   }
 
-  .feedback-toolbar .search-field input:focus {
+  .search-field input:focus {
     outline: none;
   }
 
   .toolbar-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.625rem;
     width: 100%;
+    min-width: 0;
   }
 
-  @media (min-width: 1024px) {
-    .toolbar-filters {
-      width: auto;
-      justify-content: flex-end;
-    }
+  .toolbar-filters .input {
+    width: auto;
+    min-width: 14rem;
   }
 
   .filter-select-wrapper {
     position: relative;
     display: flex;
     align-items: center;
-    min-width: 160px;
-    flex: 1;
-  }
-
-  @media (min-width: 480px) {
-    .filter-select-wrapper {
-      flex: 0 0 auto;
-    }
+    min-width: 14rem;
+    flex: 0 0 14rem;
   }
 
   .select-icon {
@@ -645,6 +652,21 @@
     height: 38px;
     font-size: 0.8125rem;
     font-weight: 600;
+    width: 100%;
+  }
+
+  /* Responsive: allow filters to wrap / fill on narrow screens */
+  @media (max-width: 720px) {
+    .filter-select-wrapper {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .toolbar-filters .input {
+      min-width: 0;
+    }
+    .search-field {
+      flex-basis: 100%;
+    }
   }
 
   /* Table styling */
@@ -771,6 +793,11 @@
   .new-feedback-pulse {
     animation: pulseHighlight 5s ease-out forwards;
     border-left: 3px solid var(--color-success) !important;
+  }
+
+  .data-empty {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
   }
 
   /* Mobile card styles */
