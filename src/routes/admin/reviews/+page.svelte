@@ -21,6 +21,8 @@
   let reviews = $state([]);
   let searchQuery = $state('');
   let statusFilter = $state('all'); // 'all', 'pending', 'approved', 'rejected'
+  let reviewsSaveHandle;
+  let pendingReviewsSnapshot = '';
 
   function sampleReviews() {
     return [
@@ -51,13 +53,29 @@
     }
   }
 
-  function saveReviews() {
+  function saveReviews(nextReviews = reviews) {
     if (!browser) return;
-    try {
-      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
-    } catch (err) {
-      toastStore.error('Failed to save reviews');
+    pendingReviewsSnapshot = JSON.stringify(nextReviews);
+    if (reviewsSaveHandle !== undefined) return;
+
+    const flush = () => {
+      reviewsSaveHandle = undefined;
+
+      try {
+        localStorage.setItem(REVIEWS_STORAGE_KEY, pendingReviewsSnapshot);
+      } catch (err) {
+        toastStore.error('Failed to save reviews');
+      }
+
+      pendingReviewsSnapshot = '';
+    };
+
+    if (window.requestIdleCallback) {
+      reviewsSaveHandle = window.requestIdleCallback(flush);
+      return;
     }
+
+    reviewsSaveHandle = window.setTimeout(flush, 0);
   }
 
   onMount(loadReviews);
@@ -86,21 +104,24 @@
 
   // Actions
   function approveReview(id) {
-    reviews = reviews.map(r => r.id === id ? { ...r, status: 'approved' } : r);
-    saveReviews();
+    const updatedReviews = reviews.map(r => r.id === id ? { ...r, status: 'approved' } : r);
+    reviews = updatedReviews;
+    saveReviews(updatedReviews);
     toastStore.success('Review approved successfully');
   }
 
   function rejectReview(id) {
-    reviews = reviews.map(r => r.id === id ? { ...r, status: 'rejected' } : r);
-    saveReviews();
+    const updatedReviews = reviews.map(r => r.id === id ? { ...r, status: 'rejected' } : r);
+    reviews = updatedReviews;
+    saveReviews(updatedReviews);
     toastStore.success('Review rejected');
   }
 
   function deleteReview(id) {
     if (confirm('Are you sure you want to permanently delete this review?')) {
-      reviews = reviews.filter(r => r.id !== id);
-      saveReviews();
+      const updatedReviews = reviews.filter(r => r.id !== id);
+      reviews = updatedReviews;
+      saveReviews(updatedReviews);
       toastStore.success('Review deleted permanently');
     }
   }
@@ -240,7 +261,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each filteredReviews as r}
+            {#each filteredReviews as r (r.id)}
               <tr class="review-row">
                 <td>
                   <span class="reviewer-name-cell">{r.name}</span>
@@ -307,7 +328,7 @@
 
       <!-- Mobile View Cards -->
       <ul class="data-cards">
-        {#each filteredReviews as r}
+        {#each filteredReviews as r (r.id)}
           <li class="data-card mobile-review-card">
             <div class="card-header-row">
               <span class="reviewer-name">{r.name}</span>
