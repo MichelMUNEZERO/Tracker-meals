@@ -19,6 +19,8 @@
   let newImageURL = $state('');
   let uploadMethod = $state('url'); // 'url' or 'file'
   let isSubmitting = $state(false);
+  let gallerySaveHandle;
+  let pendingGallerySnapshot = '';
 
   function defaultGallery() {
     return [
@@ -59,13 +61,30 @@
     }
   }
 
-  function saveGallery() {
+  function saveGallery(nextGalleryItems = galleryItems) {
     if (!browser) return;
-    try {
-      localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
-    } catch (err) {
-      toastStore.error('Failed to save gallery changes');
+    pendingGallerySnapshot = JSON.stringify(nextGalleryItems);
+
+    if (gallerySaveHandle !== undefined) return;
+
+    const flush = () => {
+      gallerySaveHandle = undefined;
+
+      try {
+        localStorage.setItem(GALLERY_STORAGE_KEY, pendingGallerySnapshot);
+      } catch (err) {
+        toastStore.error('Failed to save gallery changes');
+      }
+
+      pendingGallerySnapshot = '';
+    };
+
+    if (window.requestIdleCallback) {
+      gallerySaveHandle = window.requestIdleCallback(flush);
+      return;
     }
+
+    gallerySaveHandle = window.setTimeout(flush, 0);
   }
 
   onMount(loadGallery);
@@ -103,8 +122,9 @@
       image: newImageURL.trim()
     };
 
-    galleryItems = [newItem, ...galleryItems];
-    saveGallery();
+    const updatedGalleryItems = [newItem, ...galleryItems];
+    galleryItems = updatedGalleryItems;
+    saveGallery(updatedGalleryItems);
 
     // Reset form
     newTitle = '';
@@ -118,8 +138,9 @@
 
   function deleteImage(index) {
     if (confirm('Are you sure you want to delete this image from the landing page gallery?')) {
-      galleryItems = galleryItems.filter((_, i) => i !== index);
-      saveGallery();
+      const updatedGalleryItems = galleryItems.filter((_, i) => i !== index);
+      galleryItems = updatedGalleryItems;
+      saveGallery(updatedGalleryItems);
       toastStore.success('Image removed from gallery');
     }
   }
@@ -259,7 +280,7 @@
         </div>
       {:else}
         <div class="admin-gallery-grid">
-          {#each galleryItems as item, index}
+          {#each galleryItems as item, index (item.title)}
             <div class="gallery-admin-item">
               <img src={item.image} alt={item.title} />
               <div class="item-overlay">
