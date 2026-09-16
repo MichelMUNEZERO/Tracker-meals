@@ -17,6 +17,7 @@
   let page = $state(1);
   const pageSize = 5;
   let createOpen = $state(false);
+  let createType = $state('choice');
   let createUser = $state(defaultCreateUser());
   let creating = $state(false);
   let editOpen = $state(false);
@@ -31,6 +32,8 @@
       password: '',
       phone: '',
       registration_number: '',
+      year_of_study: '',
+      event_name: '',
       role: 'user',
       status: 'Active'
     };
@@ -109,8 +112,17 @@
   }
 
   function openCreate() {
+    createType = 'choice';
     createUser = defaultCreateUser();
     createOpen = true;
+  }
+
+  function selectCreateType(type) {
+    createType = type;
+    createUser = {
+      ...defaultCreateUser(),
+      role: type === 'system' ? 'scanner' : 'user'
+    };
   }
 
   async function saveCreate() {
@@ -120,6 +132,7 @@
       users = [created, ...users];
       toastStore.success('User created');
       createOpen = false;
+      createType = 'choice';
       createUser = defaultCreateUser();
     } catch (err) {
       toastStore.error(err.message || 'Could not create user');
@@ -333,44 +346,82 @@
 </Modal>
 
 <Modal bind:open={createOpen} title="Add user" onclose={() => (createUser = defaultCreateUser())}>
+  {#if createType === 'choice'}
+    <div class="create-choice">
+      <p class="form-help">Choose the type of user you want to add.</p>
+      <button type="button" class="create-choice-btn" onclick={() => selectCreateType('student')}>
+        <strong>Add Student</strong>
+        <span>Registration, study year, and event details</span>
+      </button>
+      <button type="button" class="create-choice-btn" onclick={() => selectCreateType('participant')}>
+        <strong>Add Event Participant</strong>
+        <span>Contact and event details</span>
+      </button>
+      <button type="button" class="create-choice-btn" onclick={() => selectCreateType('system')}>
+        <strong>Add System User</strong>
+        <span>Create an Admin or Scanner account</span>
+      </button>
+    </div>
+  {:else}
   <form class="edit-form" onsubmit={(e) => { e.preventDefault(); saveCreate(); }}>
+    <div class="form-heading">
+      <div>
+        <p class="form-kicker">{createType === 'system' ? 'System user' : createType === 'participant' ? 'Event participant' : 'Student'}</p>
+        <p class="form-help">Enter the details for this user.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick={() => (createType = 'choice')}>Change type</button>
+    </div>
     <div class="field">
       <label class="label" for="create-name">Name</label>
       <input id="create-name" class="input" bind:value={createUser.name} required />
     </div>
-    <div class="field">
-      <label class="label" for="create-email">Email</label>
-      <input id="create-email" type="email" class="input" bind:value={createUser.email} required />
-    </div>
-    <div class="field">
-      <label class="label" for="create-password">Password</label>
-      <input id="create-password" type="password" class="input" bind:value={createUser.password} required minlength={8} />
-    </div>
-    <div class="field">
-      <label class="label" for="create-phone">Phone</label>
-      <input id="create-phone" class="input" bind:value={createUser.phone} />
-    </div>
-    <div class="field">
-      <label class="label" for="create-reg">Registration number</label>
-      <input id="create-reg" class="input" bind:value={createUser.registration_number} />
-    </div>
-    <div class="field-grid">
+    {#if createType === 'student'}
+      <div class="field">
+        <label class="label" for="create-reg">Registration number</label>
+        <input id="create-reg" class="input" bind:value={createUser.registration_number} required />
+      </div>
+      <div class="field">
+        <label class="label" for="create-year">Year of study</label>
+        <input id="create-year" class="input" bind:value={createUser.year_of_study} required />
+      </div>
+    {/if}
+    {#if createType !== 'system'}
+      <div class="field">
+        <label class="label" for="create-phone">Telephone number</label>
+        <input id="create-phone" type="tel" class="input" bind:value={createUser.phone} required />
+      </div>
+      <div class="field">
+        <label class="label" for="create-email">Email address</label>
+        <input id="create-email" type="email" class="input" bind:value={createUser.email} required />
+      </div>
+    {/if}
+    {#if createType === 'system'}
+      <div class="field">
+        <label class="label" for="create-email">Email address</label>
+        <input id="create-email" type="email" class="input" bind:value={createUser.email} required />
+      </div>
+      <div class="field">
+        <label class="label" for="create-password">Password</label>
+        <input id="create-password" type="password" class="input" bind:value={createUser.password} required minlength={8} />
+      </div>
+      <div class="field">
+        <label class="label" for="create-phone">Telephone number</label>
+        <input id="create-phone" type="tel" class="input" bind:value={createUser.phone} />
+      </div>
       <div class="field">
         <label class="label" for="create-role">Role</label>
         <select id="create-role" class="input" bind:value={createUser.role}>
-          <option value="user">User</option>
           <option value="scanner">Scanner</option>
           <option value="admin">Admin</option>
         </select>
       </div>
+    {/if}
+    {#if createType !== 'system'}
       <div class="field">
-        <label class="label" for="create-status">Status</label>
-        <select id="create-status" class="input" bind:value={createUser.status}>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
+        <label class="label" for="create-event">Name of event</label>
+        <input id="create-event" class="input" bind:value={createUser.event_name} required />
       </div>
-    </div>
+    {/if}
     <div class="modal-actions">
       <button type="button" class="btn btn-outline" onclick={() => (createOpen = false)}>Cancel</button>
       <button type="submit" class="btn btn-primary" disabled={creating}>
@@ -378,6 +429,7 @@
       </button>
     </div>
   </form>
+  {/if}
 </Modal>
 
 <style>
@@ -469,6 +521,49 @@
     gap: 1rem;
   }
 
+  .create-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .create-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-heading);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .create-choice-btn:hover {
+    border-color: var(--color-primary);
+    background: var(--color-bg);
+  }
+
+  .create-choice-btn span,
+  .form-help {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .form-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .form-kicker {
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
   .modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -482,15 +577,6 @@
     gap: 0.375rem;
   }
 
-  .field-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
   @media (max-width: 640px) {
-    .field-grid {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
