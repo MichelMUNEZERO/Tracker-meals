@@ -7,7 +7,7 @@ const DEFAULT_API_BASE_URL = 'https://meal-server-s4fz.onrender.com/api';
  * Set VITE_USE_MOCK=false in .env when the backend is ready.
  */
 export const USE_MOCK =
-  import.meta.env.VITE_USE_MOCK !== 'false';
+  import.meta.env.VITE_USE_MOCK === 'true';
 
 /**
  * Backend integration point.
