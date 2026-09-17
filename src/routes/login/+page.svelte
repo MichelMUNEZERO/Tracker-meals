@@ -28,8 +28,8 @@
 
     loading = true;
     try {
-      const { user, token } = await authService.login(email.trim(), password);
-      authStore.login(user, token);
+      const { user, token, expiresAt } = await authService.login(email.trim(), password);
+      authStore.login(user, token, expiresAt);
       toastStore.success(`Welcome back, ${user.name}`);
 
       goto(getRoleHomePath(user.role));
