@@ -44,7 +44,11 @@ if (browser) {
   });
 
   window.addEventListener('auth-expired', () => {
+    const state = get(auth);
     if (expiryTimer) clearTimeout(expiryTimer);
+    if (state.user?.id) {
+      localStorage.removeItem(`active_session_${state.user.id}`);
+    }
     auth.set(initialState);
   });
 }
@@ -134,6 +138,7 @@ export const authStore = {
     };
 
     const interval = setInterval(checkSession, 5000);
+    checkSession();
 
     window.addEventListener('storage', (event) => {
       const state = get(auth);
