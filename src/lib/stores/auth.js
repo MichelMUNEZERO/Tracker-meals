@@ -26,12 +26,26 @@ function parseStoredAuth() {
 }
 
 const auth = writable(parseStoredAuth());
+let expiryTimer;
+
+function scheduleSessionExpiry(expiresAt) {
+  if (expiryTimer) clearTimeout(expiryTimer);
+  const delay = new Date(expiresAt || '').getTime() - Date.now();
+  if (Number.isFinite(delay) && delay > 0) {
+    expiryTimer = setTimeout(() => authStore.logout(), delay);
+  }
+}
 
 if (browser) {
   auth.subscribe((value) => {
     if (value.isAuthenticated) {
       localStorage.setItem('auth', JSON.stringify(value));
     }
+  });
+
+  window.addEventListener('auth-expired', () => {
+    if (expiryTimer) clearTimeout(expiryTimer);
+    auth.set(initialState);
   });
 }
 
@@ -42,7 +56,7 @@ function generateSessionId() {
 export const authStore = {
   subscribe: auth.subscribe,
 
-  login: (userData, token) => {
+  login: (userData, token, expiresAt = null) => {
     const sessionId = generateSessionId();
     const user = userData?.id != null ? { ...userData, id: String(userData.id) } : userData;
 
@@ -51,8 +65,10 @@ export const authStore = {
       token,
       isAuthenticated: true,
       role: user.role || 'user',
-      sessionId
+      sessionId,
+      expiresAt
     });
+    scheduleSessionExpiry(expiresAt);
 
     if (browser && user?.id) {
       localStorage.setItem(`active_session_${user.id}`, sessionId);
@@ -65,6 +81,8 @@ export const authStore = {
 
   logout: async () => {
     const state = get(auth);
+
+    if (expiryTimer) clearTimeout(expiryTimer);
 
     if (browser && state.user?.id) {
       localStorage.removeItem(`active_session_${state.user.id}`);
@@ -127,3 +145,5 @@ export const authStore = {
     return () => clearInterval(interval);
   }
 };
+
+if (browser) scheduleSessionExpiry(get(auth).expiresAt);
