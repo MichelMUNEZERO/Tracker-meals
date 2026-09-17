@@ -63,6 +63,12 @@ export async function apiFetch(path, options = {}) {
     } catch {
       /* use default message */
     }
+
+    if (response.status === 401 && browser) {
+      localStorage.removeItem('auth');
+      window.dispatchEvent(new CustomEvent('auth-expired'));
+    }
+
     throw new Error(message);
   }
 
