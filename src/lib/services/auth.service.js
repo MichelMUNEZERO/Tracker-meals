@@ -44,7 +44,8 @@ export const authService = {
     });
     return {
       user: normalizeUser(data.user),
-      token: data.token || data.access
+      token: data.token || data.access,
+      expiresAt: data.expiresAt
     };
   },
 
