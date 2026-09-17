@@ -363,7 +363,7 @@
       </button>
     </div>
   {:else}
-  <form class="edit-form" onsubmit={(e) => { e.preventDefault(); saveCreate(); }}>
+  <form class="edit-form" autocomplete="off" onsubmit={(e) => { e.preventDefault(); saveCreate(); }}>
     <div class="form-heading">
       <div>
         <p class="form-kicker">{createType === 'system' ? 'System user' : createType === 'participant' ? 'Event participant' : 'Student'}</p>
@@ -398,11 +398,28 @@
     {#if createType === 'system'}
       <div class="field">
         <label class="label" for="create-email">Email address</label>
-        <input id="create-email" type="email" class="input" bind:value={createUser.email} required />
+        <input
+          id="create-email"
+          name="new-user-email"
+          type="email"
+          class="input"
+          autocomplete="off"
+          bind:value={createUser.email}
+          required
+        />
       </div>
       <div class="field">
         <label class="label" for="create-password">Password</label>
-        <input id="create-password" type="password" class="input" bind:value={createUser.password} required minlength={8} />
+        <input
+          id="create-password"
+          name="new-user-password"
+          type="password"
+          class="input"
+          autocomplete="new-password"
+          bind:value={createUser.password}
+          required
+          minlength={8}
+        />
       </div>
       <div class="field">
         <label class="label" for="create-phone">Telephone number</label>
