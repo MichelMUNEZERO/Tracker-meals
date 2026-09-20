@@ -42,6 +42,19 @@
     return '';
   }
 
+  function formatUserCreatedAt(user) {
+    const dateVal = user.created_at || user.date_joined || user.createdAt;
+    if (!dateVal) return '';
+
+    const date = new Date(dateVal);
+    return Number.isNaN(date.getTime())
+      ? ''
+      : new Intl.DateTimeFormat(undefined, {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }).format(date);
+  }
+
   const filteredUsers = $derived(
     users.filter((user) => {
       if (searchQuery) {
@@ -222,7 +235,7 @@
                         </div>
                       </td>
                       <td>{user.registration_number || 'N/A'}</td>
-                      <td>{getUserDate(user) || 'N/A'}</td>
+                      <td>{formatUserCreatedAt(user) || 'N/A'}</td>
                     </tr>
                   {/each}
                 </tbody>
