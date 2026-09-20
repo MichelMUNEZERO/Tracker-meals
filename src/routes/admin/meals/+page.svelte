@@ -55,13 +55,17 @@
         }).format(date);
   }
 
+  function getUserRegistrationNumber(user) {
+    return user.registration_number || user.registrationNumber || '';
+  }
+
   const filteredUsers = $derived(
     users.filter((user) => {
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         const matchesName = user.name?.toLowerCase().includes(query);
         const matchesEmail = user.email?.toLowerCase().includes(query);
-        const matchesReg = (user.registration_number || '').toLowerCase().includes(query);
+        const matchesReg = getUserRegistrationNumber(user).toLowerCase().includes(query);
         if (!matchesName && !matchesEmail && !matchesReg) {
           return false;
         }
@@ -234,7 +238,7 @@
                           <span class="student-email">{user.email}</span>
                         </div>
                       </td>
-                      <td>{user.registration_number || 'N/A'}</td>
+                      <td>{getUserRegistrationNumber(user) || 'Not assigned'}</td>
                       <td>{formatUserCreatedAt(user) || 'N/A'}</td>
                     </tr>
                   {/each}
