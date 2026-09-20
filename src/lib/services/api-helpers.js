@@ -44,6 +44,12 @@ export function normalizeUser(user) {
   if (!user || typeof user !== 'object') return user;
   const u = /** @type {Record<string, unknown>} */ ({ ...user });
   if (u.id != null) u.id = String(u.id);
+  if (u.registration_number == null && u.registrationNumber != null) {
+    u.registration_number = u.registrationNumber;
+  }
+  if (u.created_at == null && u.createdAt != null) {
+    u.created_at = u.createdAt;
+  }
   const plan = unwrapMealPlan(u);
   if (plan) u.mealPlan = plan;
   return u;
