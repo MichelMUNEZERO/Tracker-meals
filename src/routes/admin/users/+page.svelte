@@ -1,12 +1,13 @@
 <script>
   import { onMount } from 'svelte';
   import { usersService } from '$lib/services/users.service.js';
+  import { mealsService } from '$lib/services/meals.service.js';
   import { toastStore } from '$lib/stores/toast.js';
   import Card from '$lib/components/Card.svelte';
   import Modal from '$lib/components/Modal.svelte';
   import Pagination from '$lib/components/Pagination.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
-  import { Search, UserPlus, Edit2, KeyRound, Loader2 } from 'lucide-svelte';
+  import { Search, UserPlus, Edit2, KeyRound, Loader2, Utensils, UsersRound } from 'lucide-svelte';
   import { paginate } from '$lib/utils/helpers.js';
 
   let users = $state([]);
@@ -14,6 +15,7 @@
   let searchQuery = $state('');
   let roleFilter = $state('');
   let statusFilter = $state('');
+  let activeGroup = $state('customers');
   let page = $state(1);
   const pageSize = 5;
   let createOpen = $state(false);
@@ -24,6 +26,11 @@
   let editUser = $state(null);
   let saving = $state(false);
   let resetLoading = $state(null);
+  let planOpen = $state(false);
+  let planUser = $state(null);
+  let plan = $state(null);
+  let planLoading = $state(false);
+  let planSaving = $state(false);
 
   function defaultCreateUser() {
     return {
@@ -55,8 +62,15 @@
 
   onMount(loadUsers);
 
+  const groupUsers = $derived(
+    users.filter((user) => {
+      const isCustomer = user.userType === 'customer' || user.role === 'user';
+      return activeGroup === 'customers' ? isCustomer : !isCustomer;
+    })
+  );
+
   const filteredUsers = $derived(
-    users.filter(
+    groupUsers.filter(
       (u) =>
         u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         u.email.toLowerCase().includes(searchQuery.toLowerCase())
@@ -77,6 +91,38 @@
   function openEdit(user) {
     editUser = { ...user };
     editOpen = true;
+  }
+
+  async function openPlan(user) {
+    planUser = user;
+    planOpen = true;
+    planLoading = true;
+    try {
+      plan = await mealsService.getPlanForUser(user.id);
+    } catch (err) {
+      planOpen = false;
+      toastStore.error(err.message || 'Could not load meal plan');
+    } finally {
+      planLoading = false;
+    }
+  }
+
+  async function savePlan() {
+    if (!planUser || !plan) return;
+    planSaving = true;
+    try {
+      plan = await mealsService.updatePlanForUser(planUser.id, plan);
+      users = users.map((user) =>
+        user.id === planUser.id
+          ? { ...user, plan: `${plan.daysRemaining}/${plan.totalDays} days`, mealPlan: plan }
+          : user
+      );
+      toastStore.success('Meal plan updated');
+    } catch (err) {
+      toastStore.error(err.message || 'Could not update meal plan');
+    } finally {
+      planSaving = false;
+    }
   }
 
   async function saveEdit() {
@@ -166,6 +212,31 @@
   </header>
 
   <Card>
+    <div class="user-groups" role="tablist" aria-label="User type">
+      <button
+        type="button"
+        class:active={activeGroup === 'customers'}
+        role="tab"
+        aria-selected={activeGroup === 'customers'}
+        onclick={() => { activeGroup = 'customers'; page = 1; }}
+      >
+        <Utensils size={16} />
+        Customers
+        <span>{users.filter((user) => user.userType === 'customer' || user.role === 'user').length}</span>
+      </button>
+      <button
+        type="button"
+        class:active={activeGroup === 'staff'}
+        role="tab"
+        aria-selected={activeGroup === 'staff'}
+        onclick={() => { activeGroup = 'staff'; page = 1; }}
+      >
+        <UsersRound size={16} />
+        Staff
+        <span>{users.filter((user) => user.userType !== 'customer' && user.role !== 'user').length}</span>
+      </button>
+    </div>
+
     <div class="data-toolbar">
       <div class="toolbar-search-row">
         <div class="search-field">
@@ -191,7 +262,7 @@
             <option value="">All roles</option>
             <option value="admin">Admin</option>
             <option value="scanner">Scanner</option>
-            <option value="user">User</option>
+            <option value="user">Customer</option>
           </select>
           <select
             class="input input-sm"
@@ -227,13 +298,23 @@
               <StatusBadge status={user.status} />
             </div>
             <div class="data-card-row">
-              <span>Plan: <strong>{user.plan}</strong></span>
+              {#if activeGroup === 'customers'}
+                <span>Plan: <strong>{user.plan || 'No plan'}</strong></span>
+              {:else}
+                <span>Access: <strong>Staff account</strong></span>
+              {/if}
             </div>
             <div class="data-card-actions">
               <button type="button" class="btn btn-outline btn-sm" onclick={() => openEdit(user)}>
                 <Edit2 size={16} />
-                Edit
+                User details
               </button>
+              {#if activeGroup === 'customers'}
+                <button type="button" class="btn btn-primary btn-sm" onclick={() => openPlan(user)}>
+                  <Utensils size={16} />
+                  Meal plan
+                </button>
+              {/if}
               <button
                 type="button"
                 class="btn btn-primary btn-sm"
@@ -259,7 +340,7 @@
             <tr>
               <th>Member</th>
               <th>Status</th>
-              <th>Plan</th>
+              <th>{activeGroup === 'customers' ? 'Meal plan' : 'Account type'}</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -271,12 +352,24 @@
                   <p class="cell-sub">{user.email}</p>
                 </td>
                 <td><StatusBadge status={user.status} /></td>
-                <td><span class="plan-tag">{user.plan}</span></td>
+                <td>
+                  {#if activeGroup === 'customers'}
+                    <span class="plan-tag">{user.plan || 'No plan'}</span>
+                  {:else}
+                    <span class="staff-tag">Staff account</span>
+                  {/if}
+                </td>
                 <td>
                   <div class="table-actions">
                     <button type="button" class="btn btn-ghost btn-sm" onclick={() => openEdit(user)} aria-label="Edit">
                       <Edit2 size={16} />
                     </button>
+                    {#if activeGroup === 'customers'}
+                      <button type="button" class="btn btn-outline btn-sm" onclick={() => openPlan(user)}>
+                        <Utensils size={16} />
+                        Plan
+                      </button>
+                    {/if}
                     <button
                       type="button"
                       class="btn btn-outline btn-sm"
@@ -308,6 +401,58 @@
     {/if}
   </Card>
 </div>
+
+<Modal bind:open={planOpen} title="Customer meal plan" onclose={() => (planUser = null)}>
+  {#if planUser}
+    <div class="plan-modal-heading">
+      <div>
+        <p class="form-kicker">{planUser.name}</p>
+        <p class="form-help">Manage this customer's meal access and remaining days.</p>
+      </div>
+      <span class="customer-label">Customer</span>
+    </div>
+    {#if planLoading}
+      <p class="data-empty">Loading meal plan…</p>
+    {:else if plan}
+      <form class="edit-form" onsubmit={(e) => { e.preventDefault(); savePlan(); }}>
+        <div class="meal-access-grid">
+          <label class="meal-access-option">
+            <input type="checkbox" bind:checked={plan.breakfast} disabled={planSaving} />
+            <span>Breakfast</span>
+          </label>
+          <label class="meal-access-option">
+            <input type="checkbox" bind:checked={plan.lunch} disabled={planSaving} />
+            <span>Lunch</span>
+          </label>
+          <label class="meal-access-option">
+            <input type="checkbox" bind:checked={plan.dinner} disabled={planSaving} />
+            <span>Dinner</span>
+          </label>
+        </div>
+        <div class="plan-fields">
+          <div class="field">
+            <label class="label" for="plan-days">Days remaining</label>
+            <input id="plan-days" type="number" min="0" class="input" bind:value={plan.daysRemaining} disabled={planSaving} />
+          </div>
+          <div class="field">
+            <label class="label" for="plan-total">Total days</label>
+            <input id="plan-total" type="number" min="0" class="input" bind:value={plan.totalDays} disabled={planSaving} />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="plan-valid-until">Valid until</label>
+          <input id="plan-valid-until" type="date" class="input" bind:value={plan.validUntil} disabled={planSaving} />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick={() => (planOpen = false)}>Cancel</button>
+          <button type="submit" class="btn btn-primary" disabled={planSaving}>
+            {#if planSaving}<Loader2 size={16} class="spin" />{:else}Save plan{/if}
+          </button>
+        </div>
+      </form>
+    {/if}
+  {/if}
+</Modal>
 
 <Modal bind:open={editOpen} title="Edit member" onclose={() => (editUser = null)}>
   {#if editUser}
@@ -500,6 +645,87 @@
     font-size: 0.875rem;
   }
 
+  .staff-tag,
+  .customer-label {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .user-groups {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .user-groups button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .user-groups button span {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+  }
+
+  .user-groups button.active {
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .plan-modal-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .meal-access-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.625rem;
+  }
+
+  .meal-access-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .meal-access-option input {
+    accent-color: var(--color-primary);
+  }
+
+  .plan-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
   .users-table {
     width: 100%;
     min-width: 0;
@@ -595,5 +821,9 @@
   }
 
   @media (max-width: 640px) {
+    .meal-access-grid,
+    .plan-fields {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
