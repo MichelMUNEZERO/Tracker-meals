@@ -16,6 +16,8 @@
   let scanInput = $state('');
   let processing = $state(false);
   let html5Qrcode = null;
+  let cameraError = $state('');
+  let startingCamera = $state(false);
   let activeMeal = $state(getCurrentMealWindow());
   const readerId = 'qr-reader-' + Math.random().toString(36).slice(2, 9);
 
@@ -28,6 +30,9 @@
       import('html5-qrcode').then(({ Html5Qrcode }) => {
         html5Qrcode = new Html5Qrcode(readerId);
         startScanner();
+      }).catch((err) => {
+        console.error('Unable to load QR scanner:', err);
+        cameraError = 'The camera scanner could not be loaded. Use manual entry below.';
       });
     }
 
@@ -39,25 +44,52 @@
     };
   });
 
-  function startScanner() {
-    if (!html5Qrcode || !activeMeal) return;
+  async function startScanner() {
+    if (!html5Qrcode || !activeMeal || startingCamera || html5Qrcode.isScanning) return;
 
-    html5Qrcode
-      .start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          if (!processing) {
-            scanInput = decodedText;
-            handleScan();
-          }
-        },
-        () => {}
-      )
-      .catch((err) => {
+    startingCamera = true;
+    cameraError = '';
+    const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+    const onScan = (decodedText) => {
+      if (!processing) {
+        scanInput = decodedText;
+        handleScan();
+      }
+    };
+
+    try {
+      await html5Qrcode.start({ facingMode: 'environment' }, config, onScan, () => {});
+    } catch (firstError) {
+      console.warn('Environment camera start failed, trying available camera:', firstError);
+
+      try {
+        const cameras = await html5Qrcode.getCameras();
+        if (!cameras.length) throw new Error('No camera was found on this device.');
+        await html5Qrcode.start(cameras[0].id, config, onScan, () => {});
+      } catch (err) {
         console.error('Scanner start failed:', err);
-        toastStore.error('Could not access camera. Use manual entry below.');
-      });
+        cameraError = getCameraErrorMessage(err);
+        toastStore.error(cameraError);
+      }
+    } finally {
+      startingCamera = false;
+    }
+  }
+
+  function getCameraErrorMessage(error) {
+    const message = String(error?.message || error || '').toLowerCase();
+    if (message.includes('permission') || message.includes('denied') || message.includes('notallowed')) {
+      return 'Camera permission is blocked. Allow camera access for this site, then try again.';
+    }
+    if (!browser || !window.isSecureContext) {
+      return 'Camera access requires HTTPS (or localhost). Use manual entry below.';
+    }
+    return 'Could not access a camera. Check that one is connected and try again.';
+  }
+
+  async function retryCamera() {
+    if (html5Qrcode?.isScanning) return;
+    await startScanner();
   }
 
   function formatMealWindow(meal) {
@@ -124,6 +156,15 @@
           </div>
         {/if}
         <div id={readerId} class="viewport" class:dim={processing}></div>
+        {#if cameraError}
+          <div class="camera-error" role="alert">
+            <p>{cameraError}</p>
+            <button type="button" class="btn btn-secondary" onclick={retryCamera} disabled={startingCamera}>
+              <RefreshCw size={16} />
+              {startingCamera ? 'Starting camera…' : 'Try camera again'}
+            </button>
+          </div>
+        {/if}
       </div>
 
       <p class="hint">Or paste a code manually:</p>
@@ -209,6 +250,27 @@
     z-index: 2;
     gap: 0.5rem;
     font-size: 0.875rem;
+  }
+
+  .camera-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.96);
+    color: white;
+    z-index: 3;
+  }
+
+  .camera-error p {
+    max-width: 18rem;
+    margin: 0;
+    font-size: 0.8125rem;
   }
 
   :global(.viewport video) {
