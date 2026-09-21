@@ -18,6 +18,7 @@
   let html5Qrcode = null;
   let cameraError = $state('');
   let startingCamera = $state(false);
+  let cameraPermission = $state('unknown');
   let activeMeal = $state(getCurrentMealWindow());
   const readerId = 'qr-reader-' + Math.random().toString(36).slice(2, 9);
 
@@ -58,27 +59,48 @@
     };
 
     try {
-      await html5Qrcode.start({ facingMode: 'environment' }, config, onScan, () => {});
-    } catch (firstError) {
-      console.warn('Environment camera start failed, trying available camera:', firstError);
-
-      try {
-        const cameras = await html5Qrcode.getCameras();
-        if (!cameras.length) throw new Error('No camera was found on this device.');
-        await html5Qrcode.start(cameras[0].id, config, onScan, () => {});
-      } catch (err) {
-        console.error('Scanner start failed:', err);
-        cameraError = getCameraErrorMessage(err);
-        toastStore.error(cameraError);
-      }
+      const cameraId = await prepareCamera();
+      await html5Qrcode.start(cameraId, config, onScan, () => {});
+    } catch (err) {
+      console.error('Scanner start failed:', err);
+      cameraError = getCameraErrorMessage(err);
+      toastStore.error(cameraError);
     } finally {
       startingCamera = false;
     }
   }
 
+  async function prepareCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Camera access is not supported by this browser.');
+    }
+
+    // Request permission directly first. Device labels and IDs are often hidden
+    // until a browser has granted at least one camera stream.
+    let probeStream;
+    try {
+      probeStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } }
+      });
+      cameraPermission = 'granted';
+    } catch (error) {
+      cameraPermission = 'denied';
+      throw error;
+    } finally {
+      probeStream?.getTracks().forEach((track) => track.stop());
+    }
+
+    const cameras = await html5Qrcode.getCameras();
+    if (!cameras.length) throw new Error('No camera was found on this device.');
+
+    const preferred = cameras.find((camera) => /back|rear|environment|world/i.test(camera.label));
+    return (preferred || cameras[0]).id;
+  }
+
   function getCameraErrorMessage(error) {
     const message = String(error?.message || error || '').toLowerCase();
-    if (message.includes('permission') || message.includes('denied') || message.includes('notallowed')) {
+    if (cameraPermission === 'denied' || message.includes('permission') || message.includes('denied') || message.includes('notallowed')) {
       return 'Camera permission is blocked. Allow camera access for this site, then try again.';
     }
     if (!browser || !window.isSecureContext) {
