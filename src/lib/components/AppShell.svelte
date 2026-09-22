@@ -308,6 +308,7 @@
   }
 
   .logout-mobile {
+    display: none;
     color: var(--color-text-muted);
   }
 
