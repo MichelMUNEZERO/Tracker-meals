@@ -686,8 +686,8 @@
   }
 
   .user-groups button.active {
-    border-bottom-color: var(--color-primary);
-    color: var(--color-primary);
+    border-bottom-color: var(--color-accent);
+    color: var(--color-accent);
   }
 
   .plan-modal-heading {
