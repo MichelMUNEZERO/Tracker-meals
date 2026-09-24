@@ -20,8 +20,8 @@
       const response = await usersService.requestPasswordReset(email.trim());
       success = true;
       toastStore.success(response?.message || 'Check your inbox for reset instructions');
-    } catch {
-      toastStore.error('Could not send reset email. Try again later.');
+    } catch (error) {
+      toastStore.error(error instanceof Error ? error.message : 'Could not send reset email. Try again later.');
     } finally {
       loading = false;
     }
