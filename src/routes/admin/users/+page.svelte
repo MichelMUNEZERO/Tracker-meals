@@ -9,6 +9,10 @@
   import StatusBadge from '$lib/components/StatusBadge.svelte';
   import { Search, UserPlus, Edit2, KeyRound, Loader2, Utensils, UsersRound } from 'lucide-svelte';
   import { paginate } from '$lib/utils/helpers.js';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
+
+  const tr = (key) => translate($localeStore, key);
 
   let users = $state([]);
   let loading = $state(true);
@@ -194,19 +198,19 @@
 </script>
 
 <svelte:head>
-  <title>Users — Admin</title>
+  <title>{tr('Users')} — {tr('Admin')}</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header page-header-row">
     <div>
-      <h1>User management</h1>
-      <p>Manage members, status, and password resets.</p>
+      <h1>{tr('User management')}</h1>
+      <p>{tr('Manage members, status, and password resets.')}</p>
     </div>
     <div class="page-actions">
       <button type="button" class="btn btn-primary" onclick={openCreate}>
         <UserPlus size={18} />
-        Add user
+        {tr('Add user')}
       </button>
     </div>
   </header>
@@ -221,7 +225,7 @@
         onclick={() => { activeGroup = 'customers'; page = 1; }}
       >
         <Utensils size={16} />
-        Customers
+        {tr('Customers')}
         <span>{users.filter((user) => user.userType === 'customer' || user.role === 'user').length}</span>
       </button>
       <button
@@ -232,7 +236,7 @@
         onclick={() => { activeGroup = 'staff'; page = 1; }}
       >
         <UsersRound size={16} />
-        Staff
+        {tr('Staff')}
         <span>{users.filter((user) => user.userType !== 'customer' && user.role !== 'user').length}</span>
       </button>
     </div>
@@ -243,7 +247,7 @@
           <Search size={18} />
           <input
             type="search"
-            placeholder="Search name or email…"
+            placeholder={tr('Search name or email…')}
             bind:value={searchQuery}
             oninput={() => (page = 1)}
           />
@@ -259,10 +263,10 @@
               applyFilters();
             }}
           >
-            <option value="">All roles</option>
-            <option value="admin">Admin</option>
-            <option value="scanner">Scanner</option>
-            <option value="user">Customer</option>
+            <option value="">{tr('All roles')}</option>
+            <option value="admin">{tr('Admin')}</option>
+            <option value="scanner">{tr('Scanner')}</option>
+            <option value="user">{tr('Customer')}</option>
           </select>
           <select
             class="input input-sm"
@@ -272,19 +276,19 @@
               applyFilters();
             }}
           >
-            <option value="">All statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
+            <option value="">{tr('All statuses')}</option>
+            <option value="Active">{tr('Active')}</option>
+            <option value="Inactive">{tr('Inactive')}</option>
           </select>
         </div>
-        <span class="toolbar-meta">{filteredUsers.length} users</span>
+        <span class="toolbar-meta">{filteredUsers.length} {tr('users')}</span>
       </div>
     </div>
 
     {#if loading}
-      <p class="data-empty">Loading users…</p>
+      <p class="data-empty">{tr('Loading users…')}</p>
     {:else if !filteredUsers.length}
-      <p class="data-empty">No users match your search.</p>
+      <p class="data-empty">{tr('No users match your search.')}</p>
     {:else}
       <!-- Mobile: stacked cards -->
       <ul class="data-cards">
@@ -299,20 +303,20 @@
             </div>
             <div class="data-card-row">
               {#if activeGroup === 'customers'}
-                <span>Plan: <strong>{user.plan || 'No plan'}</strong></span>
+                <span>{tr('Plan')}: <strong>{user.plan || tr('No plan')}</strong></span>
               {:else}
-                <span>Access: <strong>Staff account</strong></span>
+                <span>{tr('Access')}: <strong>{tr('Staff account')}</strong></span>
               {/if}
             </div>
             <div class="data-card-actions">
               <button type="button" class="btn btn-outline btn-sm" onclick={() => openEdit(user)}>
                 <Edit2 size={16} />
-                User details
+                {tr('User details')}
               </button>
               {#if activeGroup === 'customers'}
                 <button type="button" class="btn btn-primary btn-sm" onclick={() => openPlan(user)}>
                   <Utensils size={16} />
-                  Meal plan
+                  {tr('Meal plan')}
                 </button>
               {/if}
               <button
@@ -326,7 +330,7 @@
                 {:else}
                   <KeyRound size={16} />
                 {/if}
-                Reset password
+                {tr('Reset password')}
               </button>
             </div>
           </li>
@@ -338,10 +342,10 @@
         <table class="data-table users-table">
           <thead>
             <tr>
-              <th>Member</th>
-              <th>Status</th>
-              <th>{activeGroup === 'customers' ? 'Meal plan' : 'Account type'}</th>
-              <th>Actions</th>
+              <th>{tr('Member')}</th>
+              <th>{tr('Status')}</th>
+              <th>{activeGroup === 'customers' ? tr('Meal plan') : tr('Account type')}</th>
+              <th>{tr('Actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -354,20 +358,20 @@
                 <td><StatusBadge status={user.status} /></td>
                 <td>
                   {#if activeGroup === 'customers'}
-                    <span class="plan-tag">{user.plan || 'No plan'}</span>
+                    <span class="plan-tag">{user.plan || tr('No plan')}</span>
                   {:else}
-                    <span class="staff-tag">Staff account</span>
+                    <span class="staff-tag">{tr('Staff account')}</span>
                   {/if}
                 </td>
                 <td>
                   <div class="table-actions">
-                    <button type="button" class="btn btn-ghost btn-sm" onclick={() => openEdit(user)} aria-label="Edit">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick={() => openEdit(user)} aria-label={tr('Edit')}>
                       <Edit2 size={16} />
                     </button>
                     {#if activeGroup === 'customers'}
                       <button type="button" class="btn btn-outline btn-sm" onclick={() => openPlan(user)}>
                         <Utensils size={16} />
-                        Plan
+                        {tr('Plan')}
                       </button>
                     {/if}
                     <button
@@ -381,7 +385,7 @@
                       {:else}
                         <KeyRound size={16} />
                       {/if}
-                      Reset
+                      {tr('Reset')}
                     </button>
                   </div>
                 </td>
@@ -402,51 +406,51 @@
   </Card>
 </div>
 
-<Modal bind:open={planOpen} title="Customer meal plan" onclose={() => (planUser = null)}>
+<Modal bind:open={planOpen} title={tr('Customer meal plan')} onclose={() => (planUser = null)}>
   {#if planUser}
     <div class="plan-modal-heading">
       <div>
         <p class="form-kicker">{planUser.name}</p>
-        <p class="form-help">Manage this customer's meal access and remaining days.</p>
+        <p class="form-help">{tr("Manage this customer's meal access and remaining days.")}</p>
       </div>
-      <span class="customer-label">Customer</span>
+      <span class="customer-label">{tr('Customer')}</span>
     </div>
     {#if planLoading}
-      <p class="data-empty">Loading meal plan…</p>
+      <p class="data-empty">{tr('Loading meal plan…')}</p>
     {:else if plan}
       <form class="edit-form" onsubmit={(e) => { e.preventDefault(); savePlan(); }}>
         <div class="meal-access-grid">
           <label class="meal-access-option">
             <input type="checkbox" bind:checked={plan.breakfast} disabled={planSaving} />
-            <span>Breakfast</span>
+            <span>{tr('Breakfast')}</span>
           </label>
           <label class="meal-access-option">
             <input type="checkbox" bind:checked={plan.lunch} disabled={planSaving} />
-            <span>Lunch</span>
+            <span>{tr('Lunch')}</span>
           </label>
           <label class="meal-access-option">
             <input type="checkbox" bind:checked={plan.dinner} disabled={planSaving} />
-            <span>Dinner</span>
+            <span>{tr('Dinner')}</span>
           </label>
         </div>
         <div class="plan-fields">
           <div class="field">
-            <label class="label" for="plan-days">Days remaining</label>
+            <label class="label" for="plan-days">{tr('Days remaining')}</label>
             <input id="plan-days" type="number" min="0" class="input" bind:value={plan.daysRemaining} disabled={planSaving} />
           </div>
           <div class="field">
-            <label class="label" for="plan-total">Total days</label>
+            <label class="label" for="plan-total">{tr('Total days')}</label>
             <input id="plan-total" type="number" min="0" class="input" bind:value={plan.totalDays} disabled={planSaving} />
           </div>
         </div>
         <div class="field">
-          <label class="label" for="plan-valid-until">Valid until</label>
+          <label class="label" for="plan-valid-until">{tr('Valid until')}</label>
           <input id="plan-valid-until" type="date" class="input" bind:value={plan.validUntil} disabled={planSaving} />
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn btn-outline" onclick={() => (planOpen = false)}>Cancel</button>
+          <button type="button" class="btn btn-outline" onclick={() => (planOpen = false)}>{tr('Cancel')}</button>
           <button type="submit" class="btn btn-primary" disabled={planSaving}>
-            {#if planSaving}<Loader2 size={16} class="spin" />{:else}Save plan{/if}
+            {#if planSaving}<Loader2 size={16} class="spin" />{:else}{tr('Save plan')}{/if}
           </button>
         </div>
       </form>
@@ -454,7 +458,7 @@
   {/if}
 </Modal>
 
-<Modal bind:open={editOpen} title="Edit member" onclose={() => (editUser = null)}>
+<Modal bind:open={editOpen} title={tr('Edit member')} onclose={() => (editUser = null)}>
   {#if editUser}
     <form class="edit-form" onsubmit={(e) => { e.preventDefault(); saveEdit(); }}>
       <div class="field">
@@ -466,24 +470,24 @@
         <input id="email" type="email" class="input" bind:value={editUser.email} required />
       </div>
       <div class="field">
-        <label class="label" for="status">Status</label>
+        <label class="label" for="status">{tr('Status')}</label>
         <select id="status" class="input" bind:value={editUser.status}>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
+          <option value="Active">{tr('Active')}</option>
+          <option value="Inactive">{tr('Inactive')}</option>
         </select>
       </div>
       <div class="field">
-        <label class="label" for="role">Role</label>
+        <label class="label" for="role">{tr('Role')}</label>
         <select id="role" class="input" bind:value={editUser.role}>
-          <option value="user">User</option>
-          <option value="scanner">Scanner</option>
-          <option value="admin">Admin</option>
+          <option value="user">{tr('User')}</option>
+          <option value="scanner">{tr('Scanner')}</option>
+          <option value="admin">{tr('Admin')}</option>
         </select>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-outline" onclick={() => (editOpen = false)}>Cancel</button>
+        <button type="button" class="btn btn-outline" onclick={() => (editOpen = false)}>{tr('Cancel')}</button>
         <button type="submit" class="btn btn-primary" disabled={saving}>
-          {#if saving}<Loader2 size={16} class="spin" />{:else}Save{/if}
+          {#if saving}<Loader2 size={16} class="spin" />{:else}{tr('Save')}{/if}
         </button>
       </div>
     </form>
