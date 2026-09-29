@@ -3,6 +3,7 @@
   import { Menu, X, LogOut, Languages } from 'lucide-svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
   import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   /**
    * @typedef {{ name: string, path: string, icon: import('svelte').Component }}
@@ -19,6 +20,10 @@
   } = $props();
 
   let mobileMenuOpen = $state(false);
+
+  function tr(key) {
+    return translate($localeStore, key);
+  }
 
   function isActive(path) {
     const current = $page.url.pathname;
@@ -37,12 +42,12 @@
       <span class="brand-name">{brand}</span>
     </div>
 
-    <nav class="sidebar-nav" aria-label="Main navigation">
+    <nav class="sidebar-nav" aria-label={tr('Main navigation')}>
       {#each navItems as item}
         {@const Icon = item.icon}
         <a href={item.path} class="nav-link" class:active={isActive(item.path)}>
           <Icon size={20} />
-          {localeStore.t(item.name)}
+          {tr(item.name)}
         </a>
       {/each}
     </nav>
@@ -57,10 +62,10 @@
       <ThemeToggle compact />
       <label class="language-picker">
         <Languages size={16} />
-        <span>{localeStore.t('Language')}</span>
-        <select value={$localeStore} onchange={(event) => localeStore.set(event.currentTarget.value)} aria-label={localeStore.t('Language')}>
+        <span>{tr('Language')}</span>
+        <select value={$localeStore} onchange={(event) => localeStore.set(event.currentTarget.value)} aria-label={tr('Language')}>
           {#each localeStore.locales as option}
-            <option value={option.code}>{localeStore.t(option.label)}</option>
+            <option value={option.code}>{tr(option.label)}</option>
           {/each}
         </select>
       </label>
@@ -71,24 +76,24 @@
         <div class="user-meta">
           <p class="user-name">{userName}</p>
           {#if userRole}
-            <p class="user-role">{userRole}</p>
+            <p class="user-role">{tr(userRole)}</p>
           {/if}
         </div>
       {/if}
       <button type="button" class="logout-btn" onclick={onlogout}>
         <LogOut size={18} />
-        {localeStore.t('Sign out')}
+        {tr('Sign out')}
       </button>
     </div>
   </aside>
 
   <header class="mobile-header">
-    <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = true)} aria-label={localeStore.t('Open menu')}>
+    <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = true)} aria-label={tr('Open menu')}>
       <Menu size={24} />
     </button>
     <span class="brand-name mobile">{brand}</span>
     <ThemeToggle compact class="mobile-theme-toggle" />
-    <button type="button" class="menu-btn logout-mobile" onclick={onlogout} aria-label={localeStore.t('Sign out')}>
+    <button type="button" class="menu-btn logout-mobile" onclick={onlogout} aria-label={tr('Sign out')}>
       <LogOut size={20} />
     </button>
   </header>
@@ -100,12 +105,12 @@
       onkeydown={(e) => e.key === 'Escape' && (mobileMenuOpen = false)}
       role="button"
       tabindex="0"
-      aria-label={localeStore.t('Close menu')}
+      aria-label={tr('Close menu')}
     ></div>
     <div class="mobile-menu">
       <div class="mobile-menu-header">
         <span class="brand-name">{brand}</span>
-        <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = false)} aria-label={localeStore.t('Close menu')}>
+        <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = false)} aria-label={tr('Close menu')}>
           <X size={24} />
         </button>
       </div>
@@ -119,13 +124,13 @@
             onclick={() => (mobileMenuOpen = false)}
           >
             <Icon size={20} />
-            {localeStore.t(item.name)}
+            {tr(item.name)}
           </a>
         {/each}
       </nav>
       <button type="button" class="mobile-logout-btn" onclick={onlogout}>
         <LogOut size={20} />
-        {localeStore.t('Sign out')}
+        {tr('Sign out')}
       </button>
     </div>
   {/if}
