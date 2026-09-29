@@ -4,15 +4,18 @@
 	import { onMount } from 'svelte';
 	import { authStore } from '$lib/stores/auth.js';
 	import { themeStore } from '$lib/stores/theme.js';
+	import { localeStore } from '$lib/stores/locale.js';
 	import Toast from '$lib/components/Toast.svelte';
 
 	let { children } = $props();
 
 	onMount(() => {
 		const stopTheme = themeStore.init();
+		const stopLocale = localeStore.init();
 		const stopAuth = authStore.initSessionListener();
 		return () => {
 			stopTheme();
+			stopLocale();
 			if (typeof stopAuth === 'function') stopAuth();
 		};
 	});
