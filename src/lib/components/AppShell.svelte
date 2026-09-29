@@ -1,7 +1,8 @@
 <script>
   import { page } from '$app/stores';
-  import { Menu, X, LogOut } from 'lucide-svelte';
+  import { Menu, X, LogOut, Languages } from 'lucide-svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+  import { localeStore } from '$lib/stores/locale.js';
 
   /**
    * @typedef {{ name: string, path: string, icon: import('svelte').Component }}
@@ -41,7 +42,7 @@
         {@const Icon = item.icon}
         <a href={item.path} class="nav-link" class:active={isActive(item.path)}>
           <Icon size={20} />
-          {item.name}
+          {localeStore.t(item.name)}
         </a>
       {/each}
     </nav>
@@ -54,6 +55,15 @@
 
     <div class="sidebar-theme">
       <ThemeToggle compact />
+      <label class="language-picker">
+        <Languages size={16} />
+        <span>{localeStore.t('Language')}</span>
+        <select value={$localeStore} onchange={(event) => localeStore.set(event.currentTarget.value)} aria-label={localeStore.t('Language')}>
+          {#each localeStore.locales as option}
+            <option value={option.code}>{localeStore.t(option.label)}</option>
+          {/each}
+        </select>
+      </label>
     </div>
 
     <div class="sidebar-footer">
@@ -67,18 +77,18 @@
       {/if}
       <button type="button" class="logout-btn" onclick={onlogout}>
         <LogOut size={18} />
-        Sign out
+        {localeStore.t('Sign out')}
       </button>
     </div>
   </aside>
 
   <header class="mobile-header">
-    <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = true)} aria-label="Open menu">
+    <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = true)} aria-label={localeStore.t('Open menu')}>
       <Menu size={24} />
     </button>
     <span class="brand-name mobile">{brand}</span>
     <ThemeToggle compact class="mobile-theme-toggle" />
-    <button type="button" class="menu-btn logout-mobile" onclick={onlogout} aria-label="Sign out">
+    <button type="button" class="menu-btn logout-mobile" onclick={onlogout} aria-label={localeStore.t('Sign out')}>
       <LogOut size={20} />
     </button>
   </header>
@@ -90,12 +100,12 @@
       onkeydown={(e) => e.key === 'Escape' && (mobileMenuOpen = false)}
       role="button"
       tabindex="0"
-      aria-label="Close menu"
+      aria-label={localeStore.t('Close menu')}
     ></div>
     <div class="mobile-menu">
       <div class="mobile-menu-header">
         <span class="brand-name">{brand}</span>
-        <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = false)} aria-label="Close menu">
+        <button type="button" class="menu-btn" onclick={() => (mobileMenuOpen = false)} aria-label={localeStore.t('Close menu')}>
           <X size={24} />
         </button>
       </div>
@@ -109,13 +119,13 @@
             onclick={() => (mobileMenuOpen = false)}
           >
             <Icon size={20} />
-            {item.name}
+            {localeStore.t(item.name)}
           </a>
         {/each}
       </nav>
       <button type="button" class="mobile-logout-btn" onclick={onlogout}>
         <LogOut size={20} />
-        Sign out
+        {localeStore.t('Sign out')}
       </button>
     </div>
   {/if}
@@ -210,6 +220,26 @@
 
   .sidebar-theme {
     padding: 0 1rem 0.75rem;
+  }
+
+  .language-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.75rem;
+  }
+
+  .language-picker select {
+    min-width: 0;
+    flex: 1;
+    padding: 0.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
   }
 
   @media (max-width: 1024px) {
