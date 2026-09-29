@@ -40,6 +40,8 @@ const translations = {
     'Administrator': 'Administrator',
     'Scanner access': 'Scanner access',
     'Scans this session': 'Scans this session'
+    ,'Main navigation': 'Main navigation'
+    ,'User': 'User'
     ,'User management': 'User management'
     ,'Manage members, status, and password resets.': 'Manage members, status, and password resets.'
     ,'Add user': 'Add user'
@@ -115,6 +117,8 @@ const translations = {
     Administrator: 'Umuyobozi mukuru',
     'Scanner access': 'Uburenganzira bwo gusoma QR',
     'Scans this session': 'QR zasomwe muri iyi nshuro',
+    'Main navigation': 'Ibikorwa byingenzi',
+    User: 'Umukoresha',
     'User management': 'Imicungire y’abakoresha',
     'Manage members, status, and password resets.': 'Gucunga abanyamuryango, uko konti zimeze no gusubiramo ijambo ry’ibanga.',
     'Add user': 'Ongeramo umukoresha',
@@ -190,6 +194,8 @@ const translations = {
     Administrator: 'Administrateur',
     'Scanner access': 'Accès scanner',
     'Scans this session': 'Scans de cette session',
+    'Main navigation': 'Navigation principale',
+    User: 'Utilisateur',
     'User management': 'Gestion des utilisateurs',
     'Manage members, status, and password resets.': 'Gérez les membres, leur statut et les réinitialisations de mot de passe.',
     'Add user': 'Ajouter un utilisateur',
