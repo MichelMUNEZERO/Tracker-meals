@@ -1,5 +1,9 @@
 <script>
   import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
+
+  const tr = (key) => translate($localeStore, key);
 
   let {
     page = $bindable(1),
@@ -13,9 +17,9 @@
 <div class="pagination">
   <p class="pagination-info">
     {#if total === 0}
-      No records
+      {tr('No records')}
     {:else}
-      Showing {start}–{end} of {total}
+      {tr('Showing')} {start}–{end} {tr('of')} {total}
     {/if}
   </p>
   <div class="pagination-btns">
@@ -24,7 +28,7 @@
       class="btn btn-outline btn-sm"
       disabled={page <= 1}
       onclick={() => (page = Math.max(1, page - 1))}
-      aria-label="Previous page"
+      aria-label={tr('Previous page')}
     >
       <ChevronLeft size={16} />
     </button>
@@ -34,7 +38,7 @@
       class="btn btn-outline btn-sm"
       disabled={page >= totalPages}
       onclick={() => (page = Math.min(totalPages, page + 1))}
-      aria-label="Next page"
+      aria-label={tr('Next page')}
     >
       <ChevronRight size={16} />
     </button>
