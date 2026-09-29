@@ -607,17 +607,17 @@
     <main>
       <section id="home" class="hero-section">
         <div class="hero-content">
-          <h1 class="hero-title">Michel Events Catering Services</h1>
-          <span>Quality is our priority</span>
-          <p>Creating unforgettable culinary experiences for your special occasions</p>
+          <h1 class="hero-title">{tr('Michel Events Catering Services')}</h1>
+          <span>{tr('Quality is our priority')}</span>
+          <p>{tr('Creating unforgettable culinary experiences for your special occasions')}</p>
           <div class="hero-buttons">
             <button type="button" class="cta-button hero-email-btn" onclick={openMailClient}>
               <i class="fa-solid fa-envelope"></i>
-              Book via Email
+              {tr('Book via Email')}
             </button>
             <button type="button" class="cta-button hero-whatsapp-btn" onclick={openWhatsAppChat}>
               <i class="fa-brands fa-whatsapp"></i>
-              Book via WhatsApp
+              {tr('Book via WhatsApp')}
             </button>
           </div>
         </div>
@@ -625,8 +625,8 @@
 
       <section id="services" class="services-section">
         <div class="section-title">
-          <h2>Our Services</h2>
-          <p>Discover our range of premium catering solutions</p>
+          <h2>{tr('Our Services')}</h2>
+          <p>{tr('Discover our range of premium catering solutions')}</p>
         </div>
 
         <div class="cards">
@@ -636,8 +636,8 @@
                 <img src={item.image} alt={item.title} loading="lazy" />
               </div>
               <div class="card-content">
-                <h2>{item.title}</h2>
-                <p>{item.description}</p>
+                <h2>{tr(item.title)}</h2>
+                <p>{tr(item.description)}</p>
               </div>
             </article>
           {/each}
@@ -646,8 +646,8 @@
 
       <section id="team" class="team-section">
         <div class="section-title">
-          <h2>Meet Our Team</h2>
-          <p>The talented people behind Michel Events' exceptional services</p>
+          <h2>{tr('Meet Our Team')}</h2>
+          <p>{tr("The talented people behind Michel Events' exceptional services")}</p>
         </div>
 
         <div class="team-grid">
@@ -657,8 +657,8 @@
                 <img src={member.image} alt={member.name} loading="lazy" />
               </div>
               <div class="team-info">
-                <h3>{member.name}</h3>
-                <p class="team-role">{member.role}</p>
+                <h3>{tr(member.name)}</h3>
+                <p class="team-role">{tr(member.role)}</p>
               </div>
             </article>
           {/each}
@@ -667,8 +667,8 @@
 
       <section id="about" class="about-section">
         <div class="section-title">
-          <h2>About Us</h2>
-          <p>Learn more about our story and commitment to excellence</p>
+          <h2>{tr('About Us')}</h2>
+          <p>{tr('Learn more about our story and commitment to excellence')}</p>
         </div>
 
         <div class="about-content">
@@ -676,24 +676,16 @@
             <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80" alt="Our Team" loading="lazy" />
           </div>
           <div class="about-text">
-            <h3>Our Story</h3>
-            <p>
-              Founded in 2024, Michel Events Catering Services has been serving Kigali with exceptional
-              culinary experiences. Our journey began with a simple mission: to provide high-quality,
-              delicious food for every occasion.
-            </p>
+            <h3>{tr('Our Story')}</h3>
+            <p>{tr('Founded in 2024, Michel Events Catering Services has been serving Kigali with exceptional culinary experiences. Our journey began with a simple mission: to provide high-quality, delicious food for every occasion.')}</p>
 
-            <h3>Our Mission</h3>
-            <p>
-              We are committed to creating memorable dining experiences through our passion for food,
-              attention to detail, and dedication to customer satisfaction. Our team of professional
-              chefs and staff work tirelessly to ensure every event is a success.
-            </p>
+            <h3>{tr('Our Mission')}</h3>
+            <p>{tr('We are committed to creating memorable dining experiences through our passion for food, attention to detail, and dedication to customer satisfaction. Our team of professional chefs and staff work tirelessly to ensure every event is a success.')}</p>
 
-            <h3>Why Choose Us</h3>
+            <h3>{tr('Why Choose Us')}</h3>
             <ul>
               {#each aboutBullets as bullet}
-                <li>{bullet}</li>
+                <li>{tr(bullet)}</li>
               {/each}
             </ul>
           </div>
@@ -702,8 +694,8 @@
 
       <section id="gallery" class="clients-section gallery-section">
         <div class="section-title">
-          <h2>Our Gallery</h2>
-          <p>Moments from our catering and event setups</p>
+          <h2>{tr('Our Gallery')}</h2>
+          <p>{tr('Moments from our catering and event setups')}</p>
         </div>
 
         <div class="gallery-feature">
@@ -717,11 +709,11 @@
           </div>
 
           <div class="gallery-feature-content">
-            <h3>View the full gallery</h3>
-            <p>Tap the button to explore all photos in a clean, professional view.</p>
+            <h3>{tr('View the full gallery')}</h3>
+            <p>{tr('Tap the button to explore all photos in a clean, professional view.')}</p>
             <button type="button" class="cta-button gallery-open-btn" onclick={openGalleryModal}>
               <i class="fa-solid fa-images" aria-hidden="true"></i>
-              View Full Gallery
+              {tr('View Full Gallery')}
             </button>
           </div>
         </div>
@@ -729,8 +721,8 @@
 
       <section class="clients-section">
         <div class="section-title">
-          <h2>Our Clients</h2>
-          <p>Proud to serve leading organizations across Rwanda</p>
+          <h2>{tr('Our Clients')}</h2>
+          <p>{tr('Proud to serve leading organizations across Rwanda')}</p>
         </div>
 
         <div class="scroller-container">
@@ -750,8 +742,8 @@
 
       <section id="contact" class="contact-section">
         <div class="section-title">
-          <h2>Contact Us</h2>
-          <p>Get in touch with us for your next event</p>
+          <h2>{tr('Contact Us')}</h2>
+          <p>{tr('Get in touch with us for your next event')}</p>
         </div>
 
         <div class="contact-container">
@@ -764,15 +756,15 @@
               onclick={openMapModal}
             >
               <i class="fa-solid fa-location-dot"></i>
-              <h3>Location</h3>
+              <h3>{tr('Location')}</h3>
               <p>KK61st Kn5rd kigali</p>
               <p>Kigali, Rwanda</p>
-              <span class="location-hint">Click to view on map</span>
+              <span class="location-hint">{tr('Click to view on map')}</span>
             </button>
 
             <div class="info-item">
               <i class="fa-solid fa-phone"></i>
-              <h3>Phone</h3>
+              <h3>{tr('Phone')}</h3>
               <p>
                 <a href="tel:+250788301848">+250 788 301 848</a>
               </p>
@@ -783,7 +775,7 @@
 
             <div class="info-item">
               <i class="fa-solid fa-envelope"></i>
-              <h3>Email</h3>
+              <h3>{tr('Email')}</h3>
               <p>
                 <a href="mailto:delishkamuta@gmail.com">delishkamuta@gmail.com</a>
               </p>
@@ -809,11 +801,11 @@
             <div class="contact-buttons">
               <button type="submit" class="submit-email-btn">
                 <i class="fa-solid fa-envelope"></i>
-                Send via Email
+                {tr('Send via Email')}
               </button>
               <button type="button" class="whatsapp-btn" onclick={openWhatsAppChat}>
                 <i class="fa-brands fa-whatsapp"></i>
-                Chat on WhatsApp
+                {tr('Chat on WhatsApp')}
               </button>
             </div>
           </form>
