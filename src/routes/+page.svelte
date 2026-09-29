@@ -2,9 +2,15 @@
     import { browser } from '$app/environment';
     import { goto } from '$app/navigation';
     import { themeStore } from '$lib/stores/theme.js';
+    import { localeStore } from '$lib/stores/locale.js';
+    import { translate } from '$lib/i18n.js';
     import { authStore } from '$lib/stores/auth.js';
     import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
     import { Menu, X, LogIn, Star } from 'lucide-svelte';
+
+    function tr(key) {
+      return translate($localeStore, key);
+    }
 
     const serviceItems = [
       {
@@ -876,6 +882,19 @@
             <li>Monday - Friday: 8:00 AM - 6:00 PM</li>
             <li>Saturday: 9:00 AM - 5:00 PM</li>
             <li>Sunday: Closed</li>
+            <li class="language-line">
+              <label for="landing-language">{tr('Language')}:</label>
+              <select
+                id="landing-language"
+                value={$localeStore}
+                onchange={(event) => localeStore.set(event.currentTarget.value)}
+                aria-label={tr('Language')}
+              >
+                {#each localeStore.locales as option}
+                  <option value={option.code}>{tr(option.label)}</option>
+                {/each}
+              </select>
+            </li>
             <li class="theme-line">
               <span>Dark / Light Mode:</span>
               <button type="button" class="footer-theme-toggle" aria-label="Toggle dark mode" onclick={() => themeStore.cyclePreference()}>
@@ -2072,6 +2091,27 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+    }
+
+    .language-line {
+      justify-content: space-between;
+    }
+
+    .language-line label {
+      color: #ddd;
+    }
+
+    .language-line select {
+      min-width: 8.5rem;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 0.375rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .language-line option {
+      color: #111827;
     }
 
     .footer-theme-toggle {
