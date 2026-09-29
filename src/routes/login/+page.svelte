@@ -9,6 +9,10 @@
   import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
   import { LogIn, Mail, Loader2, ArrowLeft } from 'lucide-svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
+
+  const tr = (key) => translate($localeStore, key);
 
   let email = $state('');
   let password = $state('');
@@ -22,7 +26,7 @@
   async function handleLogin(e) {
     e.preventDefault();
     if (!email.trim() || !password) {
-      toastStore.error('Please enter your email and password');
+      toastStore.error(tr('Please enter your email and password'));
       return;
     }
 
@@ -42,7 +46,7 @@
 </script>
 
 <svelte:head>
-  <title>Sign in — Michel Events</title>
+  <title>{tr('Sign in')} — Michel Events</title>
 </svelte:head>
 
 <div class="auth-page">
@@ -52,20 +56,20 @@
   <div class="auth-card">
     <a href="/" class="back-home">
       <ArrowLeft size={16} />
-      Back to home
+      {tr('Back to home')}
     </a>
 
     <div class="auth-brand">
       <div class="logo-icon" aria-hidden="true">
         <LogIn size={28} />
       </div>
-      <h1>Sign in</h1>
-      <p>Enter your email and password to continue.</p>
+      <h1>{tr('Sign in')}</h1>
+      <p>{tr('Enter your email and password to continue.')}</p>
     </div>
 
     <form class="auth-form" onsubmit={handleLogin}>
       <div class="field">
-        <label for="email" class="label">Email</label>
+        <label for="email" class="label">{tr('Email')}</label>
         <div class="input-wrap">
           <Mail size={18} class="field-icon" />
           <input
@@ -83,13 +87,13 @@
       <div class="field">
         <div class="field-label-row">
           <span class="label-spacer"></span>
-          <a href="/forgot-password" class="link-sm">Forgot password?</a>
+          <a href="/forgot-password" class="link-sm">{tr('Forgot password?')}</a>
         </div>
         <PasswordField
           id="password"
-          label="Password"
+          label={tr('Password')}
           bind:value={password}
-          placeholder="Your password"
+          placeholder={tr('Your password')}
           autocomplete="current-password"
           required
         />
@@ -98,9 +102,9 @@
       <button type="submit" class="btn btn-primary submit-btn" disabled={loading}>
         {#if loading}
           <span class="spin"><Loader2 size={18} /></span>
-          Signing in…
+          {tr('Signing in…')}
         {:else}
-          Sign in
+          {tr('Sign in')}
         {/if}
       </button>
     </form>
