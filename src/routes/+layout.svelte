@@ -6,6 +6,7 @@
 	import { themeStore } from '$lib/stores/theme.js';
 	import { localeStore } from '$lib/stores/locale.js';
 	import Toast from '$lib/components/Toast.svelte';
+	import LocaleSync from '$lib/components/LocaleSync.svelte';
 
 	let { children } = $props();
 
@@ -26,4 +27,5 @@
 </svelte:head>
 
 <Toast />
+<LocaleSync />
 {@render children()}
