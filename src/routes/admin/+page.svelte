@@ -1,6 +1,8 @@
 <script>
   import { onMount } from 'svelte';
   import Card from '$lib/components/Card.svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
   import { usersService } from '$lib/services/users.service.js';
   import { attendanceService } from '$lib/services/attendance.service.js';
   import {
@@ -28,6 +30,8 @@
     servedToday: 0,
     checkinsWeek: 0
   });
+
+  const tr = (key) => translate($localeStore, key);
 
   onMount(async () => {
     try {
@@ -105,13 +109,13 @@
 </script>
 
 <svelte:head>
-  <title>Overview — Admin</title>
+  <title>{tr('Overview')} — {tr('Admin')}</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header">
-    <h1>Overview</h1>
-    <p>System activity at a glance.</p>
+    <h1>{tr('Overview')}</h1>
+    <p>{tr('System activity at a glance.')}</p>
   </header>
 
   <div class="admin-stats-grid">
@@ -123,7 +127,7 @@
             <Icon size={22} />
           </div>
           <div class="meta">
-            <span class="label">{stat.name}</span>
+            <span class="label">{tr(stat.name)}</span>
             <span class="value">{stat.value}</span>
           </div>
         </div>
@@ -132,34 +136,34 @@
   </div>
 
   <div class="overview-grid">
-    <Card title="Members overview">
+    <Card title={tr('Members overview')}>
       <div class="data-toolbar overview-toolbar">
         <div class="toolbar-row">
           <div class="search-field">
             <Search size={18} />
-            <input type="search" placeholder="Search name, email, role, or plan…" bind:value={searchQuery} />
+            <input type="search" placeholder={tr('Search name, email, role, or plan…')} bind:value={searchQuery} />
           </div>
           <div class="toolbar-filters">
             <select class="input input-sm" bind:value={roleFilter}>
-              <option value="">All roles</option>
-              <option value="admin">Admin</option>
-              <option value="scanner">Scanner</option>
-              <option value="user">User</option>
+              <option value="">{tr('All roles')}</option>
+              <option value="admin">{tr('Admin')}</option>
+              <option value="scanner">{tr('Scanner')}</option>
+              <option value="user">{tr('User')}</option>
             </select>
             <select class="input input-sm" bind:value={statusFilter}>
-              <option value="">All statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="">{tr('All statuses')}</option>
+              <option value="active">{tr('Active')}</option>
+              <option value="inactive">{tr('Inactive')}</option>
             </select>
           </div>
-          <span class="toolbar-meta">{filteredMembers.length} members</span>
+          <span class="toolbar-meta">{filteredMembers.length} {tr('members')}</span>
         </div>
       </div>
 
       {#if loadingMembers}
-        <p class="data-empty">Loading members…</p>
+        <p class="data-empty">{tr('Loading members…')}</p>
       {:else if !filteredMembers.length}
-        <p class="data-empty">No members match the current filters.</p>
+        <p class="data-empty">{tr('No members match the current filters.')}</p>
       {:else}
         <ul class="data-cards">
           {#each paginatedMembers as member}
@@ -169,11 +173,11 @@
                   <p class="data-card-title">{member.name}</p>
                   <p class="data-card-sub">{member.email}</p>
                 </div>
-                <span class="plan-chip">{member.plan || 'None'}</span>
+                <span class="plan-chip">{member.plan || tr('None')}</span>
               </div>
               <div class="member-meta">
-                <span class="member-pill">{member.role}</span>
-                <span class="member-pill status-{member.status.toLowerCase()}">{member.status}</span>
+                <span class="member-pill">{tr(member.role)}</span>
+                <span class="member-pill status-{member.status.toLowerCase()}">{tr(member.status)}</span>
               </div>
             </li>
           {/each}
@@ -183,10 +187,10 @@
           <table class="data-table overview-table">
             <thead>
               <tr>
-                <th>Member</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Plan</th>
+                <th>{tr('Member')}</th>
+                <th>{tr('Role')}</th>
+                <th>{tr('Status')}</th>
+                <th>{tr('Plan')}</th>
               </tr>
             </thead>
             <tbody>
@@ -196,9 +200,9 @@
                     <p class="cell-title">{member.name}</p>
                     <p class="cell-sub">{member.email}</p>
                   </td>
-                  <td><span class="member-pill">{member.role}</span></td>
-                  <td><span class="member-pill status-{member.status.toLowerCase()}">{member.status}</span></td>
-                  <td><span class="plan-chip">{member.plan || 'None'}</span></td>
+                  <td><span class="member-pill">{tr(member.role)}</span></td>
+                  <td><span class="member-pill status-{member.status.toLowerCase()}">{tr(member.status)}</span></td>
+                  <td><span class="plan-chip">{member.plan || tr('None')}</span></td>
                 </tr>
               {/each}
             </tbody>
@@ -207,7 +211,7 @@
 
         <div class="overview-pagination">
           <p class="pagination-info">
-            Showing {pageStart}–{pageEnd} of {filteredMembers.length}
+            {tr('Showing')} {pageStart}–{pageEnd} {tr('of')} {filteredMembers.length}
           </p>
           <div class="pagination-links">
             <button
@@ -216,16 +220,16 @@
               disabled={currentPage <= 1}
               onclick={previousPage}
             >
-              Previous
+              {tr('Previous')}
             </button>
-            <span class="page-indicator">Page {currentPage} of {totalPages}</span>
+            <span class="page-indicator">{tr('Page')} {currentPage} {tr('of')} {totalPages}</span>
             <button
               type="button"
               class="pagination-link"
               disabled={currentPage >= totalPages}
               onclick={nextPage}
             >
-              Next
+              {tr('Next')}
             </button>
           </div>
         </div>
