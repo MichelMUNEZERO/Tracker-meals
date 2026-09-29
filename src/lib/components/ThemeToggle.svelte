@@ -1,5 +1,6 @@
 <script>
   import { themeStore } from '$lib/stores/theme.js';
+  import { localeStore } from '$lib/stores/locale.js';
   import { Monitor, Sun, Moon } from 'lucide-svelte';
 
   let { compact = false, class: className = '' } = $props();
@@ -16,8 +17,8 @@
   class="theme-toggle {className}"
   class:compact
   onclick={() => themeStore.cyclePreference()}
-  aria-label={labels[$themeStore.preference]}
-  title={labels[$themeStore.preference]}
+  aria-label={localeStore.t(labels[$themeStore.preference])}
+  title={localeStore.t(labels[$themeStore.preference])}
 >
   {#if $themeStore.preference === 'system'}
     <Monitor size={compact ? 18 : 20} aria-hidden="true" />
@@ -27,7 +28,7 @@
     <Moon size={compact ? 18 : 20} aria-hidden="true" />
   {/if}
   {#if !compact}
-    <span class="theme-toggle-label">{labels[$themeStore.preference]}</span>
+    <span class="theme-toggle-label">{localeStore.t(labels[$themeStore.preference])}</span>
   {/if}
 </button>
 
