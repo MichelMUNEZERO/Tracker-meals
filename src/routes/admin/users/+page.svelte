@@ -58,7 +58,7 @@
         status: statusFilter || undefined
       });
     } catch (err) {
-      toastStore.error(err.message || 'Failed to load users');
+      toastStore.error(err.message || tr('Failed to load users'));
     } finally {
       loading = false;
     }
@@ -105,7 +105,7 @@
       plan = await mealsService.getPlanForUser(user.id);
     } catch (err) {
       planOpen = false;
-      toastStore.error(err.message || 'Could not load meal plan');
+      toastStore.error(err.message || tr('Could not load meal plan'));
     } finally {
       planLoading = false;
     }
@@ -121,9 +121,9 @@
           ? { ...user, plan: `${plan.daysRemaining}/${plan.totalDays} days`, mealPlan: plan }
           : user
       );
-      toastStore.success('Meal plan updated');
+      toastStore.success(tr('Meal plan updated'));
     } catch (err) {
-      toastStore.error(err.message || 'Could not update meal plan');
+      toastStore.error(err.message || tr('Could not update meal plan'));
     } finally {
       planSaving = false;
     }
@@ -140,10 +140,10 @@
         role: editUser.role
       });
       users = users.map((u) => (u.id === updated.id ? { ...u, ...updated } : u));
-      toastStore.success('User updated');
+      toastStore.success(tr('User updated'));
       editOpen = false;
     } catch (err) {
-      toastStore.error(err.message || 'Could not update user');
+      toastStore.error(err.message || tr('Could not update user'));
     } finally {
       saving = false;
     }
@@ -153,9 +153,9 @@
     resetLoading = user.id;
     try {
       const result = await usersService.adminSendPasswordReset(user.id);
-      toastStore.success(`Reset email sent to ${result.email || user.email}`);
+      toastStore.success(`${tr('Reset email sent to')} ${result.email || user.email}`);
     } catch (err) {
-      toastStore.error(err.message || 'Could not send reset email');
+      toastStore.error(err.message || tr('Could not send reset email'));
     } finally {
       resetLoading = null;
     }
@@ -180,12 +180,12 @@
     try {
       const created = await usersService.createUser(createUser);
       users = [created, ...users];
-      toastStore.success('User created');
+      toastStore.success(tr('User created'));
       createOpen = false;
       createType = 'choice';
       createUser = defaultCreateUser();
     } catch (err) {
-      toastStore.error(err.message || 'Could not create user');
+      toastStore.error(err.message || tr('Could not create user'));
     } finally {
       creating = false;
     }
@@ -494,53 +494,53 @@
   {/if}
 </Modal>
 
-<Modal bind:open={createOpen} title="Add user" onclose={() => (createUser = defaultCreateUser())}>
+<Modal bind:open={createOpen} title={tr('Add user')} onclose={() => (createUser = defaultCreateUser())}>
   {#if createType === 'choice'}
     <div class="create-choice">
-      <p class="form-help">Choose the type of user you want to add.</p>
+      <p class="form-help">{tr('Choose the type of user you want to add.')}</p>
       <button type="button" class="create-choice-btn" onclick={() => selectCreateType('student')}>
-        <strong>Add Student</strong>
-        <span>Registration, study year, and event details</span>
+        <strong>{tr('Add Student')}</strong>
+        <span>{tr('Registration, study year, and event details')}</span>
       </button>
       <button type="button" class="create-choice-btn" onclick={() => selectCreateType('participant')}>
-        <strong>Add Event Participant</strong>
-        <span>Contact and event details</span>
+        <strong>{tr('Add Event Participant')}</strong>
+        <span>{tr('Contact and event details')}</span>
       </button>
       <button type="button" class="create-choice-btn" onclick={() => selectCreateType('system')}>
-        <strong>Add System User</strong>
-        <span>Create an Admin or Scanner account</span>
+        <strong>{tr('Add System User')}</strong>
+        <span>{tr('Create an Admin or Scanner account')}</span>
       </button>
     </div>
   {:else}
   <form class="edit-form" autocomplete="off" onsubmit={(e) => { e.preventDefault(); saveCreate(); }}>
     <div class="form-heading">
       <div>
-        <p class="form-kicker">{createType === 'system' ? 'System user' : createType === 'participant' ? 'Event participant' : 'Student'}</p>
-        <p class="form-help">Enter the details for this user.</p>
+        <p class="form-kicker">{createType === 'system' ? tr('System user') : createType === 'participant' ? tr('Event participant') : tr('Student')}</p>
+        <p class="form-help">{tr('Enter the details for this user.')}</p>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm" onclick={() => (createType = 'choice')}>Change type</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick={() => (createType = 'choice')}>{tr('Change type')}</button>
     </div>
     <div class="field">
-      <label class="label" for="create-name">Name</label>
+      <label class="label" for="create-name">{tr('Name')}</label>
       <input id="create-name" class="input" bind:value={createUser.name} required />
     </div>
     {#if createType === 'student'}
       <div class="field">
-        <label class="label" for="create-reg">Registration number</label>
+        <label class="label" for="create-reg">{tr('Registration number')}</label>
         <input id="create-reg" class="input" bind:value={createUser.registration_number} required />
       </div>
       <div class="field">
-        <label class="label" for="create-year">Year of study</label>
+        <label class="label" for="create-year">{tr('Year of study')}</label>
         <input id="create-year" class="input" bind:value={createUser.year_of_study} required />
       </div>
     {/if}
     {#if createType !== 'system'}
       <div class="field">
-        <label class="label" for="create-phone">Telephone number</label>
+        <label class="label" for="create-phone">{tr('Telephone number')}</label>
         <input id="create-phone" type="tel" class="input" bind:value={createUser.phone} required />
       </div>
       <div class="field">
-        <label class="label" for="create-email">Email address</label>
+        <label class="label" for="create-email">{tr('Email address')}</label>
         <input id="create-email" type="email" class="input" bind:value={createUser.email} required />
       </div>
     {/if}
@@ -558,7 +558,7 @@
         />
       </div>
       <div class="field">
-        <label class="label" for="create-password">Password</label>
+        <label class="label" for="create-password">{tr('Password')}</label>
         <input
           id="create-password"
           name="new-user-password"
@@ -575,7 +575,7 @@
         <input id="create-phone" type="tel" class="input" bind:value={createUser.phone} />
       </div>
       <div class="field">
-        <label class="label" for="create-role">Role</label>
+        <label class="label" for="create-role">{tr('Role')}</label>
         <select id="create-role" class="input" bind:value={createUser.role}>
           <option value="scanner">Scanner</option>
           <option value="admin">Admin</option>
@@ -584,14 +584,14 @@
     {/if}
     {#if createType !== 'system'}
       <div class="field">
-        <label class="label" for="create-event">Name of event</label>
+        <label class="label" for="create-event">{tr('Name of event')}</label>
         <input id="create-event" class="input" bind:value={createUser.event_name} required />
       </div>
     {/if}
     <div class="modal-actions">
-      <button type="button" class="btn btn-outline" onclick={() => (createOpen = false)}>Cancel</button>
+      <button type="button" class="btn btn-outline" onclick={() => (createOpen = false)}>{tr('Cancel')}</button>
       <button type="submit" class="btn btn-primary" disabled={creating}>
-        {#if creating}<Loader2 size={16} class="spin" />{:else}Create{/if}
+        {#if creating}<Loader2 size={16} class="spin" />{:else}{tr('Create')}{/if}
       </button>
     </div>
   </form>
