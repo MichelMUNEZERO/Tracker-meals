@@ -19,11 +19,13 @@
           : 'warning');
     return { normalized, resolvedVariant };
   });
+
+  const labelKey = $derived(status.charAt(0).toUpperCase() + status.slice(1));
 </script>
 
 <span class="status-badge {resolved.resolvedVariant}">
   <span class="dot" aria-hidden="true"></span>
-  {tr(status)}
+  {tr(labelKey)}
 </span>
 
 <style>
