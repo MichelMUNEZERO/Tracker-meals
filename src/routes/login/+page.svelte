@@ -34,11 +34,11 @@
     try {
       const { user, token, expiresAt } = await authService.login(email.trim(), password);
       authStore.login(user, token, expiresAt);
-      toastStore.success(`Welcome back, ${user.name}`);
+      toastStore.success(`${tr('Welcome back,')} ${user.name}`);
 
       goto(getRoleHomePath(user.role));
     } catch (err) {
-      toastStore.error(err.message || 'Login failed');
+      toastStore.error(err.message || tr('Login failed'));
     } finally {
       loading = false;
     }
