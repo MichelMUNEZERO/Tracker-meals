@@ -3,8 +3,11 @@
   import Card from '$lib/components/Card.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
   import { Search, History } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let searchQuery = $state('');
+  const tr = (key) => translate($localeStore, key);
 
   const filteredHistory = $derived(
     $scannerSession.scanHistory.filter(
@@ -24,13 +27,13 @@
 </script>
 
 <svelte:head>
-  <title>Recent scanned — Scanner</title>
+  <title>{tr('Recent scanned')} — Scanner</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header">
-    <h1>Recent scanned</h1>
-    <p>Real-time log of meal check-ins this session.</p>
+    <h1>{tr('Recent scanned')}</h1>
+    <p>{tr('Real-time log of meal check-ins this session.')}</p>
   </header>
 
   <Card>
@@ -39,19 +42,19 @@
         <Search size={18} />
         <input
           type="search"
-          placeholder="Search by name or ID…"
+          placeholder={tr('Search by name or ID…')}
           bind:value={searchQuery}
-          aria-label="Search scans"
+          aria-label={tr('Search scans')}
         />
       </div>
-      <span class="toolbar-meta">{filteredHistory.length} scans</span>
+      <span class="toolbar-meta">{filteredHistory.length} {tr('Scans')}</span>
     </div>
 
     {#if !filteredHistory.length}
       <div class="data-empty">
         <Search size={40} strokeWidth={1.25} />
-        <p>No scans found</p>
-        <span>Check back after scanning users.</span>
+        <p>{tr('No scans found')}</p>
+        <span>{tr('Check back after scanning users.')}</span>
       </div>
     {:else}
       <ul class="data-cards">
@@ -79,10 +82,10 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Member</th>
-              <th>User ID</th>
-              <th>Time</th>
-              <th>Status</th>
+              <th>{tr('Member')}</th>
+              <th>{tr('User ID')}</th>
+              <th>{tr('Time')}</th>
+              <th>{tr('Status')}</th>
             </tr>
           </thead>
           <tbody>
