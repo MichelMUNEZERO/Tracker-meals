@@ -11,6 +11,8 @@
     FileImage,
     Loader2
   } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   const GALLERY_STORAGE_KEY = 'michel_gallery_v1';
 
@@ -21,6 +23,7 @@
   let isSubmitting = $state(false);
   let gallerySaveHandle;
   let pendingGallerySnapshot = '';
+  const tr = (key) => translate($localeStore, key);
 
   function defaultGallery() {
     return [
@@ -73,7 +76,7 @@
       try {
         localStorage.setItem(GALLERY_STORAGE_KEY, pendingGallerySnapshot);
       } catch (err) {
-        toastStore.error('Failed to save gallery changes');
+        toastStore.error(tr('Failed to save gallery changes'));
       }
 
       pendingGallerySnapshot = '';
@@ -94,7 +97,7 @@
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      toastStore.error('Please select a valid image file');
+      toastStore.error(tr('Please select a valid image file'));
       return;
     }
 
@@ -108,11 +111,11 @@
   function addImage(e) {
     e.preventDefault();
     if (!newTitle.trim()) {
-      toastStore.error('Please enter an image title');
+      toastStore.error(tr('Please enter an image title'));
       return;
     }
     if (!newImageURL.trim()) {
-      toastStore.error('Please provide an image URL or upload a file');
+      toastStore.error(tr('Please provide an image URL or upload a file'));
       return;
     }
 
@@ -132,28 +135,28 @@
     const fileInput = document.getElementById('gallery-file-input');
     if (fileInput) fileInput.value = '';
 
-    toastStore.success('Image successfully added to gallery');
+    toastStore.success(tr('Image successfully added to gallery'));
     isSubmitting = false;
   }
 
   function deleteImage(index) {
-    if (confirm('Are you sure you want to delete this image from the landing page gallery?')) {
+    if (confirm(tr('Confirm delete gallery image'))) {
       const updatedGalleryItems = galleryItems.filter((_, i) => i !== index);
       galleryItems = updatedGalleryItems;
       saveGallery(updatedGalleryItems);
-      toastStore.success('Image removed from gallery');
+      toastStore.success(tr('Image removed from gallery'));
     }
   }
 </script>
 
 <svelte:head>
-  <title>Gallery Management — Admin</title>
+  <title>{tr('Gallery management')} — Admin</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header">
-    <h1>Gallery management</h1>
-    <p>Upload new images or delete existing ones from the landing page gallery.</p>
+    <h1>{tr('Gallery management')}</h1>
+    <p>{tr('Upload new images or delete existing ones from the landing page gallery.')}</p>
   </header>
 
   <!-- Statistics Panel -->
@@ -164,7 +167,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{galleryItems.length}</span>
-        <span class="stat-label">Total Gallery Images</span>
+        <span class="stat-label">{tr('Total Gallery Images')}</span>
       </div>
     </Card>
   </div>
@@ -173,13 +176,13 @@
     <!-- Add New Image Section -->
     <Card class="upload-card">
       <div class="card-header">
-        <h2>Add New Image</h2>
-        <p>Choose upload method and specify title for the new gallery item.</p>
+        <h2>{tr('Add New Image')}</h2>
+        <p>{tr('Choose upload method and specify title for the new gallery item.')}</p>
       </div>
 
       <form onsubmit={addImage} class="upload-form">
         <div class="field">
-          <label class="label" for="title">Image Title</label>
+          <label class="label" for="title">{tr('Image Title')}</label>
           <input
             id="title"
             class="input"
@@ -200,7 +203,7 @@
               onclick={() => { uploadMethod = 'url'; newImageURL = ''; }}
             >
               <Link2 size={16} />
-              Paste URL
+              {tr('Paste URL')}
             </button>
             <button
               type="button"
@@ -209,14 +212,14 @@
               onclick={() => { uploadMethod = 'file'; newImageURL = ''; }}
             >
               <FileImage size={16} />
-              Local File
+              {tr('Local File')}
             </button>
           </div>
         </div>
 
         {#if uploadMethod === 'url'}
           <div class="field fade-in">
-            <label class="label" for="image-url">Image URL</label>
+            <label class="label" for="image-url">{tr('Image URL')}</label>
             <input
               id="image-url"
               class="input"
@@ -228,7 +231,7 @@
           </div>
         {:else}
           <div class="field file-field fade-in">
-            <label class="label" for="gallery-file-input">Select Local Image</label>
+            <label class="label" for="gallery-file-input">{tr('Select Local Image')}</label>
             <div class="file-drop-zone">
               <input
                 id="gallery-file-input"
@@ -239,7 +242,7 @@
                 required
               />
               <FileImage size={24} class="zone-icon" />
-              <span>Click to select an image</span>
+              <span>{tr('Click to select an image')}</span>
               <span class="zone-sub">Supports PNG, JPG, GIF, WebP</span>
             </div>
           </div>
@@ -247,7 +250,7 @@
 
         {#if newImageURL}
           <div class="field image-preview-field fade-in">
-            <span class="label">Image Preview</span>
+            <span class="label">{tr('Image Preview')}</span>
             <div class="preview-box">
               <img src={newImageURL} alt="Preview" />
             </div>
@@ -260,7 +263,7 @@
             Adding...
           {:else}
             <Plus size={18} />
-            Add to Gallery
+            {tr('Add to Gallery')}
           {/if}
         </button>
       </form>
@@ -269,14 +272,14 @@
     <!-- Gallery Grid List -->
     <Card class="list-card">
       <div class="card-header">
-        <h2>Current Gallery Images</h2>
-        <p>Hover and click the delete button to remove any image from the public gallery.</p>
+        <h2>{tr('Current Gallery Images')}</h2>
+        <p>{tr('Hover and click the delete button to remove any image from the public gallery.')}</p>
       </div>
 
       {#if !galleryItems.length}
         <div class="data-empty">
           <Image size={36} class="empty-icon" />
-          <p>The landing page gallery is empty.</p>
+          <p>{tr('The landing page gallery is empty.')}</p>
         </div>
       {:else}
         <div class="admin-gallery-grid">
@@ -289,7 +292,7 @@
                   type="button"
                   class="delete-btn"
                   onclick={() => deleteImage(index)}
-                  title="Delete image"
+                  title={tr('Delete image')}
                 >
                   <Trash2 size={18} />
                 </button>
