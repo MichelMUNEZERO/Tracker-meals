@@ -4,6 +4,8 @@
    * Usage: bind:value={password} and pass id + label for accessibility.
    */
   import { Lock, Eye, EyeOff } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let {
     id,
@@ -17,6 +19,7 @@
 
   // When true, the user can read what they typed (type="text" instead of "password")
   let showPassword = $state(false);
+  const tr = (key) => translate($localeStore, key);
 </script>
 
 <div class="password-field">
@@ -42,7 +45,7 @@
       type="button"
       class="toggle-btn"
       onclick={() => (showPassword = !showPassword)}
-      aria-label={showPassword ? 'Hide password' : 'Show password'}
+      aria-label={showPassword ? tr('Hide password') : tr('Show password')}
       aria-pressed={showPassword}
     >
       {#if showPassword}
