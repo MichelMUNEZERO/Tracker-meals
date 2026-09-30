@@ -15,6 +15,8 @@
     ThumbsUp,
     StarHalf
   } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   const REVIEWS_STORAGE_KEY = 'michel_reviews_v1';
 
@@ -23,6 +25,7 @@
   let statusFilter = $state('all'); // 'all', 'pending', 'approved', 'rejected'
   let reviewsSaveHandle;
   let pendingReviewsSnapshot = '';
+  const tr = (key) => translate($localeStore, key);
 
   function sampleReviews() {
     return [
@@ -64,7 +67,7 @@
       try {
         localStorage.setItem(REVIEWS_STORAGE_KEY, pendingReviewsSnapshot);
       } catch (err) {
-        toastStore.error('Failed to save reviews');
+        toastStore.error(tr('Failed to save reviews'));
       }
 
       pendingReviewsSnapshot = '';
@@ -107,22 +110,22 @@
     const updatedReviews = reviews.map(r => r.id === id ? { ...r, status: 'approved' } : r);
     reviews = updatedReviews;
     saveReviews(updatedReviews);
-    toastStore.success('Review approved successfully');
+    toastStore.success(tr('Review approved successfully'));
   }
 
   function rejectReview(id) {
     const updatedReviews = reviews.map(r => r.id === id ? { ...r, status: 'rejected' } : r);
     reviews = updatedReviews;
     saveReviews(updatedReviews);
-    toastStore.success('Review rejected');
+    toastStore.success(tr('Review rejected'));
   }
 
   function deleteReview(id) {
-    if (confirm('Are you sure you want to permanently delete this review?')) {
+    if (confirm(tr('Confirm delete review'))) {
       const updatedReviews = reviews.filter(r => r.id !== id);
       reviews = updatedReviews;
       saveReviews(updatedReviews);
-      toastStore.success('Review deleted permanently');
+      toastStore.success(tr('Review deleted permanently'));
     }
   }
 
@@ -140,13 +143,13 @@
 </script>
 
 <svelte:head>
-  <title>Reviews Management — Admin</title>
+  <title>{tr('Reviews')} — Admin</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header">
-    <h1>Review management</h1>
-    <p>Approve, reject, or delete customer reviews and feedback before they are published.</p>
+    <h1>{tr('Review management')}</h1>
+    <p>{tr('Approve, reject, or delete customer reviews and feedback before they are published.')}</p>
   </header>
 
   <!-- Statistics widgets grid -->
@@ -157,7 +160,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{totalCount}</span>
-        <span class="stat-label">Total Reviews</span>
+        <span class="stat-label">{tr('Total Reviews')}</span>
       </div>
     </Card>
 
@@ -167,7 +170,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{pendingCount}</span>
-        <span class="stat-label">Pending Moderation</span>
+        <span class="stat-label">{tr('Pending Moderation')}</span>
       </div>
     </Card>
 
@@ -177,7 +180,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{approvedCount}</span>
-        <span class="stat-label">Approved Reviews</span>
+        <span class="stat-label">{tr('Approved Reviews')}</span>
       </div>
     </Card>
 
@@ -187,7 +190,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{averageRating.toFixed(1)}</span>
-        <span class="stat-label">Avg Rating (Approved)</span>
+        <span class="stat-label">{tr('Avg Rating (Approved)')}</span>
       </div>
     </Card>
   </div>
@@ -202,7 +205,7 @@
           class:active={statusFilter === 'all'}
           onclick={() => statusFilter = 'all'}
         >
-          All <span class="tab-badge">{totalCount}</span>
+          {tr('All')} <span class="tab-badge">{totalCount}</span>
         </button>
         <button
           type="button"
@@ -210,7 +213,7 @@
           class:active={statusFilter === 'pending'}
           onclick={() => statusFilter = 'pending'}
         >
-          Pending <span class="tab-badge warning-badge">{pendingCount}</span>
+          {tr('Pending')} <span class="tab-badge warning-badge">{pendingCount}</span>
         </button>
         <button
           type="button"
@@ -218,7 +221,7 @@
           class:active={statusFilter === 'approved'}
           onclick={() => statusFilter = 'approved'}
         >
-          Approved <span class="tab-badge success-badge">{approvedCount}</span>
+          {tr('Approved')} <span class="tab-badge success-badge">{approvedCount}</span>
         </button>
         <button
           type="button"
@@ -226,7 +229,7 @@
           class:active={statusFilter === 'rejected'}
           onclick={() => statusFilter = 'rejected'}
         >
-          Rejected <span class="tab-badge error-badge">{rejectedCount}</span>
+          {tr('Rejected')} <span class="tab-badge error-badge">{rejectedCount}</span>
         </button>
       </div>
 
@@ -234,7 +237,7 @@
         <Search size={16} />
         <input
           type="search"
-          placeholder="Search reviews or names..."
+          placeholder={tr('Search reviews or names...')}
           bind:value={searchQuery}
         />
       </div>
@@ -244,7 +247,7 @@
     {#if !filteredReviews.length}
       <div class="data-empty">
         <MessageSquare size={36} class="empty-icon" />
-        <p>No reviews match your filter criteria.</p>
+        <p>{tr('No reviews match your filter criteria.')}</p>
       </div>
     {:else}
       <!-- Desktop View Table -->
@@ -252,12 +255,12 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th style="width: 20%;">Reviewer</th>
-              <th style="width: 15%;">Rating</th>
-              <th style="width: 40%;">Comment</th>
-              <th style="width: 12%;">Date</th>
-              <th style="width: 13%;">Status</th>
-              <th style="width: 10%; text-align: right;">Actions</th>
+              <th style="width: 20%;">{tr('Reviewer')}</th>
+              <th style="width: 15%;">{tr('Rating')}</th>
+              <th style="width: 40%;">{tr('Comment')}</th>
+              <th style="width: 12%;">{tr('Date')}</th>
+              <th style="width: 13%;">{tr('Status')}</th>
+              <th style="width: 10%; text-align: right;">{tr('Actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -295,7 +298,7 @@
                         type="button"
                         class="action-btn approve-btn"
                         onclick={() => approveReview(r.id)}
-                        title="Approve Review"
+                        title={tr('Approve Review')}
                       >
                         <Check size={16} />
                       </button>
@@ -305,7 +308,7 @@
                         type="button"
                         class="action-btn reject-btn"
                         onclick={() => rejectReview(r.id)}
-                        title="Reject Review"
+                        title={tr('Reject Review')}
                       >
                         <Ban size={16} />
                       </button>
@@ -314,7 +317,7 @@
                       type="button"
                       class="action-btn delete-btn"
                       onclick={() => deleteReview(r.id)}
-                      title="Delete Review"
+                      title={tr('Delete Review')}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -357,7 +360,7 @@
                   onclick={() => approveReview(r.id)}
                 >
                   <Check size={16} />
-                  Approve
+                  {tr('Approve')}
                 </button>
               {/if}
               {#if r.status !== 'rejected'}
@@ -367,7 +370,7 @@
                   onclick={() => rejectReview(r.id)}
                 >
                   <Ban size={16} />
-                  Reject
+                  {tr('Reject')}
                 </button>
               {/if}
               <button
@@ -376,7 +379,7 @@
                 onclick={() => deleteReview(r.id)}
               >
                 <Trash2 size={16} />
-                Delete
+                {tr('Delete')}
               </button>
             </div>
           </li>
