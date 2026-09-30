@@ -7,6 +7,8 @@
   import { QR_EXPIRY_SECONDS } from '$lib/utils/constants.js';
   import Card from '$lib/components/Card.svelte';
   import { RefreshCw, Clock, ShieldCheck, AlertCircle } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let qrImage = $state('');
   let loading = $state(true);
@@ -14,6 +16,7 @@
   let activeMeal = $state(getCurrentMealWindow());
   /** @type {ReturnType<typeof setInterval> | undefined} */
   let timer;
+  const tr = (key) => translate($localeStore, key);
 
   function formatMealWindow(meal) {
     if (!meal) return '';
@@ -66,17 +69,17 @@
 </script>
 
 <svelte:head>
-  <title>QR code — Michel Events</title>
+  <title>{tr('QR Code')} — Michel Events</title>
 </svelte:head>
 
 <div class="qr-page fade-in">
   <header class="page-header">
-    <h1>Meal access QR</h1>
+    <h1>{tr('Meal access QR')}</h1>
     <p>
       {#if activeMeal}
-        Present this code for <strong>{activeMeal.type}</strong> ({formatMealWindow(activeMeal)}).
+        {tr('Present this code for')} <strong>{tr(activeMeal.type)}</strong> ({formatMealWindow(activeMeal)}).
       {:else}
-        No meal window is active right now. Your code will refresh when a session starts.
+        {tr('No meal window is active right now. Your code will refresh when a session starts.')}
       {/if}
     </p>
   </header>
@@ -90,7 +93,7 @@
           </div>
         {:else}
           <div class="qr-wrap">
-            <img src={qrImage} alt="Meal access QR code" class="qr-image" />
+            <img src={qrImage} alt={tr('Meal access QR code')} class="qr-image" />
             <div class="qr-badge" aria-hidden="true">
               <ShieldCheck size={28} />
             </div>
@@ -101,7 +104,7 @@
           <div class="timer-track">
             <div class="timer-fill" style="width: {(timeLeft / QR_EXPIRY_SECONDS) * 100}%"></div>
           </div>
-          <p><Clock size={16} /> Expires in <strong>{timeLeft}s</strong></p>
+          <p><Clock size={16} /> {tr('Expires in')} <strong>{timeLeft}s</strong></p>
         </div>
 
         <button type="button" class="btn btn-primary btn-block" onclick={generateNewQR} disabled={loading}>
@@ -110,20 +113,20 @@
           {:else}
             <RefreshCw size={18} />
           {/if}
-          Regenerate
+          {tr('Regenerate')}
         </button>
       </div>
     </Card>
 
-    <Card title="How to use">
+    <Card title={tr('How to use')}>
       <ol class="steps">
-        <li>Increase screen brightness.</li>
-        <li>Hold the code 10–15 cm from the scanner.</li>
-        <li>Wait for confirmation before closing the screen.</li>
+        <li>{tr('Increase screen brightness.')}</li>
+        <li>{tr('Hold the code 10–15 cm from the scanner.')}</li>
+        <li>{tr('Wait for confirmation before closing the screen.')}</li>
       </ol>
       <p class="note">
         <AlertCircle size={18} />
-        Single-use codes expire automatically for security.
+        {tr('Single-use codes expire automatically for security.')}
       </p>
     </Card>
   </div>
