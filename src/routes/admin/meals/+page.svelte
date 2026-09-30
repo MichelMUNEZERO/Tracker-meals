@@ -5,6 +5,8 @@
   import { toastStore } from '$lib/stores/toast.js';
   import Card from '$lib/components/Card.svelte';
   import { Save, Loader2 } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let users = $state([]);
   let selectedUser = $state(null);
@@ -20,12 +22,13 @@
 
   let searchQuery = $state('');
   let dateQuery = $state('');
+  const tr = (key) => translate($localeStore, key);
 
   onMount(async () => {
     try {
       users = await usersService.getAll({ role: 'user' });
     } catch (err) {
-      toastStore.error(err.message || 'Failed to load users');
+      toastStore.error(err.message || tr('Failed to load users'));
     } finally {
       loading = false;
     }
@@ -87,7 +90,7 @@
       const userPlan = await mealsService.getPlanForUser(user.id);
       plan = { ...userPlan };
     } catch (err) {
-      toastStore.error(err.message || 'Could not load student meal plan');
+      toastStore.error(err.message || tr('Could not load student meal plan'));
     } finally {
       saving = false;
     }
@@ -107,7 +110,7 @@
   async function savePlan() {
     const targets = selectedUser ? [selectedUser] : filteredUsers;
     if (!targets.length) {
-      toastStore.error('No students selected to update');
+      toastStore.error(tr('No students selected to update'));
       return;
     }
 
@@ -136,12 +139,12 @@
 
       if (failCount === 0) {
         if (targets.length === 1) {
-          toastStore.success(`Updated meal package for ${targets[0].name}`);
+          toastStore.success(`${tr('Updated meal package for')} ${targets[0].name}`);
         } else {
-          toastStore.success(`Successfully updated meal packages for ${successCount} students`);
+          toastStore.success(`${tr('Successfully updated meal packages for')} ${successCount} ${tr('students')}`);
         }
       } else {
-        toastStore.warn(`Updated ${successCount} students; ${failCount} updates failed.`);
+        toastStore.warn(`${tr('Updated')} ${successCount} ${tr('students')}; ${failCount} ${tr('updates failed')}.`);
       }
 
       // Reload users to refresh UI
@@ -157,7 +160,7 @@
         }
       }
     } catch (err) {
-      toastStore.error(err.message || 'Could not update meal packages');
+      toastStore.error(err.message || tr('Could not update meal packages'));
     } finally {
       saving = false;
     }
@@ -165,18 +168,18 @@
 </script>
 
 <svelte:head>
-  <title>Meal packages — Admin</title>
+  <title>{tr('Meal packages')} — Admin</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header">
-    <h1>Meal packages</h1>
-    <p>Configure and assign meal packages (breakfast, lunch, dinner) to student accounts.</p>
+    <h1>{tr('Meal packages')}</h1>
+    <p>{tr('Configure and assign meal packages (breakfast, lunch, dinner) to student accounts.')}</p>
   </header>
 
   {#if loading}
     <Card>
-      <p class="data-empty">Loading student accounts…</p>
+      <p class="data-empty">{tr('Loading student accounts…')}</p>
     </Card>
   {:else}
     <div class="meals-layout">
@@ -185,17 +188,17 @@
         <Card>
           <div class="filters-grid">
             <div class="field">
-              <label for="search-query" class="label">Search Student</label>
+              <label for="search-query" class="label">{tr('Search Student')}</label>
               <input
                 id="search-query"
                 type="text"
                 class="input"
-                placeholder="Search name, email, or reg. number..."
+                placeholder={tr('Search name, email, or reg. number...')}
                 bind:value={searchQuery}
               />
             </div>
             <div class="field">
-              <label for="search-date" class="label">Created Date</label>
+              <label for="search-date" class="label">{tr('Created Date')}</label>
               <input
                 id="search-date"
                 type="date"
@@ -206,24 +209,24 @@
           </div>
 
           <div class="list-header">
-            <h3>Matching Students ({filteredUsers.length})</h3>
+            <h3>{tr('Matching Students')} ({filteredUsers.length})</h3>
             {#if selectedUser}
               <button type="button" class="btn btn-outline btn-sm" onclick={clearSelection}>
-                Clear selection
+                {tr('Clear selection')}
               </button>
             {/if}
           </div>
 
           {#if filteredUsers.length === 0}
-            <p class="data-empty">No student accounts match the filter criteria.</p>
+            <p class="data-empty">{tr('No student accounts match the filter criteria.')}</p>
           {:else}
             <div class="table-container">
               <table class="students-table">
                 <thead>
                   <tr>
-                    <th>Student</th>
-                    <th>Reg. Number</th>
-                    <th>Created On</th>
+                    <th>{tr('Student')}</th>
+                    <th>{tr('Reg. Number')}</th>
+                    <th>{tr('Created On')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -255,37 +258,37 @@
           <div class="editor-header">
             <h3>
               {#if selectedUser}
-                Configure: {selectedUser.name}
+                {tr('Configure:')} {selectedUser.name}
               {:else}
-                Bulk Update ({filteredUsers.length} Students)
+                {tr('Bulk Update')} ({filteredUsers.length} {tr('Student')})
               {/if}
             </h3>
             {#if !selectedUser && filteredUsers.length > 0}
-              <p class="editor-sub">Configure meal package settings to apply to all filtered students.</p>
+              <p class="editor-sub">{tr('Configure meal package settings to apply to all filtered students.')}</p>
             {:else if selectedUser}
-              <p class="editor-sub">Editing settings for this specific student.</p>
+              <p class="editor-sub">{tr('Editing settings for this specific student.')}</p>
             {:else}
-              <p class="editor-sub">Filter students on the left to perform bulk updates.</p>
+              <p class="editor-sub">{tr('Filter students on the left to perform bulk updates.')}</p>
             {/if}
           </div>
 
           <div class="checks">
             <label class="check">
               <input type="checkbox" bind:checked={plan.breakfast} disabled={saving} />
-              Breakfast (06:00–11:50)
+              {tr('Breakfast')} (06:00–11:50)
             </label>
             <label class="check">
               <input type="checkbox" bind:checked={plan.lunch} disabled={saving} />
-              Lunch (12:00–17:30)
+              {tr('Lunch')} (12:00–17:30)
             </label>
             <label class="check">
               <input type="checkbox" bind:checked={plan.dinner} disabled={saving} />
-              Dinner (18:00–22:00)
+              {tr('Dinner')} (18:00–22:00)
             </label>
           </div>
 
           <div class="field">
-            <label for="days" class="label">Days remaining</label>
+            <label for="days" class="label">{tr('Days remaining')}</label>
             <input
               id="days"
               type="number"
@@ -305,13 +308,13 @@
           >
             {#if saving}
               <Loader2 size={18} class="spin" />
-              Saving...
+              {tr('Saving…')}
             {:else}
               <Save size={18} />
               {#if selectedUser}
-                Save Package
+                {tr('Save Package')}
               {:else}
-                Apply to {filteredUsers.length} Students
+                {tr('Apply to')} {filteredUsers.length} {tr('Student')}
               {/if}
             {/if}
           </button>
