@@ -1,5 +1,9 @@
 <script>
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
+
   let { status = 'Active', variant } = $props();
+  const tr = (key) => translate($localeStore, key);
 
   const resolved = $derived.by(() => {
     const normalized = status.toLowerCase();
@@ -19,7 +23,7 @@
 
 <span class="status-badge {resolved.resolvedVariant}">
   <span class="dot" aria-hidden="true"></span>
-  {status}
+  {tr(status)}
 </span>
 
 <style>
