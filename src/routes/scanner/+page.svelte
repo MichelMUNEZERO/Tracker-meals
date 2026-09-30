@@ -7,11 +7,14 @@
   import { CheckCircle2, XCircle, Clock, Loader2, History } from 'lucide-svelte';
   import { onMount } from 'svelte';
   import { browser } from '$app/environment';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let scanInput = $state('');
   let processing = $state(false);
   let html5Qrcode = null;
   let activeMeal = $state(getCurrentMealWindow());
+  const tr = (key) => translate($localeStore, key);
 
   onMount(() => {
     // Update active meal every minute
@@ -66,7 +69,7 @@
 
     try {
       if (!activeMeal) {
-        throw new Error('No meal session is active right now.');
+        throw new Error(tr('No active meal session at this time.'));
       }
 
       // Backend integration point — verify QR with Django
@@ -74,7 +77,7 @@
 
       const result = {
         success: true,
-        message: 'Check-in successful',
+        message: tr('Check-in successful'),
         user: { name: verified.user.name, id: verified.user.id }
       };
       toastStore.success(`${verified.user.name} — ${verified.mealType}`);
@@ -82,7 +85,7 @@
     } catch (err) {
       const result = {
         success: false,
-        message: err.message || 'Invalid QR code',
+        message: err.message || tr('Invalid QR code'),
         user: { name: 'Unknown', id: '—' }
       };
       toastStore.error(result.message);
@@ -112,7 +115,7 @@
 </script>
 
 <svelte:head>
-  <title>Dashboard - Michel Events</title>
+  <title>{tr('Overview')} - Michel Events</title>
 </svelte:head>
 
 <div class="dashboard-page fade-in">
@@ -120,11 +123,11 @@
   <div class="status-banner {activeMeal ? 'active' : 'inactive'}">
     {#if activeMeal}
       <Clock size={20} />
-      <span>Current Session: <strong>{activeMeal.type}</strong> ({formatMealWindow(activeMeal)})</span>
-      <span class="status-badge live">Scanning Active</span>
+      <span>{tr('Current Session:')} <strong>{tr(activeMeal.type)}</strong> ({formatMealWindow(activeMeal)})</span>
+      <span class="status-badge live">{tr('Scanning Active')}</span>
     {:else}
       <Clock size={20} />
-      <span>No active meal session at this time.</span>
+      <span>{tr('No active meal session at this time.')}</span>
     {/if}
   </div>
 
@@ -134,7 +137,7 @@
       <Card class="h-full">
         <div class="scan-area">
           <div class="scan-header">
-            <h3>QR Code Scanner</h3>
+            <h3>{tr('QR Code Scanner')}</h3>
             <span class="live-indicator {activeMeal ? 'pulse' : ''}"></span>
           </div>
           
@@ -144,7 +147,7 @@
                 <span class="animate-spin">
                   <Loader2 size={48} />
                 </span>
-                <p>Verifying...</p>
+                <p>{tr('Verifying...')}</p>
               </div>
             {/if}
             
@@ -160,12 +163,12 @@
           </div>
 
           <div class="input-section">
-            <p class="hint">Or simulate scan by pasting data manually:</p>
+            <p class="hint">{tr('Or simulate scan by pasting data manually:')}</p>
             <div class="input-wrapper">
               <input 
                 type="text" 
                 class="input" 
-                placeholder="Paste payload..." 
+                placeholder={tr('Paste payload...')}
                 bind:value={scanInput}
                 onkeydown={(e) => e.key === 'Enter' && handleScan()}
                 disabled={processing || !activeMeal}
@@ -175,7 +178,7 @@
                 onclick={handleScan} 
                 disabled={processing || !scanInput || !activeMeal}
               >
-                Verify
+                {tr('Verify')}
               </button>
             </div>
           </div>
@@ -187,8 +190,8 @@
     <div class="history-column">
       <Card class="h-full">
         <div class="history-header">
-          <h3>Session Scans</h3>
-          <span class="history-count">{$scannerSession.scanHistory.length} Scans</span>
+          <h3>{tr('Session Scans')}</h3>
+          <span class="history-count">{$scannerSession.scanHistory.length} {tr('Scans')}</span>
         </div>
         
         <div class="history-list-wrapper">
@@ -198,8 +201,8 @@
                 <div class="icon-bg">
                   <History size={32} />
                 </div>
-                <p>No scans yet.</p>
-                <span class="sub-hint">Scanned users will appear here in real-time.</span>
+                <p>{tr('No scans yet.')}</p>
+                <span class="sub-hint">{tr('Scanned users will appear here in real-time.')}</span>
               </div>
             {:else}
               {#each $scannerSession.scanHistory as scan}
@@ -217,9 +220,9 @@
                   </div>
                   <div class="item-status">
                     {#if scan.success}
-                      <span class="badge success-badge">Granted</span>
+                      <span class="badge success-badge">{tr('Granted')}</span>
                     {:else}
-                      <span class="badge error-badge">Denied</span>
+                      <span class="badge error-badge">{tr('Denied')}</span>
                     {/if}
                   </div>
                 </div>
