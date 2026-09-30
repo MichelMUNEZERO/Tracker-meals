@@ -9,12 +9,15 @@
   import { paginate } from '$lib/utils/helpers.js';
   import { PAGINATION_DEFAULT_SIZE } from '$lib/utils/constants.js';
   import { exportRowsToExcel } from '$lib/utils/spreadsheet.js';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let history = $state([]);
   let loading = $state(true);
   let searchQuery = $state('');
   let mealFilter = $state('all');
   let page = $state(1);
+  const tr = (key) => translate($localeStore, key);
 
   onMount(async () => {
     try {
@@ -50,13 +53,13 @@
 </script>
 
 <svelte:head>
-  <title>History — Michel Events</title>
+  <title>{tr('History')} — Michel Events</title>
 </svelte:head>
 
 <div class="history-page fade-in">
   <header class="page-header">
-    <h1>Attendance history</h1>
-    <p>Your past meal check-ins.</p>
+    <h1>{tr('Attendance history')}</h1>
+    <p>{tr('Your past meal check-ins.')}</p>
   </header>
 
   <Card>
@@ -66,19 +69,19 @@
         <input
           type="search"
           class="input"
-          placeholder="Search date or meal…"
+          placeholder={tr('Search date or meal…')}
           bind:value={searchQuery}
         />
       </div>
       <select class="input filter-select" bind:value={mealFilter}>
-        <option value="all">All meals</option>
-        <option value="Breakfast">Breakfast</option>
-        <option value="Lunch">Lunch</option>
-        <option value="Dinner">Dinner</option>
+        <option value="all">{tr('All meals')}</option>
+        <option value="Breakfast">{tr('Breakfast')}</option>
+        <option value="Lunch">{tr('Lunch')}</option>
+        <option value="Dinner">{tr('Dinner')}</option>
       </select>
       <button type="button" class="btn btn-outline" onclick={exportCsv} disabled={!filtered.length}>
         <Download size={18} />
-        Export
+        {tr('Export')}
       </button>
     </div>
 
@@ -86,10 +89,10 @@
       <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Meal</th>
-            <th>Time</th>
-            <th>Status</th>
+            <th>{tr('Date')}</th>
+            <th>{tr('Meal')}</th>
+            <th>{tr('Time')}</th>
+            <th>{tr('Status')}</th>
           </tr>
         </thead>
         <tbody>
@@ -98,7 +101,7 @@
               <tr><td colspan="4"><div class="skeleton"></div></td></tr>
             {/each}
           {:else if !paged.items.length}
-            <tr><td colspan="4" class="empty">No records found.</td></tr>
+            <tr><td colspan="4" class="empty">{tr('No records found.')}</td></tr>
           {:else}
             {#each paged.items as item}
               <tr>
