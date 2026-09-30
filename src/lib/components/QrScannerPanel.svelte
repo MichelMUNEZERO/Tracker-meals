@@ -10,6 +10,8 @@
   import { getCurrentMealWindow } from '$lib/utils/helpers.js';
   import Card from '$lib/components/Card.svelte';
   import { Clock, Loader2, RefreshCw } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let { compact = false } = $props();
 
@@ -21,6 +23,7 @@
   let cameraPermission = $state('unknown');
   let activeMeal = $state(getCurrentMealWindow());
   const readerId = 'qr-reader-' + Math.random().toString(36).slice(2, 9);
+  const tr = (key) => translate($localeStore, key);
 
   onMount(() => {
     const interval = setInterval(() => {
@@ -33,7 +36,7 @@
         startScanner();
       }).catch((err) => {
         console.error('Unable to load QR scanner:', err);
-        cameraError = 'The camera scanner could not be loaded. Use manual entry below.';
+        cameraError = tr('The camera scanner could not be loaded. Use manual entry below.');
       });
     }
 
@@ -101,12 +104,12 @@
   function getCameraErrorMessage(error) {
     const message = String(error?.message || error || '').toLowerCase();
     if (cameraPermission === 'denied' || message.includes('permission') || message.includes('denied') || message.includes('notallowed')) {
-      return 'Camera permission is blocked. Allow camera access for this site, then try again.';
+      return tr('Camera permission is blocked. Allow camera access for this site, then try again.');
     }
     if (!browser || !window.isSecureContext) {
-      return 'Camera access requires HTTPS (or localhost). Use manual entry below.';
+      return tr('Camera access requires HTTPS (or localhost). Use manual entry below.');
     }
-    return 'Could not access a camera. Check that one is connected and try again.';
+    return tr('Could not access a camera. Check that one is connected and try again.');
   }
 
   async function retryCamera() {
@@ -129,14 +132,14 @@
 
     try {
       if (!activeMeal) {
-        throw new Error('No meal session is active right now.');
+        throw new Error(tr('No active meal session at this time.'));
       }
 
       // Backend integration point
       const verified = await attendanceService.verifyScan(scanInput);
       const result = {
         success: true,
-        message: 'Check-in successful',
+        message: tr('Check-in successful'),
         user: { name: verified.user.name, id: verified.user.id }
       };
       toastStore.success(`${verified.user.name} — ${verified.mealType}`);
@@ -144,7 +147,7 @@
     } catch (err) {
       const result = {
         success: false,
-        message: err.message || 'Invalid QR code',
+        message: err.message || tr('Invalid QR code'),
         user: { name: 'Unknown', id: '—' }
       };
       toastStore.error(result.message);
@@ -160,21 +163,21 @@
   <div class="session-banner" class:active={!!activeMeal}>
     <Clock size={18} />
     {#if activeMeal}
-      <span>Active: <strong>{activeMeal.type}</strong> ({formatMealWindow(activeMeal)})</span>
+      <span>{tr('Active:')} <strong>{tr(activeMeal.type)}</strong> ({formatMealWindow(activeMeal)})</span>
     {:else}
-      <span>No meal window active right now</span>
+      <span>{tr('No meal window active right now')}</span>
     {/if}
   </div>
 
   <Card>
     <div class="scan-body">
-      <h3>Scan QR code</h3>
+      <h3>{tr('Scan QR code')}</h3>
 
       <div class="viewport-wrap">
         {#if processing}
           <div class="processing">
             <span class="spin"><Loader2 size={40} /></span>
-            <p>Verifying…</p>
+            <p>{tr('Verifying…')}</p>
           </div>
         {/if}
         <div id={readerId} class="viewport" class:dim={processing}></div>
@@ -183,18 +186,18 @@
             <p>{cameraError}</p>
             <button type="button" class="btn btn-secondary" onclick={retryCamera} disabled={startingCamera}>
               <RefreshCw size={16} />
-              {startingCamera ? 'Starting camera…' : 'Try camera again'}
+              {startingCamera ? tr('Starting camera…') : tr('Try camera again')}
             </button>
           </div>
         {/if}
       </div>
 
-      <p class="hint">Or paste a code manually:</p>
+      <p class="hint">{tr('Or paste a code manually:')}</p>
       <div class="manual-row">
         <input
           type="text"
           class="input"
-          placeholder="Paste QR payload…"
+          placeholder={tr('Paste QR payload…')}
           bind:value={scanInput}
           disabled={processing || !activeMeal}
           onkeydown={(e) => e.key === 'Enter' && handleScan()}
@@ -205,7 +208,7 @@
           onclick={handleScan}
           disabled={processing || !scanInput || !activeMeal}
         >
-          Verify
+          {tr('Verify')}
         </button>
       </div>
     </div>
