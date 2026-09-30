@@ -7,9 +7,12 @@
   import { ROLES } from '$lib/utils/constants.js';
   import AppShell from '$lib/components/AppShell.svelte';
   import { LayoutDashboard, History, Users, MessageCircle, Settings } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
   import '$lib/styles/admin-pages.css';
 
   let { children } = $props();
+  const tr = (key) => translate($localeStore, key);
 
   onMount(() => {
     requireRole(ROLES.SCANNER);
@@ -29,7 +32,7 @@
 </script>
 
 <AppShell
-  brand="Scanner"
+  brand={tr('Scanner')}
   brandInitial="S"
   {navItems}
   userName={$authStore.user?.name}
