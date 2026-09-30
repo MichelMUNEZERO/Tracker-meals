@@ -7,34 +7,37 @@
   import ThemePreference from '$lib/components/ThemePreference.svelte';
   import PasswordField from '$lib/components/PasswordField.svelte';
   import { Lock, Mail, User, Loader2 } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let currentPassword = $state('');
   let newPassword = $state('');
   let confirmPassword = $state('');
   let loading = $state(false);
+  const tr = (key) => translate($localeStore, key);
 
   async function handleChangePassword(e) {
     e.preventDefault();
 
     if (!isStrongPassword(newPassword)) {
-      toastStore.error('New password must be at least 8 characters');
+      toastStore.error(tr('New password must be at least 8 characters'));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      toastStore.error('Passwords do not match');
+      toastStore.error(tr('Passwords do not match'));
       return;
     }
 
     loading = true;
     try {
       await usersService.changePassword(currentPassword, newPassword);
-      toastStore.success('Password updated successfully');
+      toastStore.success(tr('Password updated successfully'));
       currentPassword = '';
       newPassword = '';
       confirmPassword = '';
     } catch (err) {
-      toastStore.error(err.message || 'Could not update password');
+      toastStore.error(err.message || tr('Could not update password'));
     } finally {
       loading = false;
     }
@@ -42,47 +45,47 @@
 </script>
 
 <svelte:head>
-  <title>Settings — Scanner</title>
+  <title>{tr('Settings — Scanner')}</title>
 </svelte:head>
 
 <div class="scanner-page fade-in">
   <header class="page-header">
-    <h1>Account settings</h1>
-    <p>Change your password and view your profile.</p>
+    <h1>{tr('Account settings')}</h1>
+    <p>{tr('Change your password and view your profile.')}</p>
   </header>
 
   <div class="settings-grid">
     <ThemePreference />
 
-    <Card title="Profile">
+    <Card title={tr('Profile')}>
       <div class="profile-row">
         <User size={18} />
         <div>
-          <span class="meta-label">Name</span>
+          <span class="meta-label">{tr('Name')}</span>
           <p>{$authStore.user?.name}</p>
         </div>
       </div>
       <div class="profile-row">
         <Mail size={18} />
         <div>
-          <span class="meta-label">Email</span>
+          <span class="meta-label">{tr('Email')}</span>
           <p>{$authStore.user?.email}</p>
         </div>
       </div>
     </Card>
 
-    <Card title="Change password">
+    <Card title={tr('Change password')}>
       <form class="password-form" onsubmit={handleChangePassword}>
         <PasswordField
           id="scanner-current"
-          label="Current password"
+          label={tr('Current password')}
           bind:value={currentPassword}
           autocomplete="current-password"
           required
         />
         <PasswordField
           id="scanner-new"
-          label="New password"
+          label={tr('New password')}
           bind:value={newPassword}
           autocomplete="new-password"
           required
@@ -90,7 +93,7 @@
         />
         <PasswordField
           id="scanner-confirm"
-          label="Confirm new password"
+          label={tr('Confirm new password')}
           bind:value={confirmPassword}
           autocomplete="new-password"
           required
@@ -99,10 +102,10 @@
         <button type="submit" class="btn btn-primary" disabled={loading}>
           {#if loading}
             <Loader2 size={18} class="spin" />
-            Saving…
+            {tr('Saving…')}
           {:else}
             <Lock size={18} />
-            Update password
+            {tr('Update password')}
           {/if}
         </button>
       </form>
