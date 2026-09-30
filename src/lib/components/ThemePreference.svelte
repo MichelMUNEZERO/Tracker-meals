@@ -2,20 +2,23 @@
   import { themeStore } from '$lib/stores/theme.js';
   import Card from '$lib/components/Card.svelte';
   import { Monitor, Sun, Moon } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   const options = [
     { value: 'system', label: 'System', description: 'Match your device or browser setting', icon: Monitor },
     { value: 'light', label: 'Light', description: 'Always use light mode', icon: Sun },
     { value: 'dark', label: 'Dark', description: 'Always use dark mode', icon: Moon }
   ];
+  const tr = (key) => translate($localeStore, key);
 </script>
 
-<Card title="Appearance">
+<Card title={tr('Appearance')}>
   <p class="appearance-hint">
-    Choose how Michel Events looks. <strong>System</strong> follows your OS and browser
+    {tr('Choose how Michel Events looks.')} <strong>{tr('System')}</strong> follows your OS and browser
     (<code>prefers-color-scheme</code>) and updates automatically when you change it.
   </p>
-  <div class="theme-options" role="radiogroup" aria-label="Color theme">
+  <div class="theme-options" role="radiogroup" aria-label={tr('Color theme')}>
     {#each options as option}
       {@const Icon = option.icon}
       <label class="theme-option" class:selected={$themeStore.preference === option.value}>
@@ -30,17 +33,17 @@
           <Icon size={20} />
         </span>
         <span class="theme-option-text">
-          <span class="theme-option-label">{option.label}</span>
-          <span class="theme-option-desc">{option.description}</span>
+          <span class="theme-option-label">{tr(option.label)}</span>
+          <span class="theme-option-desc">{tr(option.description)}</span>
         </span>
       </label>
     {/each}
   </div>
   <p class="active-theme">
-    Active now:
-    <strong>{$themeStore.resolved === 'dark' ? 'Dark' : 'Light'}</strong>
+    {tr('Active now:')}
+    <strong>{$themeStore.resolved === 'dark' ? tr('Dark') : tr('Light')}</strong>
     {#if $themeStore.preference === 'system'}
-      (from system)
+      ({tr('from system')})
     {/if}
   </p>
 </Card>
