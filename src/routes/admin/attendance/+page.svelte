@@ -7,12 +7,15 @@
   import { Search, Download, Calendar, Clock } from 'lucide-svelte';
   import { paginate } from '$lib/utils/helpers.js';
   import { exportRowsToExcel } from '$lib/utils/spreadsheet.js';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let logs = $state([]);
   let loading = $state(true);
   let searchQuery = $state('');
   let page = $state(1);
   const pageSize = 5;
+  const tr = (key) => translate($localeStore, key);
 
   onMount(async () => {
     try {
@@ -51,14 +54,14 @@
 </script>
 
 <svelte:head>
-  <title>Attendance — Admin</title>
+  <title>{tr('Attendance')} — Admin</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header page-header-row">
     <div>
-      <h1>Attendance logs</h1>
-      <p>View and export all meal attendance records.</p>
+      <h1>{tr('Attendance logs')}</h1>
+      <p>{tr('View and export all meal attendance records.')}</p>
     </div>
     <div class="page-actions">
       <button
@@ -68,7 +71,7 @@
         disabled={filteredLogs.length === 0}
       >
         <Download size={18} />
-        Export to Excel
+        {tr('Export to Excel')}
       </button>
     </div>
   </header>
@@ -79,18 +82,18 @@
         <Search size={18} />
         <input
           type="search"
-          placeholder="Search name, meal, or date…"
+          placeholder={tr('Search name, meal, or date…')}
           bind:value={searchQuery}
           oninput={() => (page = 1)}
         />
       </div>
-      <span class="toolbar-meta">{filteredLogs.length} records</span>
+      <span class="toolbar-meta">{filteredLogs.length} {tr('records')}</span>
     </div>
 
     {#if loading}
-      <p class="data-empty">Loading records…</p>
+      <p class="data-empty">{tr('Loading records…')}</p>
     {:else if !filteredLogs.length}
-      <p class="data-empty">No records found.</p>
+      <p class="data-empty">{tr('No records found.')}</p>
     {:else}
       <ul class="data-cards">
         {#each pagedLogs.items as log}
@@ -118,11 +121,11 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Attendee</th>
-              <th>Date</th>
-              <th>Meal</th>
-              <th>Time</th>
-              <th>Status</th>
+              <th>{tr('Attendee')}</th>
+              <th>{tr('Date')}</th>
+              <th>{tr('Meal')}</th>
+              <th>{tr('Time')}</th>
+              <th>{tr('Status')}</th>
             </tr>
           </thead>
           <tbody>
