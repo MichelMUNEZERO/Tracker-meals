@@ -18,8 +18,11 @@
     Settings
   } from 'lucide-svelte';
   import '$lib/styles/admin-pages.css';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let { children } = $props();
+  const tr = (key) => translate($localeStore, key);
 
   onMount(() => {
     requireRole(ROLES.ADMIN);
@@ -46,7 +49,7 @@
 
 <div class="admin-layout">
   <AppShell
-    brand="Admin"
+    brand={tr('Admin')}
     brandInitial="A"
     {navItems}
     userName={$authStore.user?.name}
