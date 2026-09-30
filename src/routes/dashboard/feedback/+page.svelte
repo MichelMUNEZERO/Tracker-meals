@@ -4,6 +4,8 @@
   import { toastStore } from '$lib/stores/toast.js';
   import Card from '$lib/components/Card.svelte';
   import { Star, Send, Heart, Smile } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let rating = $state(5);
   let hoverRating = $state(0);
@@ -11,6 +13,7 @@
   let comment = $state('');
   let submitting = $state(false);
   let submitted = $state(false);
+  const tr = (key) => translate($localeStore, key);
 
   const categories = [
     'Food Quality',
@@ -31,7 +34,7 @@
   async function handleSubmit(e) {
     e.preventDefault();
     if (!comment.trim()) {
-      toastStore.error('Please enter a comment');
+      toastStore.error(tr('Please enter a comment'));
       return;
     }
 
@@ -47,12 +50,12 @@
         comment
       });
       
-      toastStore.success('Feedback submitted successfully!');
+      toastStore.success(tr('Feedback submitted successfully!'));
       submitted = true;
       comment = '';
       rating = 5;
     } catch (err) {
-      toastStore.error(err.message || 'Failed to submit feedback');
+      toastStore.error(err.message || tr('Failed to submit feedback'));
     } finally {
       submitting = false;
     }
@@ -64,13 +67,13 @@
 </script>
 
 <svelte:head>
-  <title>Service Feedback — Michel Events</title>
+  <title>{tr('Service Feedback')} — Michel Events</title>
 </svelte:head>
 
 <div class="feedback-page fade-in">
   <header class="page-header">
-    <h1>Service Feedback</h1>
-    <p>Your feedback helps us improve the dining and meal management service.</p>
+    <h1>{tr('Service Feedback')}</h1>
+    <p>{tr('Your feedback helps us improve the dining and meal management service.')}</p>
   </header>
 
   <div class="feedback-container">
@@ -80,25 +83,25 @@
           <div class="success-icon-wrapper">
             <Heart size={44} class="heart-icon animate-pulse" />
           </div>
-          <h2>Thank You!</h2>
-          <p>Your feedback has been sent directly to the administrators in real time. We appreciate your response to help us serve you better.</p>
+          <h2>{tr('Thank You!')}</h2>
+          <p>{tr('Your feedback has been sent directly to the administrators in real time. We appreciate your response to help us serve you better.')}</p>
           <button type="button" class="btn btn-primary mt-4" onclick={handleReset}>
-            Submit another feedback
+            {tr('Submit another feedback')}
           </button>
         </div>
       </Card>
     {:else}
-      <Card title="Submit Feedback">
+      <Card title={tr('Submit Feedback')}>
         <form onsubmit={handleSubmit} class="feedback-form">
           <!-- User Details Info -->
           <div class="user-info-banner">
             <Smile size={18} />
-            <span>Submitting as: <strong>{$authStore.user?.name || 'Member'}</strong> ({$authStore.user?.email || ''})</span>
+                <span>{tr('Submitting as:')} <strong>{$authStore.user?.name || tr('Member')}</strong> ({$authStore.user?.email || ''})</span>
           </div>
 
           <!-- Category Selection -->
           <div class="form-group">
-            <span class="label">Feedback Category</span>
+              <span class="label">{tr('Feedback Category')}</span>
             <div class="category-grid">
               {#each categories as cat}
                 <button
@@ -107,7 +110,7 @@
                   class:selected={category === cat}
                   onclick={() => category = cat}
                 >
-                  {cat}
+                  {tr(cat)}
                 </button>
               {/each}
             </div>
@@ -115,7 +118,7 @@
 
           <!-- Rating Stars -->
           <div class="form-group">
-            <span class="label">How would you rate the service?</span>
+            <span class="label">{tr('How would you rate the service?')}</span>
             <div class="rating-wrapper">
               <div class="stars-container">
                 {#each Array(5) as _, i}
@@ -138,18 +141,18 @@
                 {/each}
               </div>
               <span class="rating-text">
-                {ratingLabels[hoverRating || rating]}
+                {tr(ratingLabels[hoverRating || rating])}
               </span>
             </div>
           </div>
 
           <!-- Comment textarea -->
           <div class="form-group">
-            <label for="comment" class="label">Tell us more details</label>
+            <label for="comment" class="label">{tr('Tell us more details')}</label>
             <textarea
               id="comment"
               class="input text-area"
-              placeholder="Tell us what you liked or how we can improve..."
+              placeholder={tr('Tell us what you liked or how we can improve...')}
               bind:value={comment}
               rows="5"
               required
@@ -164,10 +167,10 @@
               disabled={submitting || !comment.trim()}
             >
               {#if submitting}
-                Sending...
+                {tr('Sending...')}
               {:else}
                 <Send size={16} />
-                Submit Feedback
+                {tr('Submit Feedback')}
               {/if}
             </button>
           </div>
