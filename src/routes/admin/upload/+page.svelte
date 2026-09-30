@@ -4,11 +4,14 @@
   import Card from '$lib/components/Card.svelte';
   import { Upload, FileSpreadsheet, Check, X, AlertCircle, Loader2 } from 'lucide-svelte';
   import { parseSpreadsheetFile } from '$lib/utils/spreadsheet.js';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let dragging = $state(false);
   let file = $state(null);
   let data = $state([]);
   let processing = $state(false);
+  const tr = (key) => translate($localeStore, key);
 
   let mealAccess = $state({
     breakfast: true,
@@ -18,7 +21,7 @@
 
   function handleFile(f) {
     if (!f.name.match(/\.(xlsx|csv)$/i)) {
-      toastStore.error('Please upload a CSV or .xlsx file');
+      toastStore.error(tr('Please upload a CSV or .xlsx file'));
       return;
     }
     file = f;
@@ -31,7 +34,7 @@
       data = await parseSpreadsheetFile(f);
 
       if (data.length === 0) {
-        toastStore.error('The uploaded file is empty');
+        toastStore.error(tr('The uploaded file is empty'));
         return;
       }
 
@@ -41,12 +44,12 @@
       const missing = required.filter((h) => !headers.some((head) => normalize(head).includes(normalize(h))));
 
       if (missing.length > 0) {
-        toastStore.warn(`Warning: Missing columns: ${missing.join(', ')}`);
+        toastStore.warn(`${tr('Warning: Missing columns:')} ${missing.join(', ')}`);
       } else {
-        toastStore.success(`Successfully parsed ${data.length} rows`);
+        toastStore.success(`${tr('Successfully parsed')} ${data.length} ${tr('rows')}`);
       }
     } catch (err) {
-      toastStore.error(err?.message || 'Failed to parse file');
+      toastStore.error(err?.message || tr('Failed to parse file'));
       data = [];
       file = null;
     } finally {
@@ -85,7 +88,7 @@
 
   async function uploadData() {
     if (!data.length) {
-      toastStore.error('No rows to import');
+      toastStore.error(tr('No rows to import'));
       return;
     }
 
@@ -102,14 +105,14 @@
       const created = result.created ?? 0;
       const skipped = result.skipped ?? 0;
       if (result.errors?.length) {
-        toastStore.warn(`Imported ${created} users, ${skipped} skipped. Check server errors.`);
+        toastStore.warn(`${tr('Imported')} ${created} ${tr('users')}, ${skipped} ${tr('skipped')}. ${tr('Check server errors.')}`);
       } else {
-        toastStore.success(`Imported ${created} users successfully`);
+        toastStore.success(`${tr('Imported')} ${created} ${tr('users successfully')}`);
       }
       data = [];
       file = null;
     } catch (err) {
-      toastStore.error(err.message || 'Import failed');
+      toastStore.error(err.message || tr('Import failed'));
     } finally {
       processing = false;
     }
@@ -117,21 +120,21 @@
 </script>
 
 <svelte:head>
-  <title>Bulk Upload - Trackers Admin</title>
+  <title>{tr('Bulk user import')} - Admin</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header">
-    <h1>Bulk user import</h1>
-    <p>Upload an Excel file to create users and assign event access.</p>
+    <h1>{tr('Bulk user import')}</h1>
+    <p>{tr('Upload an Excel file to create users and assign event access.')}</p>
   </header>
 
   <div class="upload-grid">
     <div class="upload-section">
       <Card>
         <div class="access-config">
-          <h3>1. Define Global Access</h3>
-          <p>Set which meals these users can access during the event.</p>
+          <h3>1. {tr('Define Global Access')}</h3>
+          <p>{tr('Set which meals these users can access during the event.')}</p>
           <div class="checkbox-group">
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.breakfast} />
@@ -150,7 +153,7 @@
 
         <div class="divider"></div>
 
-        <h3>2. Upload File</h3>
+        <h3>2. {tr('Upload File')}</h3>
         <div 
           class="dropzone {dragging ? 'dragging' : ''}"
           role="button"
@@ -164,8 +167,8 @@
           <div class="drop-icon">
             <Upload size={48} />
           </div>
-          <h3>Click or drag file to upload</h3>
-            <p>Columns: Full Name, Email, Phone, Registration Number</p>
+          <h3>{tr('Click or drag file to upload')}</h3>
+            <p>{tr('Columns: Full Name, Email, Phone, Registration Number')}</p>
           <input 
             type="file" 
             id="fileInput" 
@@ -174,38 +177,38 @@
             onchange={(e) => handleFile(e.target.files[0])}
           />
           <button class="btn btn-primary" tabindex="-1">
-            Select File
+            {tr('Select File')}
           </button>
         </div>
       </Card>
     </div>
 
     <div class="info-section">
-      <Card title="Required Format">
+      <Card title={tr('Required Format')}>
         <div class="instructions">
           <div class="inst-item">
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>name:</strong> Full name</p>
+            <p><strong>name:</strong> {tr('Full name')}</p>
           </div>
           <div class="inst-item">
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>registration_number:</strong> Registration number</p>
+            <p><strong>registration_number:</strong> {tr('Registration number')}</p>
           </div>
           <div class="inst-item">
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>email:</strong> Valid email address</p>
+            <p><strong>email:</strong> {tr('Valid email address')}</p>
           </div>
           <div class="inst-item">
             <span class="check">
               <Check size={18} />
             </span>
-            <p><strong>phone:</strong> Phone number</p>
+            <p><strong>phone:</strong> {tr('Phone number')}</p>
           </div>
         </div>
       </Card>
@@ -214,7 +217,7 @@
 
   {#if file}
     <div class="preview-section fade-in">
-      <Card title="File Preview: {file.name}">
+      <Card title={`${tr('File Preview:')} ${file.name}`}>
         <div class="table-container">
           <table>
             <thead>
@@ -236,7 +239,7 @@
               {/each}
               {#if data.length > 5}
                 <tr>
-                  <td colspan="100" class="more-rows">And {data.length - 5} more rows...</td>
+                  <td colspan="100" class="more-rows">{tr('And')} {data.length - 5} {tr('more rows...')}</td>
                 </tr>
               {/if}
             </tbody>
@@ -246,17 +249,17 @@
         <div class="preview-footer">
           <button class="btn btn-outline" onclick={() => { file = null; data = []; }}>
             <X size={18} />
-            Cancel
+            {tr('Cancel')}
           </button>
           <button class="btn btn-primary" onclick={uploadData} disabled={processing}>
             {#if processing}
               <span class="animate-spin">
                 <Loader2 size={18} />
               </span>
-              Processing...
+              {tr('Processing...')}
             {:else}
               <Check size={18} />
-              Confirm & Set Access ({data.length} users)
+              {tr('Confirm & Set Access')} ({data.length} {tr('users')})
             {/if}
           </button>
         </div>
