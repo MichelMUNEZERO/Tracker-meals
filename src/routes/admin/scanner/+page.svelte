@@ -3,6 +3,10 @@
   import Card from '$lib/components/Card.svelte';
   import { scannerSession } from '$lib/stores/scannerSession.js';
   import { CheckCircle2, XCircle } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
+
+  const tr = (key) => translate($localeStore, key);
 
   function formatTime(date) {
     return new Intl.DateTimeFormat(undefined, {
@@ -14,20 +18,20 @@
 </script>
 
 <svelte:head>
-  <title>QR scanner — Admin</title>
+  <title>{tr('QR scanner')} — Admin</title>
 </svelte:head>
 
 <div class="admin-content fade-in admin-scanner-page">
   <header class="page-header">
-    <h1>QR scanner</h1>
-    <p>Scan member meal codes at the counter, same as the scanner role.</p>
+    <h1>{tr('QR scanner')}</h1>
+    <p>{tr('Scan member meal codes at the counter, same as the scanner role.')}</p>
   </header>
 
   <div class="scanner-layout">
     <QrScannerPanel />
 
-    <Card title="Recent scans (this session)">
-      <p class="session-count">{$scannerSession.totalScans} successful check-ins</p>
+    <Card title={tr('Recent scans (this session)')}>
+      <p class="session-count">{$scannerSession.totalScans} {tr('successful check-ins')}</p>
       <ul class="recent-list">
         {#each $scannerSession.scanHistory.slice(0, 8) as scan}
           <li class="recent-item" class:ok={scan.success}>
@@ -40,10 +44,10 @@
               <span class="name">{scan.user?.name || 'Unknown'}</span>
               <span class="time">{formatTime(scan.timestamp)}</span>
             </div>
-            <span class="badge-mini">{scan.success ? 'Granted' : 'Denied'}</span>
+            <span class="badge-mini">{scan.success ? tr('Granted') : tr('Denied')}</span>
           </li>
         {:else}
-          <li class="data-empty">No scans yet this session.</li>
+          <li class="data-empty">{tr('No scans yet this session.')}</li>
         {/each}
       </ul>
     </Card>
