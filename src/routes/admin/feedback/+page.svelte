@@ -19,6 +19,8 @@
     Clock,
     Trash2
   } from 'lucide-svelte';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
 
   let feedbacks = $state([]);
   let loading = $state(true);
@@ -30,6 +32,7 @@
   let highlightedIds = $state(new Set());
   let feedbackSaveHandle;
   let pendingFeedbackSnapshot = '';
+  const tr = (key) => translate($localeStore, key);
 
   // Web Audio API notification chime
   function playNotificationChime() {
@@ -76,7 +79,7 @@
     
     if (newItems.length > 0) {
       playNotificationChime();
-      toastStore.success(`New feedback received from ${newItems[0].userName}!`);
+      toastStore.success(`${tr('New feedback received from')} ${newItems[0].userName}!`);
       
       // Add new IDs to the highlighted set
       newItems.forEach(item => {
@@ -100,7 +103,7 @@
       const data = await feedbackService.getAll();
       feedbacks = data;
     } catch (err) {
-      toastStore.error('Failed to load feedback');
+      toastStore.error(tr('Failed to load feedback'));
     } finally {
       loading = false;
     }
@@ -108,7 +111,7 @@
 
   // Delete local feedback item for testing convenience
   function deleteFeedback(id) {
-    if (confirm('Are you sure you want to delete this feedback item?')) {
+    if (confirm(tr('Confirm delete feedback'))) {
       const updated = feedbacks.filter(f => f.id !== id);
       feedbacks = updated;
       pendingFeedbackSnapshot = JSON.stringify(updated);
@@ -119,9 +122,9 @@
 
           try {
             localStorage.setItem('michel_service_feedback_v1', pendingFeedbackSnapshot);
-            toastStore.success('Feedback item removed');
+            toastStore.success(tr('Feedback item removed'));
           } catch {
-            toastStore.error('Failed to delete');
+            toastStore.error(tr('Failed to delete'));
           }
 
           pendingFeedbackSnapshot = '';
@@ -230,28 +233,28 @@
 </script>
 
 <svelte:head>
-  <title>Service Feedback — Admin Panel</title>
+  <title>{tr('Service Feedback')} — Admin Panel</title>
 </svelte:head>
 
 <div class="admin-content fade-in">
   <header class="page-header feedback-header-row">
     <div>
-      <h1>Service Feedback</h1>
-      <p>Monitor real-time feedback submissions from scanners and dining members.</p>
+      <h1>{tr('Service Feedback')}</h1>
+      <p>{tr('Monitor real-time feedback submissions from scanners and dining members.')}</p>
     </div>
     <!-- Sound Toggle -->
     <button
       type="button"
       class="btn btn-outline sound-toggle-btn"
       onclick={() => audioEnabled = !audioEnabled}
-      title={audioEnabled ? 'Mute Alert Sounds' : 'Unmute Alert Sounds'}
+      title={audioEnabled ? tr('Mute Alert Sounds') : tr('Unmute Alert Sounds')}
     >
       {#if audioEnabled}
         <Volume2 size={18} />
-        <span>Sounds On</span>
+        <span>{tr('Sounds On')}</span>
       {:else}
         <VolumeX size={18} />
-        <span>Muted</span>
+        <span>{tr('Muted')}</span>
       {/if}
     </button>
   </header>
@@ -264,7 +267,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{totalCount}</span>
-        <span class="stat-label">Total Feedbacks</span>
+        <span class="stat-label">{tr('Total Feedbacks')}</span>
       </div>
     </Card>
 
@@ -274,7 +277,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{avgRating.toFixed(1)}</span>
-        <span class="stat-label">Average Rating</span>
+        <span class="stat-label">{tr('Average Rating')}</span>
       </div>
     </Card>
 
@@ -284,7 +287,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{scannerFeedbacks}</span>
-        <span class="stat-label">Scanner Reports</span>
+        <span class="stat-label">{tr('Scanner Reports')}</span>
       </div>
     </Card>
 
@@ -294,7 +297,7 @@
       </div>
       <div class="stat-content">
         <span class="stat-value">{userFeedbacks}</span>
-        <span class="stat-label">Member Feedback</span>
+        <span class="stat-label">{tr('Member Feedback')}</span>
       </div>
     </Card>
   </div>
@@ -307,7 +310,7 @@
           <Search size={16} />
           <input
             type="search"
-            placeholder="Search submitter name, email, or content..."
+            placeholder={tr('Search submitter name, email, or content...')}
             bind:value={searchQuery}
           />
         </div>
@@ -319,9 +322,9 @@
           <div class="filter-select-wrapper">
             <Filter size={14} class="select-icon" />
             <select class="input input-sm" bind:value={roleFilter}>
-              <option value="all">All Submitter Roles</option>
-              <option value="user">Members Only</option>
-              <option value="scanner">Scanners Only</option>
+              <option value="all">{tr('All Submitter Roles')}</option>
+              <option value="user">{tr('Members Only')}</option>
+              <option value="scanner">{tr('Scanners Only')}</option>
             </select>
           </div>
 
@@ -329,12 +332,12 @@
           <div class="filter-select-wrapper">
             <Star size={14} class="select-icon" />
             <select class="input input-sm" bind:value={ratingFilter}>
-              <option value="all">All Ratings</option>
-              <option value="5">5 Stars</option>
-              <option value="4">4 Stars</option>
-              <option value="3">3 Stars</option>
-              <option value="2">2 Stars</option>
-              <option value="1">1 Star</option>
+              <option value="all">{tr('All Ratings')}</option>
+              <option value="5">5 {tr('Stars')}</option>
+              <option value="4">4 {tr('Stars')}</option>
+              <option value="3">3 {tr('Stars')}</option>
+              <option value="2">2 {tr('Stars')}</option>
+              <option value="1">1 {tr('Star')}</option>
             </select>
           </div>
 
@@ -342,7 +345,7 @@
           <div class="filter-select-wrapper">
             <Activity size={14} class="select-icon" />
             <select class="input input-sm" bind:value={categoryFilter}>
-              <option value="all">All Categories</option>
+              <option value="all">{tr('All Categories')}</option>
               {#each availableCategories as cat}
                 <option value={cat}>{cat}</option>
               {/each}
@@ -355,12 +358,12 @@
     <!-- Feedback List / Table -->
     {#if loading}
       <div class="data-empty">
-        <p>Loading service feedbacks...</p>
+        <p>{tr('Loading service feedbacks...')}</p>
       </div>
     {:else if !filteredFeedbacks.length}
       <div class="data-empty">
         <MessageSquare size={36} class="empty-icon" />
-        <p>No feedback matching current filters.</p>
+        <p>{tr('No feedback matching current filters.')}</p>
       </div>
     {:else}
       <!-- Desktop View Table -->
@@ -368,13 +371,13 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th style="width: 20%;">Submitter</th>
+              <th style="width: 20%;">{tr('Submitter')}</th>
               <th style="width: 12%;">Role</th>
-              <th style="width: 15%;">Category</th>
+              <th style="width: 15%;">{tr('Category')}</th>
               <th style="width: 13%;">Rating</th>
-              <th style="width: 25%;">Comments</th>
+              <th style="width: 25%;">{tr('Comments')}</th>
               <th style="width: 10%;">Time</th>
-              <th style="width: 5%; text-align: right;">Delete</th>
+              <th style="width: 5%; text-align: right;">{tr('Delete')}</th>
             </tr>
           </thead>
           <tbody>
@@ -391,10 +394,10 @@
                   <span class="role-badge role-{fb.role}">
                     {#if fb.role === 'scanner'}
                       <Shield size={10} />
-                      Scanner
+                      {tr('Scanner')}
                     {:else}
                       <User size={10} />
-                      Member
+                      {tr('Member')}
                     {/if}
                   </span>
                 </td>
@@ -425,7 +428,7 @@
                     type="button"
                     class="action-btn delete-btn"
                     onclick={() => deleteFeedback(fb.id)}
-                    title="Remove feedback log"
+                    title={tr('Remove feedback log')}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -450,9 +453,9 @@
               </div>
               <span class="role-badge role-{fb.role}">
                 {#if fb.role === 'scanner'}
-                  Scanner
+                  {tr('Scanner')}
                 {:else}
-                  Member
+                  {tr('Member')}
                 {/if}
               </span>
             </div>
@@ -482,7 +485,7 @@
                 onclick={() => deleteFeedback(fb.id)}
               >
                 <Trash2 size={12} />
-                Remove
+                {tr('Remove')}
               </button>
             </div>
           </li>
