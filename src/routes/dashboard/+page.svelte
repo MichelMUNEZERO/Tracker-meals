@@ -4,11 +4,14 @@
   import { mealsService } from '$lib/services/meals.service.js';
   import Card from '$lib/components/Card.svelte';
   import { progressPercent } from '$lib/utils/helpers.js';
+  import { localeStore } from '$lib/stores/locale.js';
+  import { translate } from '$lib/i18n.js';
   import { Coffee, Utensils, Moon, Clock, Calendar, CheckCircle2 } from 'lucide-svelte';
 
   const user = $derived($authStore.user);
   let fetchedPlan = $state(null);
   const plan = $derived(user?.mealPlan ?? fetchedPlan);
+  const tr = (key) => translate($localeStore, key);
 
   onMount(async () => {
     const u = $authStore.user;
@@ -31,8 +34,8 @@
 {#if user && plan}
   <div class="dashboard-page fade-in">
     <header class="page-header">
-      <h1>Hello, {user.name}</h1>
-      <p>Your meal plan overview for today.</p>
+      <h1>{tr('Hello,')} {user.name}</h1>
+      <p>{tr('Your meal plan overview for today.')}</p>
     </header>
 
     <div class="stats-grid">
@@ -40,7 +43,7 @@
         <div class="stat-row">
           <div class="stat-icon"><Calendar size={22} /></div>
           <div>
-            <span class="stat-label">Days remaining</span>
+            <span class="stat-label">{tr('Days remaining')}</span>
             <span class="stat-value">{plan.daysRemaining} / {plan.totalDays}</span>
             <div class="progress-bar">
               <div class="progress-fill" style="width: {progress}%"></div>
@@ -55,10 +58,10 @@
             <CheckCircle2 size={22} />
           </div>
           <div>
-            <span class="stat-label">Plan status</span>
-            <span class="stat-value">Active</span>
+            <span class="stat-label">{tr('Plan status')}</span>
+            <span class="stat-value">{tr('Active')}</span>
             <span class="stat-sub">
-              Valid until {plan.validUntil
+              {tr('Valid until')} {plan.validUntil
                 ? new Date(plan.validUntil).toLocaleDateString()
                 : '—'}
             </span>
@@ -67,38 +70,38 @@
       </Card>
     </div>
 
-    <h2 class="section-title">Your meals</h2>
+    <h2 class="section-title">{tr('Your meals')}</h2>
     <div class="meal-grid">
       <Card>
         <article class="meal-item" class:inactive={!plan.breakfast}>
           <Coffee size={22} />
-          <h3>Breakfast</h3>
+          <h3>{tr('Breakfast')}</h3>
           <p><Clock size={14} /> 06:00 – 11:50</p>
-          <span class="meal-badge">{plan.breakfast ? 'Included' : 'Not included'}</span>
+          <span class="meal-badge">{plan.breakfast ? tr('Included') : tr('Not included')}</span>
         </article>
       </Card>
       <Card>
         <article class="meal-item" class:inactive={!plan.lunch}>
           <Utensils size={22} />
-          <h3>Lunch</h3>
+          <h3>{tr('Lunch')}</h3>
           <p><Clock size={14} /> 12:00 – 17:30</p>
-          <span class="meal-badge">{plan.lunch ? 'Included' : 'Not included'}</span>
+          <span class="meal-badge">{plan.lunch ? tr('Included') : tr('Not included')}</span>
         </article>
       </Card>
       <Card>
         <article class="meal-item" class:inactive={!plan.dinner}>
           <Moon size={22} />
-          <h3>Dinner</h3>
+          <h3>{tr('Dinner')}</h3>
           <p><Clock size={14} /> 18:00 – 22:00</p>
-          <span class="meal-badge">{plan.dinner ? 'Included' : 'Not included'}</span>
+          <span class="meal-badge">{plan.dinner ? tr('Included') : tr('Not included')}</span>
         </article>
       </Card>
     </div>
 
-    <Card title="Quick actions">
+    <Card title={tr('Quick actions')}>
       <div class="actions">
-        <a href="/dashboard/qr" class="btn btn-primary">Generate QR code</a>
-        <a href="/dashboard/history" class="btn btn-outline">View history</a>
+        <a href="/dashboard/qr" class="btn btn-primary">{tr('Generate QR code')}</a>
+        <a href="/dashboard/history" class="btn btn-outline">{tr('View history')}</a>
       </div>
     </Card>
   </div>
