@@ -1196,6 +1196,7 @@ const translations = {
     ,'No records': 'Aucun enregistrement'
     ,'Previous page': 'Page précédente'
     ,'Next page': 'Page suivante'
+    ,'Welcome back,': 'Bon retour parmi nous,'
     ,'Name': 'Nom'
     ,'Email': 'E-mail'
     ,'Account settings': 'Paramètres du compte'
@@ -1222,7 +1223,7 @@ const translations = {
     ,'Color theme': 'Thème de couleur'
     ,'Active now:': 'Actif maintenant :'
     ,'from system': 'selon le système'
-    ,'follows your OS and browser': 'suit votre système et votre navigateur'
+    ,'theme follows your device settings': 'suit les réglages de votre appareil'
     ,'and updates automatically when you change it.': 'et se met à jour automatiquement lorsque vous le modifiez.'
   }
 };
