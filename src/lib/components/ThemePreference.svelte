@@ -15,8 +15,8 @@
 
 <Card title={tr('Appearance')}>
   <p class="appearance-hint">
-    {tr('Choose how Michel Events looks.')} <strong>{tr('System')}</strong> follows your OS and browser
-    (<code>prefers-color-scheme</code>) and updates automatically when you change it.
+    {tr('Choose how Michel Events looks.')} <strong>{tr('System')}</strong> {tr('follows your OS and browser')}
+    (<code>prefers-color-scheme</code>) {tr('and updates automatically when you change it.')}
   </p>
   <div class="theme-options" role="radiogroup" aria-label={tr('Color theme')}>
     {#each options as option}
