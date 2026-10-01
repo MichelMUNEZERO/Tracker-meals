@@ -2100,10 +2100,17 @@
       border-radius: 0.375rem;
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
+      color-scheme: dark;
+    }
+
+    .language-line select:focus {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
     }
 
     .language-line option {
-      color: #111827;
+      background: var(--color-sidebar);
+      color: #fff;
     }
 
     .footer-theme-toggle {
