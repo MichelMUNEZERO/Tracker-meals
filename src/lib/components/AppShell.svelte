@@ -245,6 +245,17 @@
     border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.08);
     color: white;
+    color-scheme: dark;
+  }
+
+  .language-picker select:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .language-picker option {
+    background: var(--color-sidebar);
+    color: white;
   }
 
   @media (max-width: 1024px) {
