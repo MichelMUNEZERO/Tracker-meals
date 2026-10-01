@@ -60,8 +60,22 @@ export const feedbackService = {
       }
     }
     
-    // Call backend API when integrated
-    return apiFetch('/feedback/');
+    // Use the backend when available, but keep the dashboard usable if the
+    // optional feedback endpoint is unavailable.
+    try {
+      return await apiFetch('/feedback/');
+    } catch {
+      if (browser) {
+        try {
+          const stored = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+          if (stored) return JSON.parse(stored);
+        } catch {
+          // Fall through to an empty dashboard when storage is unavailable.
+        }
+      }
+
+      return [];
+    }
   },
 
   /** POST /api/feedback/ */
