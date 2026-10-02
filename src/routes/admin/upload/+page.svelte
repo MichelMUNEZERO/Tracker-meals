@@ -138,15 +138,15 @@
           <div class="checkbox-group">
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.breakfast} />
-              <span>Breakfast (06:00-11:50)</span>
+              <span>{tr('Breakfast')} (06:00-11:50)</span>
             </label>
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.lunch} />
-              <span>Lunch (12:00-17:30)</span>
+              <span>{tr('Lunch')} (12:00-17:30)</span>
             </label>
             <label class="checkbox-item">
               <input type="checkbox" bind:checked={mealAccess.dinner} />
-              <span>Dinner (18:00-22:00)</span>
+              <span>{tr('Dinner')} (18:00-22:00)</span>
             </label>
           </div>
         </div>
