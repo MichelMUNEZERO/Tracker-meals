@@ -187,14 +187,14 @@
             id="title"
             class="input"
             type="text"
-            placeholder="e.g. Wedding buffet service"
+            placeholder={tr('e.g. Wedding buffet service')}
             bind:value={newTitle}
             required
           />
         </div>
 
         <div class="field">
-          <span class="label">Upload Method</span>
+          <span class="label">{tr('Upload Method')}</span>
           <div class="method-selector">
             <button
               type="button"
@@ -243,7 +243,7 @@
               />
               <FileImage size={24} class="zone-icon" />
               <span>{tr('Click to select an image')}</span>
-              <span class="zone-sub">Supports PNG, JPG, GIF, WebP</span>
+              <span class="zone-sub">{tr('Supports PNG, JPG, GIF, WebP')}</span>
             </div>
           </div>
         {/if}
@@ -252,7 +252,7 @@
           <div class="field image-preview-field fade-in">
             <span class="label">{tr('Image Preview')}</span>
             <div class="preview-box">
-              <img src={newImageURL} alt="Preview" />
+              <img src={newImageURL} alt={tr('Preview')} />
             </div>
           </div>
         {/if}
@@ -260,7 +260,7 @@
         <button type="submit" class="btn btn-primary submit-btn" disabled={isSubmitting || !newTitle.trim() || !newImageURL.trim()}>
           {#if isSubmitting}
             <Loader2 size={18} class="spin" />
-            Adding...
+            {tr('Adding')}
           {:else}
             <Plus size={18} />
             {tr('Add to Gallery')}
