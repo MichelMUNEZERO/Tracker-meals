@@ -131,7 +131,8 @@
 
   function formatReviewDate(ts) {
     try {
-      return new Date(ts).toLocaleDateString(undefined, {
+      const locale = $localeStore === 'fr' ? 'fr-FR' : $localeStore === 'rw' ? 'rw-RW' : 'en-US';
+      return new Date(ts).toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
