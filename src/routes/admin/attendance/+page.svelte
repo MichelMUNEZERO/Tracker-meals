@@ -8,7 +8,7 @@
   import { paginate } from '$lib/utils/helpers.js';
   import { exportRowsToExcel } from '$lib/utils/spreadsheet.js';
   import { localeStore } from '$lib/stores/locale.js';
-  import { normalizeDisplayValue, translate } from '$lib/i18n.js';
+  import { translate } from '$lib/i18n.js';
 
   let logs = $state([]);
   let loading = $state(true);
@@ -101,7 +101,7 @@
             <div class="data-card-head">
               <div>
                 <p class="data-card-title">{log.userName}</p>
-                <p class="data-card-sub">{normalizeDisplayValue(log.type, $localeStore)}</p>
+                <p class="data-card-sub">{log.type}</p>
               </div>
               <StatusBadge status={log.status} />
             </div>
@@ -133,7 +133,7 @@
               <tr>
                 <td class="cell-title">{log.userName}</td>
                 <td>{log.date}</td>
-                <td>{normalizeDisplayValue(log.type, $localeStore)}</td>
+                <td>{log.type}</td>
                 <td>{log.time}</td>
                 <td><StatusBadge status={log.status} /></td>
               </tr>
