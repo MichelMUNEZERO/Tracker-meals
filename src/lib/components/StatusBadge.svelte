@@ -1,12 +1,11 @@
 <script>
   import { localeStore } from '$lib/stores/locale.js';
-  import { translate } from '$lib/i18n.js';
+  import { normalizeDisplayValue } from '$lib/i18n.js';
 
   let { status = 'Active', variant } = $props();
-  const tr = (key) => translate($localeStore, key);
 
   const resolved = $derived.by(() => {
-    const normalized = status.toLowerCase();
+    const normalized = String(status ?? 'Active').toLowerCase();
     const resolvedVariant =
       variant ||
       (normalized === 'active' ||
@@ -20,12 +19,12 @@
     return { normalized, resolvedVariant };
   });
 
-  const labelKey = $derived(status.charAt(0).toUpperCase() + status.slice(1));
+  const label = $derived(normalizeDisplayValue(status, $localeStore));
 </script>
 
 <span class="status-badge {resolved.resolvedVariant}">
   <span class="dot" aria-hidden="true"></span>
-  {tr(labelKey)}
+  {label}
 </span>
 
 <style>
