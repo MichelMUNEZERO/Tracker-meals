@@ -1329,6 +1329,72 @@ const translations = {
   }
 };
 
+const DISPLAY_ALIASES = {
+  en: {
+    breakfast: 'Breakfast',
+    lunch: 'Lunch',
+    dinner: 'Dinner',
+    present: 'Present',
+    absent: 'Absent',
+    late: 'Late',
+    active: 'Active',
+    inactive: 'Inactive',
+    'petit-déjeuner': 'Breakfast',
+    'déjeuner': 'Lunch',
+    'dîner': 'Dinner',
+    présent: 'Present',
+    'en retard': 'Late',
+    actif: 'Active',
+    inactif: 'Inactive'
+  },
+  fr: {
+    breakfast: 'Petit-déjeuner',
+    lunch: 'Déjeuner',
+    dinner: 'Dîner',
+    present: 'Présent',
+    absent: 'Absent',
+    late: 'En retard',
+    active: 'Actif',
+    inactive: 'Inactif',
+    'petit-déjeuner': 'Petit-déjeuner',
+    'déjeuner': 'Déjeuner',
+    'dîner': 'Dîner',
+    présent: 'Présent',
+    'en retard': 'En retard',
+    actif: 'Actif',
+    inactif: 'Inactif'
+  },
+  rw: {
+    breakfast: 'Ifunguro rya mu gitondo',
+    lunch: 'Ifunguro ry’isaha y’igicaniro',
+    dinner: 'Ifunguro ry’ijoro',
+    present: 'Haje',
+    absent: 'Nta',
+    late: 'Gutinda',
+    active: 'Gikora',
+    inactive: 'Gitakora',
+    'ifunguro rya mu gitondo': 'Ifunguro rya mu gitondo',
+    'ifunguro ry’isaha y’igicaniro': 'Ifunguro ry’isaha y’igicaniro',
+    'ifunguro ry’ijoro': 'Ifunguro ry’ijoro',
+    haje: 'Haje',
+    gutinda: 'Gutinda',
+    gikora: 'Gikora',
+    gitakora: 'Gitakora'
+  }
+};
+
+export function normalizeDisplayValue(value, locale = 'en') {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+
+  const aliasMap = DISPLAY_ALIASES[locale] || DISPLAY_ALIASES.en;
+  const normalized = text.toLowerCase();
+  if (aliasMap[normalized]) return aliasMap[normalized];
+
+  const translated = translate(locale, text);
+  return translated !== text ? translated : text;
+}
+
 export function translate(locale, key) {
   return translations[locale]?.[key] || translations.en[key] || key;
 }
