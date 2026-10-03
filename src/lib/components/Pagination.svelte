@@ -12,6 +12,10 @@
     start = 0,
     end = 0
   } = $props();
+
+  function formatRange(startValue, endValue) {
+    return $localeStore === 'fr' ? `${startValue} à ${endValue}` : `${startValue}–${endValue}`;
+  }
 </script>
 
 <div class="pagination">
@@ -19,7 +23,7 @@
     {#if total === 0}
       {tr('No records')}
     {:else}
-      {tr('Showing')} {start}–{end} {tr('of')} {total}
+      {tr('Showing')} {formatRange(start, end)} {tr('of')} {total}
     {/if}
   </p>
   <div class="pagination-btns">
