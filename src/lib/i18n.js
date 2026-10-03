@@ -537,6 +537,8 @@ const translations = {
     'Meal packages': 'Gahunda z’amafunguro',
     Attendance: 'Abitabiriye',
     'QR scanner': 'Gusoma QR',
+    'Scan member meal codes at the counter, same as the scanner role.': 'Soma kode z’abanyamuryango z’amafunguro aho bafatira amafunguro, kimwe n’uruhare rw’umusoma QR.',
+    'Recent scans (this session)': 'Kode ziheruka gusomwa (muri iki gihe)',
     'Bulk upload': 'Kohereza byinshi',
     Gallery: 'Amafoto',
     Reviews: 'Isuzuma',
@@ -852,7 +854,7 @@ const translations = {
     ,Student: 'Umunyeshuri'
     ,'Reg. Number': 'Nimero yo kwiyandikisha'
     ,'Created On': 'Yashyizweho ku'
-    ,'successful check-ins': 'abinjiye neza'
+    ,'successful check-ins': 'basomwe neza'
     ,'No scans yet this session.': 'Nta QR irasomwa muri iki gihe.'
     ,'Bulk user import': 'Kohereza abakoresha benshi'
     ,'Upload an Excel file to create users and assign event access.': 'Ohereza dosiye ya Excel ukore abakoresha kandi ubahe uburenganzira bw’ibirori.'
@@ -970,17 +972,17 @@ const translations = {
     ,'Camera access requires HTTPS (or localhost). Use manual entry below.': 'Kugera kuri kamera bisaba HTTPS cyangwa localhost. Koresha kwandika amakuru hepfo.'
     ,'Could not access a camera. Check that one is connected and try again.': 'Ntibyashobotse kugera kuri kamera. Reba ko ihari wongere ugerageze.'
     ,'Active:': 'Actif :'
-    ,'No meal window active right now': 'Aucune fenêtre de repas active actuellement'
-    ,'Scan QR code': 'Scanner le code QR'
-    ,'Verifying…': 'Vérification…'
-    ,'Starting camera…': 'Démarrage de la caméra…'
-    ,'Try camera again': 'Réessayer la caméra'
-    ,'Or paste a code manually:': 'Ou collez un code manuellement :'
-    ,'Paste QR payload…': 'Collez le code QR…'
-    ,'Verify': 'Vérifier'
-    ,'Granted': 'Autorisé'
-    ,'Denied': 'Refusé'
-    ,'No active meal session at this time.': 'Aucune session de repas active pour le moment.'
+    ,'No meal window active right now': 'Nta gahunda y’ifunguro ikora ubu.'
+    ,'Scan QR code': 'Soma kode ya QR'
+    ,'Verifying…': 'Birimo gusuzuma…'
+    ,'Starting camera…': 'Kamera irimo gutangira…'
+    ,'Try camera again': 'Ongera ugerageze kamera'
+    ,'Or paste a code manually:': 'Cyangwa shyiramo kode ubwawe:'
+    ,'Paste QR payload…': 'Shyiramo kode ya QR…'
+    ,'Verify': 'Suzuma'
+    ,'Granted': 'Byemewe'
+    ,'Denied': 'Byanzwe'
+    ,'No active meal session at this time.': 'Nta gahunda y’ifunguro ikora ubu.'
     ,'Configure:': 'Tegura:'
     ,'Bulk Update': 'Vugurura benshi'
     ,'Configure meal package settings to apply to all filtered students.': 'Tegura gahunda y’amafunguro izashyirwa ku banyeshuri bayunguruwe.'
