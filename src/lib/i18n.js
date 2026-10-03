@@ -969,14 +969,18 @@ const translations = {
     ,'Camera permission is blocked. Allow camera access for this site, then try again.': 'Uburenganzira bwa kamera bwafunzwe. Bwemere kuri uru rubuga wongere ugerageze.'
     ,'Camera access requires HTTPS (or localhost). Use manual entry below.': 'Kugera kuri kamera bisaba HTTPS cyangwa localhost. Koresha kwandika amakuru hepfo.'
     ,'Could not access a camera. Check that one is connected and try again.': 'Ntibyashobotse kugera kuri kamera. Reba ko ihari wongere ugerageze.'
-    ,'Active:': 'Irakora:'
-    ,'No meal window active right now': 'Nta gihe cy’ifunguro kiri gukorwa ubu'
-    ,'Scan QR code': 'Soma kode ya QR'
-    ,'Verifying…': 'Birimo kugenzurwa…'
-    ,'Starting camera…': 'Kamera irimo gutangira…'
-    ,'Try camera again': 'Ongera ugerageze kamera'
-    ,'Or paste a code manually:': 'Cyangwa andika kode hano:'
-    ,'Paste QR payload…': 'Andika amakuru ya QR…'
+    ,'Active:': 'Actif :'
+    ,'No meal window active right now': 'Aucune fenêtre de repas active actuellement'
+    ,'Scan QR code': 'Scanner le code QR'
+    ,'Verifying…': 'Vérification…'
+    ,'Starting camera…': 'Démarrage de la caméra…'
+    ,'Try camera again': 'Réessayer la caméra'
+    ,'Or paste a code manually:': 'Ou collez un code manuellement :'
+    ,'Paste QR payload…': 'Collez le code QR…'
+    ,'Verify': 'Vérifier'
+    ,'Granted': 'Autorisé'
+    ,'Denied': 'Refusé'
+    ,'No active meal session at this time.': 'Aucune session de repas active pour le moment.'
     ,'Configure:': 'Tegura:'
     ,'Bulk Update': 'Vugurura benshi'
     ,'Configure meal package settings to apply to all filtered students.': 'Tegura gahunda y’amafunguro izashyirwa ku banyeshuri bayunguruwe.'
@@ -1036,6 +1040,10 @@ const translations = {
     'Meal packages': 'Forfaits repas',
     Attendance: 'Présence',
     'QR scanner': 'Scanner QR',
+    'Scan member meal codes at the counter, same as the scanner role.': 'Scannez les codes de repas des membres au comptoir, comme dans le rôle de scanner.',
+    'Recent scans (this session)': 'Scans récents (cette session)',
+    'successful check-ins': 'enregistrements réussis',
+    'No scans yet this session.': 'Aucun scan pour cette session.',
     'Bulk upload': 'Import groupé',
     'Attendance logs': 'Journaux de présence',
     'View and export all meal attendance records.': 'Consultez et exportez tous les enregistrements de présence aux repas.',
