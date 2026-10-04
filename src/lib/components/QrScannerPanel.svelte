@@ -27,7 +27,13 @@
 
   onMount(() => {
     const interval = setInterval(() => {
-      activeMeal = getCurrentMealWindow();
+      const nextMeal = getCurrentMealWindow();
+      const hadActiveMeal = !!activeMeal;
+      activeMeal = nextMeal;
+
+      if (!hadActiveMeal && nextMeal && html5Qrcode && !html5Qrcode.isScanning) {
+        startScanner();
+      }
     }, 60000);
 
     if (browser) {
@@ -49,7 +55,7 @@
   });
 
   async function startScanner() {
-    if (!html5Qrcode || !activeMeal || startingCamera || html5Qrcode.isScanning) return;
+    if (!html5Qrcode || startingCamera || html5Qrcode.isScanning) return;
 
     startingCamera = true;
     cameraError = '';
