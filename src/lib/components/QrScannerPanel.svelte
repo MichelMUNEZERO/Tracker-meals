@@ -61,7 +61,7 @@
     cameraError = '';
     const config = { fps: 10, qrbox: { width: 220, height: 220 } };
     const onScan = (decodedText) => {
-      if (!processing) {
+      if (!processing && activeMeal) {
         scanInput = decodedText;
         handleScan();
       }
