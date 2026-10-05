@@ -33,6 +33,8 @@
 
       if (!hadActiveMeal && nextMeal && html5Qrcode && !html5Qrcode.isScanning) {
         startScanner();
+      } else if (hadActiveMeal && !nextMeal && html5Qrcode?.isScanning) {
+        html5Qrcode.stop().catch(() => {});
       }
     }, 60000);
 
@@ -55,7 +57,7 @@
   });
 
   async function startScanner() {
-    if (!html5Qrcode || startingCamera || html5Qrcode.isScanning) return;
+    if (!html5Qrcode || !activeMeal || startingCamera || html5Qrcode.isScanning) return;
 
     startingCamera = true;
     cameraError = '';
@@ -136,6 +138,14 @@
     return `${sh}:${sm}–${eh}:${em}`;
   }
 
+  function formatScanTime(recordTime) {
+    if (recordTime) return String(recordTime).slice(0, 5);
+    return new Intl.DateTimeFormat(undefined, {
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date());
+  }
+
   async function handleScan() {
     if (!scanInput || processing) return;
     processing = true;
@@ -150,9 +160,11 @@
       const result = {
         success: true,
         message: tr('Check-in successful'),
-        user: { name: verified.user.name, id: verified.user.id }
+        user: { name: verified.user.name, id: verified.user.id },
+        mealType: verified.mealType || activeMeal.type,
+        time: formatScanTime(verified.record?.time)
       };
-      toastStore.success(`${verified.user.name} — ${verified.mealType}`);
+      toastStore.success(`${verified.user.name} — ${result.time} — ${result.mealType}`);
       scannerSession.addScan(result);
     } catch (err) {
       const result = {
