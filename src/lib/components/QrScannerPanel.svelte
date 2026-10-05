@@ -57,7 +57,7 @@
   });
 
   async function startScanner() {
-    if (!html5Qrcode || !activeMeal || startingCamera || html5Qrcode.isScanning) return;
+    if (!html5Qrcode || startingCamera || html5Qrcode.isScanning) return;
 
     startingCamera = true;
     cameraError = '';
