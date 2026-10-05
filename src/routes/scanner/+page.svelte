@@ -39,7 +39,7 @@
   });
 
   function startScanner() {
-    if (!html5Qrcode || !activeMeal) return;
+    if (!html5Qrcode) return;
     
     // config for html5-qrcode
     const config = { fps: 10, qrbox: { width: 250, height: 250 } };
