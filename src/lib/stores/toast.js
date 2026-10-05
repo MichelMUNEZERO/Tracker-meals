@@ -18,7 +18,7 @@ export const toastStore = {
   remove: (id) => {
     toasts.update((all) => all.filter((t) => t.id !== id));
   },
-  success: (message, duration) => toastStore.add(message, 'success', duration),
-  error: (message, duration) => toastStore.add(message, 'error', duration),
-  warning: (message, duration) => toastStore.add(message, 'warning', duration)
+  success: (message, duration = 3000) => toastStore.add(message, 'success', duration),
+  error: (message, duration = 3000) => toastStore.add(message, 'error', duration),
+  warning: (message, duration = 3000) => toastStore.add(message, 'warning', duration)
 };
