@@ -75,9 +75,12 @@
 
   const filteredUsers = $derived(
     groupUsers.filter(
-      (u) =>
-        u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        u.email.toLowerCase().includes(searchQuery.toLowerCase())
+      (u) => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return true;
+        return [u.name, u.email, u.registration_number, u.registrationNumber, u.phone]
+          .some((value) => String(value ?? '').toLowerCase().includes(query));
+      }
     )
   );
 
