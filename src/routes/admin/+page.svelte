@@ -34,23 +34,33 @@
   const tr = (key) => translate($localeStore, key);
 
   onMount(async () => {
+    const usersPromise = usersService.getAll();
+    const logsPromise = attendanceService.getHistory();
+
     try {
-      const [users, logs] = await Promise.all([
-        usersService.getAll(),
-        attendanceService.getHistory()
-      ]);
+      const users = await usersPromise;
       members = users;
+      stats = {
+        ...stats,
+        totalUsers: users.length,
+        activeUsers: users.filter((u) => u.status === 'Active').length
+      };
+    } catch {
+      /* keep member data empty when the users request fails */
+    } finally {
+      loadingMembers = false;
+    }
+
+    try {
+      const logs = await logsPromise;
       const today = new Date().toISOString().split('T')[0];
       stats = {
-        totalUsers: users.length,
-        activeUsers: users.filter((u) => u.status === 'Active').length,
+        ...stats,
         servedToday: logs.filter((l) => l.date === today).length,
         checkinsWeek: logs.length
       };
     } catch {
-      /* keep zeros */
-    } finally {
-      loadingMembers = false;
+      /* attendance metrics remain zero when the logs request fails */
     }
   });
 
