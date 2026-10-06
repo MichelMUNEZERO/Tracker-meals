@@ -44,8 +44,20 @@ export function normalizeUser(user) {
   if (!user || typeof user !== 'object') return user;
   const u = /** @type {Record<string, unknown>} */ ({ ...user });
   if (u.id != null) u.id = String(u.id);
+  u.name = String(u.name ?? '').trim();
+  u.email = String(u.email ?? '').trim();
+  if (!u.name) {
+    u.name = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+  }
+  if (u.role != null) u.role = String(u.role).toLowerCase();
+  if (!u.userType) {
+    u.userType = u.role === 'user' ? 'customer' : 'staff';
+  }
   if (u.registration_number == null && u.registrationNumber != null) {
     u.registration_number = u.registrationNumber;
+  }
+  if (u.registrationNumber == null && u.registration_number != null) {
+    u.registrationNumber = u.registration_number;
   }
   if (u.created_at == null && u.createdAt != null) {
     u.created_at = u.createdAt;
