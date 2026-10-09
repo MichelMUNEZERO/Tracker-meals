@@ -1,24 +1,41 @@
-# Meal Trackers
+# Tracker Meals
 
-QR-based meal access and attendance frontend built with **SvelteKit 2** and **Svelte 5**. Designed to connect to a **Django REST** backend (integration points are marked in the codebase).
+Tracker Meals is a SvelteKit app for managing meal access, attendance tracking, and role-based staff workflows. It supports a mock data mode for local development and can connect to a Django REST API for production or staging deployments.
 
 ## Features
 
-- **Member dashboard** — meal plan overview, rotating QR codes, attendance history
-- **Admin panel** — users, meal packages, attendance export, bulk Excel and CSV import
-- **Scanner** — camera QR verification with session log
-- **Auth** — login, forgot password, reset password (token link), change password in account settings
-- **Mock API layer** — full UI works offline until `VITE_USE_MOCK=false`
+- Member dashboard with meal plan overview and attendance history
+- Admin controls for user management, package configuration, and exports
+- QR-based access and scanner verification flows
+- Authentication flows for login, password reset, and account updates
+- Offline-friendly mock API layer for local UI testing
+- CSV and Excel import/export support for admin workflows
+
+## Tech stack
+
+- SvelteKit 2
+- Svelte 5
+- Vite 8
+- JavaScript with SvelteKit route-based app structure
+- QR and scanner utilities via `html5-qrcode` and `qrcode`
+- Excel and CSV processing via `exceljs` and `papaparse`
 
 ## Requirements
 
-- **Node.js 20.19+** or **22.12+** (required by Vite 8). Node 18 will not work.
-- If you use [nvm](https://github.com/nvm-sh/nvm): `nvm install` then `nvm use` (see `.nvmrc`).
-- This repo includes local Node archives; you can also extract one and prepend it to `PATH`, for example:
-  ```bash
-  export PATH="$PWD/node-v20.12.2-linux-x64/bin:$PATH"
-  node -v   # should show v20.x
-  ```
+- Node.js 20.19+ or 22.12+
+- Recommended workflow: use `nvm` and the version in `.nvmrc`
+
+```bash
+nvm install
+nvm use
+```
+
+You can also run the repo-local Node runtime if needed:
+
+```bash
+export PATH="$PWD/node-v20.12.2-linux-x64/bin:$PATH"
+node -v
+```
 
 ## Quick start
 
@@ -28,68 +45,66 @@ cp .env.example .env
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Then open:
 
-### Development accounts (mock mode only)
+- http://localhost:5173
 
-| Role    | Email                 | Password     |
-|---------|-----------------------|--------------|
-| Member  | michel@example.com    | password     |
-| Admin   | admin@trackers.com    | admin123     |
-| Scanner | scanner@trackers.com  | scanner123   |
+## Environment configuration
 
-Do not use these credentials in production.
+The app expects a `.env` file based on `.env.example`:
+
+```env
+VITE_USE_MOCK=false
+VITE_API_BASE_URL=https://meal-server-s4fz.onrender.com/api
+```
+
+### Variables
+
+- `VITE_USE_MOCK`: set to `true` to use local mock data, or `false` to hit the live backend
+- `VITE_API_BASE_URL`: base URL for the Django API, including the `/api` suffix
+
+## Development accounts
+
+These demo accounts are available in mock mode only:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Member | michel@example.com | password |
+| Admin | admin@trackers.com | admin123 |
+| Scanner | scanner@trackers.com | scanner123 |
+
+> Do not use these credentials in a production environment.
 
 ## Backend integration
 
-1. Set `VITE_API_BASE_URL=https://meal-server-s4fz.onrender.com/api` in the Vercel project settings.
-2. Set `VITE_USE_MOCK=false` in Vercel and in local `.env` when testing the live backend.
-3. Deploy the Django backend on Render with CORS allowed for your Vercel domain.
-4. Confirm the backend endpoints referenced in `src/lib/services/` are live and return data.
+This frontend is designed to work with a Django REST backend. When connecting to a live API:
 
-### Django / Render checklist
+1. Set `VITE_USE_MOCK=false` in your local environment or deployment config.
+2. Set `VITE_API_BASE_URL` to the API base URL for the backend.
+3. Ensure the backend exposes the endpoints used by the service layer under `src/lib/services/`.
+4. Enable CORS for your frontend domain if the app is hosted separately from the API.
 
-Use the following backend settings in the Django project that is deployed on Render:
+Example Django CORS config:
 
 ```python
-import os
-
 ALLOWED_HOSTS = [
-  'meal-server-s4fz.onrender.com',
-  'localhost',
-  '127.0.0.1',
+    'meal-server-s4fz.onrender.com',
+    'localhost',
+    '127.0.0.1',
 ]
 
 CORS_ALLOWED_ORIGINS = [
-  'https://tracker-meals.vercel.app',
-  'https://tracker-meals-git-main-michel-munezeros-projects.vercel.app',
+    'https://tracker-meals.vercel.app',
+    'https://tracker-meals-git-main-michel-munezeros-projects.vercel.app',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-  'https://tracker-meals.vercel.app',
-  'https://tracker-meals-git-main-michel-munezeros-projects.vercel.app',
-]
-
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
-  ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
-```
-
-Install and enable `django-cors-headers` if it is not already part of the backend:
-
-```python
-INSTALLED_APPS = [
-  # ...
-  'corsheaders',
-  # ...
-]
-
-MIDDLEWARE = [
-  'corsheaders.middleware.CorsMiddleware',
-  # ...
+    'https://tracker-meals.vercel.app',
+    'https://tracker-meals-git-main-michel-munezeros-projects.vercel.app',
 ]
 ```
 
-If your API uses session auth or CSRF-protected POST requests, also ensure:
+If the backend is using cookie-based auth or CSRF-protected requests, also enable:
 
 ```python
 CORS_ALLOW_CREDENTIALS = True
@@ -97,40 +112,42 @@ CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
 ```
 
-### Quick verification
-
-1. Open the deployed frontend on Vercel.
-2. Open DevTools and confirm requests go to `https://meal-server-s4fz.onrender.com/api/...`.
-3. Check the Network tab for successful `200` or `201` responses from the live API.
-4. If a request is blocked, fix CORS on the Django side and redeploy Render.
-
-Core services:
-
-- `auth.service.js` — login / logout
-- `users.service.js` — CRUD, password reset, change password
-- `meals.service.js` — meal plan per user
-- `attendance.service.js` — history, QR generation, scan verification
-
 ## Scripts
 
-| Command        | Description              |
-|----------------|--------------------------|
-| `npm run dev`  | Development server       |
-| `npm run build`| Production build         |
-| `npm run check`| Typecheck / svelte-check |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Create a production build |
+| `npm run preview` | Preview the built app locally |
+| `npm run check` | Run SvelteKit + Svelte type checking |
 
 ## Project structure
 
-```
+```text
 src/
   lib/
-    components/   # UI building blocks
-    services/     # API layer (mock + real)
-    stores/       # Auth, toast, scanner session
-    utils/        # Guards, helpers, constants
-  routes/         # SvelteKit pages
+    components/
+    services/
+    stores/
+    utils/
+  routes/
+    admin/
+    api/
+    dashboard/
+    forgot-password/
+    login/
+    reset-password/
+    scanner/
+static/
+  robots.txt
 ```
+
+## Notes
+
+- The app is intentionally built to work in mock mode before the live backend is ready.
+- Services and route logic are organized around API-driven features, making backend swaps straightforward.
+- This project is currently private and intended for internal or project-specific use.
 
 ## License
 
-Private — Michel Munezero.
+Private project — Michel Munezero.
