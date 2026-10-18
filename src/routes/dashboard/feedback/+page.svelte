@@ -1,352 +1,83 @@
 <script>
-  import { authStore } from '$lib/stores/auth.js';
-  import { feedbackService } from '$lib/services/feedback.service.js';
+  import { chatService } from '$lib/services/chat.service.js';
   import { toastStore } from '$lib/stores/toast.js';
-  import Card from '$lib/components/Card.svelte';
-  import { Star, Send, Heart, Smile } from 'lucide-svelte';
-  import { localeStore } from '$lib/stores/locale.js';
-  import { translate } from '$lib/i18n.js';
+  import { Bot, Send, Sparkles, User } from 'lucide-svelte';
 
-  let rating = $state(5);
-  let hoverRating = $state(0);
-  let category = $state('Food Quality');
-  let comment = $state('');
-  let submitting = $state(false);
-  let submitted = $state(false);
-  const tr = (key) => translate($localeStore, key);
+  let draft = $state('');
+  let sending = $state(false);
+  let messages = $state([
+    { role: 'assistant', content: 'Hi! I am Grok, your meal system assistant. Ask me about your meal plan, QR code, attendance history, or how to use the dashboard.' }
+  ]);
 
-  const categories = [
-    'Food Quality',
-    'Service Speed',
-    'App Experience',
-    'Catering Staff',
-    'Other'
-  ];
-
-  const ratingLabels = {
-    1: 'Poor',
-    2: 'Fair',
-    3: 'Good',
-    4: 'Very Good',
-    5: 'Excellent'
-  };
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    if (!comment.trim()) {
-      toastStore.error(tr('Please enter a comment'));
-      return;
-    }
-
-    submitting = true;
+  async function sendMessage(event) {
+    event.preventDefault();
+    const content = draft.trim();
+    if (!content || sending) return;
+    messages = [...messages, { role: 'user', content }];
+    draft = '';
+    sending = true;
     try {
-      const user = $authStore.user;
-      await feedbackService.submitFeedback({
-        userName: user?.name || 'Michel Munezero',
-        userEmail: user?.email || 'michel@example.com',
-        role: user?.role || 'user',
-        category,
-        rating,
-        comment
-      });
-      
-      toastStore.success(tr('Feedback submitted successfully!'));
-      submitted = true;
-      comment = '';
-      rating = 5;
-    } catch (err) {
-      toastStore.error(err.message || tr('Failed to submit feedback'));
+      const response = await chatService.send(messages);
+      messages = [...messages, { role: 'assistant', content: response.reply }];
+    } catch (error) {
+      toastStore.error(error.message || 'Grok could not answer right now.');
     } finally {
-      submitting = false;
+      sending = false;
     }
-  }
-
-  function handleReset() {
-    submitted = false;
   }
 </script>
 
-<svelte:head>
-  <title>{tr('Service Feedback')} — Michel Events</title>
-</svelte:head>
+<svelte:head><title>Grok assistant — Michel Events</title></svelte:head>
 
-<div class="feedback-page fade-in">
+<div class="chat-page fade-in">
   <header class="page-header">
-    <h1>{tr('Service Feedback')}</h1>
-    <p>{tr('Your feedback helps us improve the dining and meal management service.')}</p>
+    <p class="eyebrow"><Sparkles size={14} /> AI assistant</p>
+    <h1>Chat with Grok</h1>
+    <p>Get quick guidance while you manage your meals and attendance.</p>
   </header>
 
-  <div class="feedback-container">
-    {#if submitted}
-      <Card class="success-card">
-        <div class="success-content">
-          <div class="success-icon-wrapper">
-            <Heart size={44} class="heart-icon animate-pulse" />
+  <section class="chat-panel" aria-label="Grok chat">
+    <div class="chat-messages" aria-live="polite">
+      {#each messages as message}
+        <article class:from-user={message.role === 'user'} class="message-row">
+          <div class="message-avatar">
+            {#if message.role === 'user'}<User size={17} />{:else}<Bot size={17} />{/if}
           </div>
-          <h2>{tr('Thank You!')}</h2>
-          <p>{tr('Your feedback has been sent directly to the administrators in real time. We appreciate your response to help us serve you better.')}</p>
-          <button type="button" class="btn btn-primary mt-4" onclick={handleReset}>
-            {tr('Submit another feedback')}
-          </button>
-        </div>
-      </Card>
-    {:else}
-      <Card title={tr('Submit Feedback')}>
-        <form onsubmit={handleSubmit} class="feedback-form">
-          <!-- User Details Info -->
-          <div class="user-info-banner">
-            <Smile size={18} />
-                <span>{tr('Submitting as:')} <strong>{$authStore.user?.name || tr('Member')}</strong> ({$authStore.user?.email || ''})</span>
-          </div>
+          <p class="message-bubble">{message.content}</p>
+        </article>
+      {/each}
+      {#if sending}
+        <article class="message-row"><div class="message-avatar"><Bot size={17} /></div><p class="message-bubble typing">Grok is thinking...</p></article>
+      {/if}
+    </div>
 
-          <!-- Category Selection -->
-          <div class="form-group">
-              <span class="label">{tr('Feedback Category')}</span>
-            <div class="category-grid">
-              {#each categories as cat}
-                <button
-                  type="button"
-                  class="category-chip"
-                  class:selected={category === cat}
-                  onclick={() => category = cat}
-                >
-                  {tr(cat)}
-                </button>
-              {/each}
-            </div>
-          </div>
-
-          <!-- Rating Stars -->
-          <div class="form-group">
-            <span class="label">{tr('How would you rate the service?')}</span>
-            <div class="rating-wrapper">
-              <div class="stars-container">
-                {#each Array(5) as _, i}
-                  {@const starValue = i + 1}
-                  <button
-                    type="button"
-                    class="star-btn"
-                    onclick={() => rating = starValue}
-                    onmouseenter={() => hoverRating = starValue}
-                    onmouseleave={() => hoverRating = 0}
-                    aria-label="Rate {starValue} stars"
-                  >
-                    <Star
-                      size={36}
-                      class="star-icon"
-                      fill={(hoverRating || rating) >= starValue ? 'var(--color-accent)' : 'transparent'}
-                      color={(hoverRating || rating) >= starValue ? 'var(--color-accent)' : 'var(--color-border)'}
-                    />
-                  </button>
-                {/each}
-              </div>
-              <span class="rating-text">
-                {tr(ratingLabels[hoverRating || rating])}
-              </span>
-            </div>
-          </div>
-
-          <!-- Comment textarea -->
-          <div class="form-group">
-            <label for="comment" class="label">{tr('Tell us more details')}</label>
-            <textarea
-              id="comment"
-              class="input text-area"
-              placeholder={tr('Tell us what you liked or how we can improve...')}
-              bind:value={comment}
-              rows="5"
-              required
-            ></textarea>
-          </div>
-
-          <!-- Submit Button -->
-          <div class="form-actions">
-            <button
-              type="submit"
-              class="btn btn-primary submit-btn"
-              disabled={submitting || !comment.trim()}
-            >
-              {#if submitting}
-                {tr('Sending...')}
-              {:else}
-                <Send size={16} />
-                {tr('Submit Feedback')}
-              {/if}
-            </button>
-          </div>
-        </form>
-      </Card>
-    {/if}
-  </div>
+    <form class="chat-form" onsubmit={sendMessage}>
+      <label class="sr-only" for="chat-message">Message Grok</label>
+      <textarea id="chat-message" bind:value={draft} placeholder="Ask Grok about your meals..." rows="2" maxlength="4000" disabled={sending}></textarea>
+      <button class="send-button" type="submit" aria-label="Send message" disabled={sending || !draft.trim()}><Send size={18} /></button>
+    </form>
+  </section>
 </div>
 
 <style>
-  .feedback-container {
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  :global(.success-card) {
-    border-top: 5px solid var(--color-accent);
-  }
-
-  .success-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 2.5rem 1rem;
-    gap: 1.25rem;
-  }
-
-  .success-icon-wrapper {
-    width: 80px;
-    height: 80px;
-    background: var(--color-accent-muted);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-accent);
-  }
-
-  :global(.heart-icon) {
-    animation: heartBeat 1.5s infinite;
-  }
-
-  @keyframes heartBeat {
-    0% { transform: scale(1); }
-    14% { transform: scale(1.12); }
-    28% { transform: scale(1); }
-    42% { transform: scale(1.12); }
-    70% { transform: scale(1); }
-  }
-
-  .success-content h2 {
-    font-size: 1.75rem;
-    color: var(--color-heading);
-  }
-
-  .success-content p {
-    color: var(--color-text-muted);
-    max-width: 440px;
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .feedback-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .user-info-banner {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.75rem 1rem;
-    background: var(--color-bg);
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
-  }
-
-  .user-info-banner strong {
-    color: var(--color-heading);
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .category-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-  }
-
-  .category-chip {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    color: var(--color-text);
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius-full);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .category-chip:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    background: var(--color-accent-muted);
-  }
-
-  .category-chip.selected {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-on-brand);
-    box-shadow: 0 4px 10px var(--color-accent-muted);
-  }
-
-  .rating-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 0.5rem 0;
-  }
-
-  .stars-container {
-    display: flex;
-    gap: 0.375rem;
-  }
-
-  .star-btn {
-    background: transparent;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    transition: transform 0.15s ease;
-  }
-
-  .star-btn:hover {
-    transform: scale(1.15);
-  }
-
-  :global(.star-icon) {
-    transition: fill 0.2s ease, stroke 0.2s ease;
-  }
-
-  .rating-text {
-    font-weight: 700;
-    color: var(--color-accent);
-    font-size: 1rem;
-  }
-
-  .text-area {
-    resize: vertical;
-    font-family: inherit;
-    line-height: 1.5;
-  }
-
-  .form-actions {
-    margin-top: 0.5rem;
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .submit-btn {
-    width: 100%;
-  }
-
-  @media (min-width: 480px) {
-    .submit-btn {
-      width: auto;
-      min-width: 160px;
-    }
-  }
+  .chat-page { max-width: 58rem; margin: 0 auto; }
+  .page-header { margin-bottom: 1.5rem; }
+  .eyebrow { display: flex; align-items: center; gap: .4rem; color: var(--color-accent); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .page-header h1 { margin: .35rem 0; }
+  .page-header p:last-child { color: var(--color-text-muted); }
+  .chat-panel { min-height: 32rem; display: flex; flex-direction: column; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+  .chat-messages { flex: 1; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; overflow-y: auto; }
+  .message-row { display: flex; align-items: flex-start; gap: .7rem; max-width: 85%; }
+  .message-row.from-user { align-self: flex-end; flex-direction: row-reverse; }
+  .message-avatar { flex: 0 0 auto; width: 2rem; height: 2rem; display: grid; place-items: center; color: var(--color-accent); background: var(--color-accent-muted); border-radius: 50%; }
+  .from-user .message-avatar { color: white; background: var(--color-accent); }
+  .message-bubble { margin: 0; padding: .75rem .9rem; color: var(--color-heading); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 0 .75rem .75rem .75rem; line-height: 1.55; white-space: pre-wrap; }
+  .from-user .message-bubble { color: white; background: var(--color-accent); border: 0; border-radius: .75rem 0 .75rem .75rem; }
+  .typing { color: var(--color-text-muted); font-style: italic; }
+  .chat-form { display: flex; align-items: flex-end; gap: .75rem; padding: 1rem; border-top: 1px solid var(--color-border); }
+  textarea { flex: 1; resize: vertical; min-height: 3rem; max-height: 10rem; }
+  .send-button { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; flex: 0 0 auto; color: white; background: var(--color-accent); border: 0; border-radius: 50%; cursor: pointer; }
+  .send-button:disabled { opacity: .45; cursor: not-allowed; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  @media (max-width: 640px) { .chat-panel { min-height: calc(100vh - 13rem); } .message-row { max-width: 95%; } }
 </style>
