@@ -7,6 +7,7 @@
 	import { localeStore } from '$lib/stores/locale.js';
 	import Toast from '$lib/components/Toast.svelte';
 	import LocaleSync from '$lib/components/LocaleSync.svelte';
+	import ChatWidget from '$lib/components/ChatWidget.svelte';
 
 	let { children } = $props();
 
@@ -28,4 +29,5 @@
 
 <Toast />
 <LocaleSync />
+<ChatWidget />
 {@render children()}
