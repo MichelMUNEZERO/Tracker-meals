@@ -6,7 +6,7 @@
     import { translate } from '$lib/i18n.js';
     import { authStore } from '$lib/stores/auth.js';
     import { getAuthHomePath, getRoleHomePath } from '$lib/utils/guards.js';
-    import { Menu, X, LogIn, Star, Bot } from 'lucide-svelte';
+    import { Menu, X, LogIn, Star } from 'lucide-svelte';
 
     function tr(key) {
       return translate($localeStore, key);
@@ -138,7 +138,6 @@
       { key: 'team', label: 'Meet Our Team', href: '#team', icon: 'fa-solid fa-users' },
       { key: 'about', label: 'About Us', href: '#about', icon: 'fa-solid fa-circle-info' },
       { key: 'gallery', label: 'Gallery', kind: 'gallery', icon: 'fa-regular fa-images' },
-      { key: 'grok', label: 'Chat with Grok', href: '/dashboard/feedback', kind: 'grok', icon: 'fa-solid fa-robot' },
       { key: 'contact', label: 'Contact', href: '#contact', icon: 'fa-solid fa-envelope' }
     ];
 
@@ -202,12 +201,6 @@
       if (item.kind === 'gallery') {
         event.preventDefault();
         openGalleryModal();
-        return;
-      }
-
-      if (item.kind === 'grok') {
-        event.preventDefault();
-        goto(authState.isAuthenticated ? '/dashboard/feedback' : '/login');
         return;
       }
 
@@ -625,10 +618,6 @@
             <button type="button" class="cta-button hero-whatsapp-btn" onclick={openWhatsAppChat}>
               <i class="fa-brands fa-whatsapp"></i>
               {tr('Book via WhatsApp')}
-            </button>
-            <button type="button" class="cta-button hero-grok-btn" onclick={() => goto(authState.isAuthenticated ? '/dashboard/feedback' : '/login')}>
-              <Bot size={18} />
-              Chat with Grok
             </button>
           </div>
         </div>
