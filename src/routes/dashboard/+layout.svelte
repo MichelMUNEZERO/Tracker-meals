@@ -5,7 +5,7 @@
   import { requireRole } from '$lib/utils/guards.js';
   import { ROLES } from '$lib/utils/constants.js';
   import AppShell from '$lib/components/AppShell.svelte';
-  import { LayoutDashboard, QrCode, History, Bot, Settings } from 'lucide-svelte';
+  import { LayoutDashboard, QrCode, History, Settings } from 'lucide-svelte';
 
   let { children } = $props();
 
@@ -22,7 +22,6 @@
     { name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
     { name: 'QR Code', path: '/dashboard/qr', icon: QrCode },
     { name: 'History', path: '/dashboard/history', icon: History },
-    { name: 'Grok assistant', path: '/dashboard/feedback', icon: Bot },
     { name: 'Account', path: '/dashboard/settings', icon: Settings }
   ];
 </script>
