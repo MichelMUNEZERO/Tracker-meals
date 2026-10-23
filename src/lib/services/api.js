@@ -50,7 +50,11 @@ export async function apiFetch(path, options = {}) {
   const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
 
   // Backend integration point — all authenticated API traffic goes through here
-  const response = await fetch(url, { headers, ...rest });
+  const response = await fetch(url, {
+    ...rest,
+    headers,
+    cache: rest.cache ?? 'no-store'
+  });
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
