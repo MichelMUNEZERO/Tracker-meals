@@ -1,5 +1,5 @@
 import { apiFetch, USE_MOCK } from './api.js';
-import { normalizeUser, normalizeUsersList } from './api-helpers.js';
+import { normalizeUser, normalizeUsersList, unwrapUser } from './api-helpers.js';
 import { mockUsers } from './mock-data.js';
 
 let mockUsersStore = [...mockUsers];
@@ -71,7 +71,7 @@ export const usersService = {
       return user;
     }
     const data = await apiFetch(`/users/${id}/`);
-    return normalizeUser(data);
+    return unwrapUser(data);
   },
 
   /** PATCH /api/users/:id/ */
@@ -89,7 +89,7 @@ export const usersService = {
       method: 'PATCH',
       body: JSON.stringify(payload)
     });
-    return normalizeUser(data);
+    return unwrapUser(data);
   },
 
   /** POST /api/auth/password-reset/ */
