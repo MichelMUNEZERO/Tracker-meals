@@ -120,7 +120,7 @@ function LoginPage() {
                 <input className="size-4 accent-forest" name="remember" type="checkbox" />
                 Remember me
               </label>
-              <span className="text-[#8b958e]">Need help? Contact your program administrator.</span>
+              <a className="text-forest no-underline hover:text-forest-dark" href="/forgot-password">Forgot password?</a>
             </div>
             <button className="inline-flex h-12 w-full items-center justify-center rounded-md bg-forest text-sm font-semibold text-white transition hover:bg-forest-dark" type="submit">
               Sign in
