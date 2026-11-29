@@ -19,12 +19,32 @@ function MealIcon({ size = 20 }) {
   )
 }
 
+function PasswordVisibilityIcon({ visible }) {
+  return (
+    <svg aria-hidden="true" fill="none" height="19" viewBox="0 0 24 24" width="19" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {visible && <path d="m3 3 18 18" />}
+    </svg>
+  )
+}
+
 function LoginPage() {
   const [message, setMessage] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   function handleSubmit(event) {
     event.preventDefault()
-    setMessage('Sign-in is not connected to an authentication service yet.')
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '').trim().toLowerCase()
+    const password = String(formData.get('password') ?? '')
+
+    if (email === 'admin@trackers.com' && password === 'admin123') {
+      window.location.assign('/admin')
+      return
+    }
+
+    setMessage('Incorrect email or password. Use the demo credentials shown below.')
   }
 
   return (
@@ -65,6 +85,7 @@ function LoginPage() {
                 className="h-12 w-full rounded-md border border-[#dce4dc] bg-white px-3.5 text-sm text-ink outline-none transition placeholder:text-[#9aa39c] focus:border-forest focus:ring-2 focus:ring-forest/10"
                 id="email"
                 name="email"
+                onChange={() => setMessage('')}
                 placeholder="you@example.com"
                 required
                 type="email"
@@ -72,15 +93,27 @@ function LoginPage() {
             </div>
             <div>
               <label className="mb-2 block text-sm font-semibold text-[#34443a]" htmlFor="password">Password</label>
-              <input
-                autoComplete="current-password"
-                className="h-12 w-full rounded-md border border-[#dce4dc] bg-white px-3.5 text-sm text-ink outline-none transition placeholder:text-[#9aa39c] focus:border-forest focus:ring-2 focus:ring-forest/10"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                required
-                type="password"
-              />
+              <div className="relative">
+                <input
+                  autoComplete="current-password"
+                  className="h-12 w-full rounded-md border border-[#dce4dc] bg-white py-3 pl-3.5 pr-12 text-sm text-ink outline-none transition placeholder:text-[#9aa39c] focus:border-forest focus:ring-2 focus:ring-forest/10"
+                  id="password"
+                  name="password"
+                  onChange={() => setMessage('')}
+                  placeholder="Enter your password"
+                  required
+                  type={showPassword ? 'text' : 'password'}
+                />
+                <button
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-md text-[#718078] transition hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-forest"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  type="button"
+                >
+                  <PasswordVisibilityIcon visible={showPassword} />
+                </button>
+              </div>
             </div>
             <div className="flex items-center justify-between gap-3 text-xs">
               <label className="inline-flex items-center gap-2 text-[#607068]">
@@ -94,6 +127,12 @@ function LoginPage() {
             </button>
             {message && <p className="rounded-md border border-[#f1d8c6] bg-[#fff7f0] px-3.5 py-3 text-sm text-[#8a5638]" role="alert">{message}</p>}
           </form>
+
+          <section aria-label="Demo login credentials" className="mt-4 rounded-md border border-[#d5e2d7] bg-white px-4 py-3.5">
+            <h3 className="m-0 text-xs font-semibold text-forest">Demo login credentials</h3>
+            <p className="mb-0 mt-2 text-xs text-[#607068]">Email: <code className="font-medium text-ink">admin@trackers.com</code></p>
+            <p className="mb-0 mt-1.5 text-xs text-[#607068]">Password: <code className="font-medium text-ink">admin123</code></p>
+          </section>
 
           <p className="mt-8 border-t border-[#e5e9e4] pt-6 text-center text-sm text-muted">
             New to MyTrack? <a className="font-semibold text-forest no-underline hover:text-forest-dark" href="/">Learn about the platform</a>
