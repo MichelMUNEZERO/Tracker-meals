@@ -1,6 +1,7 @@
 import AdminDashboard from '../pages/AdminDashboard'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
+import ForgotPassword from './components/auth/ForgotPassword'
 import MemberImportDashboard from '../pages/MemberImportDashboard'
 import MealActivityDashboard from '../pages/MealActivityDashboard'
 import MembersDashboard from '../pages/MembersDashboard'
@@ -23,6 +24,7 @@ function App() {
   if (path === '/settings') return <SettingsDashboard />
   if (path === '/users') return <UsersDashboard />
   if (path === '/login') return <LoginPage />
+  if (path === '/forgot-password') return <ForgotPassword />
   return <LandingPage />
 }
 
