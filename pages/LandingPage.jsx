@@ -254,6 +254,10 @@ function LandingPage() {
       <footer className="mx-auto flex min-h-[100px] max-w-[1080px] flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#edf0eb] px-5 py-[19px] md:min-h-[78px] md:flex-nowrap md:gap-[25px] md:px-8 md:py-[15px]">
         <Brand footer />
         <p className="order-1 w-full text-[10px] text-[#839087] md:order-none md:w-auto">Thoughtful meal tracking, made simple.</p>
+        <address className="order-2 flex w-full flex-col gap-1 text-[10px] not-italic text-[#839087] md:order-none md:w-auto md:flex-row md:gap-3">
+          <a className="no-underline hover:text-forest" href="mailto:michelmunezero@gmail.com">michelmunezero@gmail.com</a>
+          <a className="no-underline hover:text-forest" href="tel:+275976546789">+275976546789</a>
+        </address>
         <span className="ml-auto text-[10px] text-[#839087]">© MyTrack</span>
       </footer>
     </main>
