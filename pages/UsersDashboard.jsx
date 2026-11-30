@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
+import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
+import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
+import usePagination from '../src/hooks/usePagination'
 
 const roles = ['Admin', 'Scanner', 'Customer']
 const mealTypes = ['Breakfast', 'Lunch', 'Dinner']
@@ -21,6 +24,7 @@ function Icon({ name, size = 20 }) {
     import: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
     programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
     reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
+    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
     chevron: <path d="m9 18 6-6-6-6" />,
@@ -55,6 +59,7 @@ function UsersDashboard() {
       return matchesSearch && matchesRole
     })
   }, [query, roleFilter, users])
+  const pagination = usePagination(filteredUsers)
 
   function openEditor(user) {
     setDraft({ ...user, events: [...user.events], mealTypes: [...user.mealTypes] })
@@ -97,6 +102,7 @@ function UsersDashboard() {
             { label: 'Import members', icon: 'import', href: '/imports' },
             { label: 'Programs', icon: 'programs', href: '/programs' },
             { label: 'Reports', icon: 'reports', href: '/reports' },
+            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
             <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
@@ -117,12 +123,12 @@ function UsersDashboard() {
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="lg:hidden"><Brand /></div>
+          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
             <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Users</span>
           </div>
-          <span className="ml-auto text-[10px] text-[#89948c]">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
@@ -165,18 +171,18 @@ function UsersDashboard() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse text-left">
+              <table className="responsive-table w-full min-w-[900px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
                   <th className="px-5 py-3 font-medium">USER</th><th className="px-4 py-3 font-medium">ROLE</th><th className="px-4 py-3 font-medium">EVENTS</th><th className="px-4 py-3 font-medium">MEAL TYPES</th><th className="px-4 py-3 font-medium">ACTIONS</th>
                 </tr></thead>
                 <tbody>
-                  {filteredUsers.map((user) => (
+                  {pagination.pageItems.map((user) => (
                     <tr className="border-t border-[#f0f2ef] text-[10px] transition hover:bg-[#fcfdfb]" key={user.id}>
-                      <td className="px-5 py-3.5"><strong className="block font-semibold text-[#35443a]">{user.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{user.id} · {user.email}</small></td>
-                      <td className="px-4 py-3.5"><span className="rounded-full bg-[#eaf3e9] px-2.5 py-1 text-[9px] font-medium text-[#39764d]">{user.role}</span></td>
-                      <td className="max-w-[240px] px-4 py-3.5 text-[#5f6d63]">{user.events.join(', ') || 'None assigned'}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]">{user.mealTypes.join(', ') || 'None assigned'}</td>
-                      <td className="px-4 py-3.5"><div className="flex items-center gap-2">
+                      <td className="px-5 py-3.5" data-label="User"><strong className="block font-semibold text-[#35443a]">{user.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{user.id} · {user.email}</small></td>
+                      <td className="px-4 py-3.5" data-label="Role"><span className="rounded-full bg-[#eaf3e9] px-2.5 py-1 text-[9px] font-medium text-[#39764d]">{user.role}</span></td>
+                      <td className="max-w-[240px] px-4 py-3.5 text-[#5f6d63]" data-label="Events">{user.events.join(', ') || 'None assigned'}</td>
+                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meal types">{user.mealTypes.join(', ') || 'None assigned'}</td>
+                      <td className="px-4 py-3.5" data-label="Actions"><div className="flex items-center gap-2">
                         <button className="rounded border border-[#dce4dc] px-2.5 py-1.5 text-[9px] font-medium text-[#536158] hover:bg-[#f5f7f3]" onClick={() => openEditor(user)} type="button">Edit user</button>
                         <button className="rounded border border-[#f1dfca] px-2.5 py-1.5 text-[9px] font-medium text-[#805e35] hover:bg-[#fff8ef]" onClick={() => setResetUser(user)} type="button">Reset password</button>
                       </div></td>
@@ -186,9 +192,9 @@ function UsersDashboard() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">
-              <span>Showing {filteredUsers.length} of {users.length} sample users</span>
-              <span>Changes are not saved to a server</span>
+            <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
+            <div className="border-t border-[#edf0eb] px-5 py-3 text-right text-[9px] text-[#89948c]">
+              Changes are not saved to a server
             </div>
           </section>
           <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · User management</footer>
