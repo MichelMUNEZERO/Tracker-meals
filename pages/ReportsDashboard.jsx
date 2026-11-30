@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
+import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
+import usePagination from '../src/hooks/usePagination'
 
 const weeklyReport = [
   { label: 'Mon', meals: 590, verified: 542 },
@@ -77,6 +80,7 @@ function Icon({ name, size = 20 }) {
     bulkImport: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
     programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
     reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
+    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5M12 15V3" /></>,
   }
@@ -140,9 +144,13 @@ function ReportsDashboard() {
   const reportData = period === '7 days' ? weeklyReport : monthlyReport
 
   const selectedRegisterProgram = programReports.find((program) => program.id === generatedRegister?.programId)
-  const registerBeneficiaries = selectedRegisterProgram
-    ? attendanceRegisterBeneficiaries.filter((beneficiary) => beneficiary.programId === selectedRegisterProgram.id)
-    : []
+  const registerBeneficiaries = useMemo(() => (
+    selectedRegisterProgram
+      ? attendanceRegisterBeneficiaries.filter((beneficiary) => beneficiary.programId === selectedRegisterProgram.id)
+      : []
+  ), [selectedRegisterProgram])
+  const attendancePagination = usePagination(registerBeneficiaries, 10)
+  const programPagination = usePagination(programReports)
   const registerAttendanceRecords = selectedRegisterProgram
     ? attendanceRegisterRecords.filter((record) => (
       record.programId === selectedRegisterProgram.id
@@ -207,6 +215,7 @@ function ReportsDashboard() {
             { label: 'Import members', icon: 'bulkImport', href: '/imports' },
             { label: 'Programs', icon: 'programs', href: '/programs' },
             { label: 'Reports', icon: 'reports', href: '/reports', selected: true },
+            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
             <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
@@ -227,12 +236,12 @@ function ReportsDashboard() {
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="lg:hidden"><Brand /></div>
+          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
             <span aria-hidden="true">›</span><span className="font-semibold text-[#35443a]">Reports</span>
           </div>
-          <span className="ml-auto text-[10px] text-[#89948c]">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
@@ -245,6 +254,8 @@ function ReportsDashboard() {
               #attendance-register-print { position: absolute; left: 0; top: 0; width: 100%; }
               .attendance-register-print-sheet { break-after: page; page-break-after: always; }
               .attendance-register-print-sheet:last-child { break-after: auto; page-break-after: auto; }
+              .attendance-register-desktop { display: block !important; }
+              .attendance-register-mobile { display: none !important; }
               .attendance-register-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
               .attendance-register-table thead { display: table-header-group; }
               .attendance-register-table tr { break-inside: avoid; page-break-inside: avoid; }
@@ -305,9 +316,10 @@ function ReportsDashboard() {
                     <p className="mb-0 mt-1 text-[12px] font-semibold text-[#35443a]">Meal Service Attendance Register</p>
                     <p className="mb-0 mt-1 text-[10px] text-[#68766d]">Reporting period: {formatRegisterDate(generatedRegister.startDate)} – {formatRegisterDate(generatedRegister.endDate)}</p>
                   </header>
-                  {registerDateGroups.map((dateGroup) => (
-                    <div className="attendance-register-print-sheet mb-4 overflow-x-auto" key={dateGroup[0]}>
-                      <table className="attendance-register-table w-full min-w-[760px] border-collapse text-center text-[9px]">
+                  <div className="attendance-register-desktop">
+                    {registerDateGroups.map((dateGroup) => (
+                      <div className="attendance-register-print-sheet mb-4 overflow-x-auto" key={dateGroup[0]}>
+                        <table className="attendance-register-table w-full min-w-[760px] border-collapse text-center text-[9px]">
                         <thead>
                           <tr className="bg-[#f5f7f2] text-[#35443a]">
                             <th className="border border-[#cfd8cf] px-2 py-2" rowSpan="2">No.</th>
@@ -319,9 +331,9 @@ function ReportsDashboard() {
                           </tr>
                         </thead>
                         <tbody>
-                          {registerBeneficiaries.map((beneficiary, index) => (
+                          {attendancePagination.pageItems.map((beneficiary, index) => (
                             <tr className="text-[#35443a]" key={beneficiary.id}>
-                              <td className="border border-[#cfd8cf] px-2 py-3">{index + 1}</td>
+                              <td className="border border-[#cfd8cf] px-2 py-3">{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td>
                               <td className="beneficiary-name border border-[#cfd8cf] px-2 py-3 text-left">{beneficiary.name}</td>
                               {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <td className="h-10 border border-[#cfd8cf] px-1 py-2" key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>))}
                             </tr>
@@ -330,10 +342,34 @@ function ReportsDashboard() {
                             <tr><td className="attendance-register-message border border-[#cfd8cf] px-3 py-5 text-center text-[#805e35]" colSpan={2 + dateGroup.length * registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>
                           )}
                         </tbody>
-                      </table>
-                    </div>
-                  ))}
+                        </table>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="attendance-register-mobile mt-4">
+                    {registerDates.map((date) => (
+                      <section aria-label={`Attendance for ${formatRegisterDate(date)}`} className="overflow-hidden rounded-md border border-[#cfd8cf]" key={date}>
+                        <h3 className="m-0 bg-[#f5f7f2] px-3 py-2 text-[10px] font-semibold text-[#35443a]">{formatRegisterDate(date)}</h3>
+                        <table className="attendance-register-mobile-table text-center text-[#35443a]">
+                          <thead><tr className="bg-[#fafbf9] text-[#536158]">
+                            <th scope="col">No.</th><th className="text-left" scope="col">Beneficiary</th>
+                            {registerMealTypes.map((mealType) => <th key={mealType} scope="col">{mealType}</th>)}
+                          </tr></thead>
+                          <tbody>
+                            {attendancePagination.pageItems.map((beneficiary, index) => (
+                              <tr key={beneficiary.id}>
+                                <td>{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td><td className="text-left">{beneficiary.name}</td>
+                                {registerMealTypes.map((mealType) => <td key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>)}
+                              </tr>
+                            ))}
+                            {registerBeneficiaries.length === 0 && <tr><td className="text-[#805e35]" colSpan={2 + registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>}
+                          </tbody>
+                        </table>
+                      </section>
+                    ))}
+                  </div>
                 </div>
+                <Pagination currentPage={attendancePagination.currentPage} onPageChange={attendancePagination.setCurrentPage} pageSize={attendancePagination.pageSize} totalItems={attendancePagination.totalItems} />
               </section>
             )}
           </section>
@@ -385,21 +421,22 @@ function ReportsDashboard() {
               <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Meal allocation compared with meals served this month</p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] border-collapse text-left">
+              <table className="responsive-table w-full min-w-[700px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">PROGRAM</th><th className="px-4 py-3 font-medium">MEALS SERVED</th><th className="px-4 py-3 font-medium">PROGRESS</th><th className="px-4 py-3 font-medium">STATUS</th></tr></thead>
                 <tbody>
-                  {programReports.map((program) => {
+                  {programPagination.pageItems.map((program) => {
                     const progress = Math.round((program.served / program.allocated) * 100)
                     return <tr className="border-t border-[#f0f2ef] text-[10px]" key={program.id}>
-                      <td className="px-5 py-3.5"><strong className="block font-semibold text-[#35443a]">{program.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{program.id}</small></td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]">{program.served.toLocaleString()} / {program.allocated.toLocaleString()}</td>
-                      <td className="px-4 py-3.5"><div className="flex min-w-[120px] items-center gap-2"><div aria-label={`${progress}% of program allocation served`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#edf1ec]"><div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} /></div><span className="text-[9px] text-[#77837b]">{progress}%</span></div></td>
-                      <td className="px-4 py-3.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${program.status === 'Active' ? 'bg-[#eaf3e9] text-[#39764d]' : program.status === 'Ending soon' ? 'bg-[#fbf2e7] text-[#a7783c]' : 'bg-[#f0f1ef] text-[#727d75]'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-[#5c9b6b]' : program.status === 'Ending soon' ? 'bg-[#d6a158]' : 'bg-[#929b94]'}`} />{program.status}</span></td>
+                      <td className="px-5 py-3.5" data-label="Program"><strong className="block font-semibold text-[#35443a]">{program.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{program.id}</small></td>
+                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meals served">{program.served.toLocaleString()} / {program.allocated.toLocaleString()}</td>
+                      <td className="px-4 py-3.5" data-label="Progress"><div className="flex min-w-[120px] items-center gap-2"><div aria-label={`${progress}% of program allocation served`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#edf1ec]"><div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} /></div><span className="text-[9px] text-[#77837b]">{progress}%</span></div></td>
+                      <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${program.status === 'Active' ? 'bg-[#eaf3e9] text-[#39764d]' : program.status === 'Ending soon' ? 'bg-[#fbf2e7] text-[#a7783c]' : 'bg-[#f0f1ef] text-[#727d75]'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-[#5c9b6b]' : program.status === 'Ending soon' ? 'bg-[#d6a158]' : 'bg-[#929b94]'}`} />{program.status}</span></td>
                     </tr>
                   })}
                 </tbody>
               </table>
             </div>
+            <Pagination currentPage={programPagination.currentPage} onPageChange={programPagination.setCurrentPage} pageSize={programPagination.pageSize} totalItems={programPagination.totalItems} />
             <div className="border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">Report values are sample data and are not connected to a live meal-service database.</div>
           </section>
           <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Reports</footer>

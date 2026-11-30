@@ -5,6 +5,7 @@ import ForgotPassword from './components/auth/ForgotPassword'
 import MemberImportDashboard from '../pages/MemberImportDashboard'
 import MealActivityDashboard from '../pages/MealActivityDashboard'
 import MembersDashboard from '../pages/MembersDashboard'
+import NotificationsDashboard from '../pages/NotificationsDashboard'
 import ProgramsDashboard from '../pages/ProgramsDashboard'
 import ReportsDashboard from '../pages/ReportsDashboard'
 import ScannerDashboard from '../pages/ScannerDashboard'
@@ -18,6 +19,7 @@ function App() {
   if (path === '/imports') return <MemberImportDashboard />
   if (path === '/activity') return <MealActivityDashboard />
   if (path === '/members') return <MembersDashboard />
+  if (path === '/notifications') return <NotificationsDashboard />
   if (path === '/programs') return <ProgramsDashboard />
   if (path === '/reports') return <ReportsDashboard />
   if (path === '/scanner') return <ScannerDashboard />

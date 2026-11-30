@@ -11,7 +11,6 @@
 
 @layer base {
   html {
-    min-width: 320px;
     scroll-behavior: smooth;
   }
 
@@ -23,5 +22,124 @@
   button:focus-visible,
   input:focus-visible {
     @apply outline-2 outline-offset-4 outline-peach;
+  }
+}
+
+@media (max-width: 1279px) {
+  .responsive-table {
+    display: block;
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .responsive-table tbody tr {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e9ede8;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .responsive-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(82px, 0.65fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 10px;
+    min-width: 0;
+    border: 0;
+    border-bottom: 1px solid #edf0eb;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .responsive-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .responsive-table tbody td::before {
+    color: #89948c;
+    content: attr(data-label);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+  }
+
+  .responsive-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+  }
+
+  .responsive-table tbody td[colspan]::before {
+    content: none;
+  }
+
+  .responsive-table tbody td > div,
+  .responsive-table tbody td > span {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .responsive-table tbody td[data-label="Actions"] > div {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1279px) {
+  .attendance-register-desktop {
+    display: none;
+  }
+
+  .attendance-register-mobile {
+    display: grid;
+    gap: 12px;
+  }
+
+  .attendance-register-mobile-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .attendance-register-mobile-table th,
+  .attendance-register-mobile-table td {
+    overflow-wrap: anywhere;
+    border: 1px solid #cfd8cf;
+    padding: 8px 4px;
+    font-size: 9px;
+  }
+
+  .attendance-register-mobile-table th:first-child,
+  .attendance-register-mobile-table td:first-child {
+    width: 8%;
+  }
+
+  .attendance-register-mobile-table th:nth-child(2),
+  .attendance-register-mobile-table td:nth-child(2) {
+    width: 36%;
+  }
+
+  .attendance-register-mobile-table th:nth-child(n + 3),
+  .attendance-register-mobile-table td:nth-child(n + 3) {
+    width: 18.66%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .attendance-register-mobile {
+    display: none;
   }
 }
