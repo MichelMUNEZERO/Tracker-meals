@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
+import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
 import { addProgramServiceDays, getProgramServiceDays } from '../src/services/programServiceDays'
+import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
+import usePagination from '../src/hooks/usePagination'
 
 const programs = [
   { id: 'PR-001', name: 'Community Lunch', description: 'Daily lunch service for community members.', location: 'Kigali Centre', allocation: 12000, served: 8460, members: 824, status: 'Active', color: 'bg-[#e8f2e9] text-forest', initials: 'CL' },
@@ -19,6 +22,7 @@ function Icon({ name, size = 20 }) {
     bulkImport: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
     programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
     reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
+    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
     chevron: <path d="m9 18 6-6-6-6" />,
@@ -59,6 +63,7 @@ function ProgramsDashboard() {
       return matchesSearch && matchesStatus
     })
   }, [query, status])
+  const pagination = usePagination(filteredPrograms)
 
   function openTopUp(program) {
     setSelectedProgram(program)
@@ -97,6 +102,7 @@ function ProgramsDashboard() {
             { label: 'Import members', icon: 'bulkImport', href: '/imports' },
             { label: 'Programs', icon: 'programs', href: '/programs', selected: true },
             { label: 'Reports', icon: 'reports', href: '/reports' },
+            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
             <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
@@ -117,12 +123,12 @@ function ProgramsDashboard() {
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="lg:hidden"><Brand /></div>
+          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
             <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Programs</span>
           </div>
-          <span className="ml-auto text-[10px] text-[#89948c]">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
           <a aria-label="Profile settings" className="ml-3 grid size-8 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest lg:hidden" href="/settings">
             {profile.avatar ? <img alt="" className="size-8 rounded-full object-cover" src={profile.avatar} /> : getProfileInitials(profile.displayName)}
           </a>
@@ -173,22 +179,22 @@ function ProgramsDashboard() {
               </label>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px] border-collapse text-left">
+              <table className="responsive-table w-full min-w-[950px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
                   <th className="px-5 py-3 font-medium">PROGRAM</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">MEALS SERVED</th><th className="px-4 py-3 font-medium">MEMBERS</th><th className="px-4 py-3 font-medium">EXTRA SERVICE DAYS</th><th className="px-4 py-3 font-medium">STATUS</th><th className="px-4 py-3 font-medium">ACTIONS</th>
                 </tr></thead>
                 <tbody>
-                  {filteredPrograms.map((program) => {
+                  {pagination.pageItems.map((program) => {
                     const progress = Math.round((program.served / program.allocation) * 100)
                     return (
                       <tr className="border-t border-[#f0f2ef] text-[10px] transition hover:bg-[#fcfdfb]" key={program.id}>
-                        <td className="px-5 py-3.5"><div className="flex items-center gap-2.5"><span className={`grid size-9 shrink-0 place-items-center rounded-lg text-[9px] font-semibold ${program.color}`}>{program.initials}</span><span><strong className="block font-semibold text-[#35443a]">{program.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{program.id} · {program.description}</small></span></div></td>
-                        <td className="px-4 py-3.5 text-[#5f6d63]">{program.location}</td>
-                        <td className="px-4 py-3.5"><div className="min-w-[130px]"><div className="flex justify-between gap-2 text-[9px]"><strong className="font-semibold text-[#536158]">{program.served.toLocaleString()} / {program.allocation.toLocaleString()}</strong><span className="text-[#8a958d]">{progress}%</span></div><div aria-label={`${progress}% of allocated meals served`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#edf1ec]"><div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} /></div></div></td>
-                        <td className="px-4 py-3.5 text-[#5f6d63]">{program.members}</td>
-                        <td className="px-4 py-3.5 text-[#5f6d63]">{programServiceDays[program.name] ?? 0} days</td>
-                        <td className="px-4 py-3.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${program.status === 'Active' ? 'bg-[#eaf3e9] text-[#39764d]' : program.status === 'Ending soon' ? 'bg-[#fbf2e7] text-[#a7783c]' : 'bg-[#f0f1ef] text-[#727d75]'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-[#5c9b6b]' : program.status === 'Ending soon' ? 'bg-[#d6a158]' : 'bg-[#929b94]'}`} />{program.status}</span></td>
-                        <td className="px-4 py-3.5"><button className="whitespace-nowrap rounded-md border border-[#cfe2d0] px-2.5 py-1.5 text-[9px] font-medium text-forest hover:bg-[#f2f8f1]" onClick={() => openTopUp(program)} type="button">Top up days</button></td>
+                        <td className="px-5 py-3.5" data-label="Program"><div className="flex items-center gap-2.5"><span className={`grid size-9 shrink-0 place-items-center rounded-lg text-[9px] font-semibold ${program.color}`}>{program.initials}</span><span><strong className="block font-semibold text-[#35443a]">{program.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{program.id} · {program.description}</small></span></div></td>
+                        <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Location">{program.location}</td>
+                        <td className="px-4 py-3.5" data-label="Meals served"><div className="min-w-[130px]"><div className="flex justify-between gap-2 text-[9px]"><strong className="font-semibold text-[#536158]">{program.served.toLocaleString()} / {program.allocation.toLocaleString()}</strong><span className="text-[#8a958d]">{progress}%</span></div><div aria-label={`${progress}% of allocated meals served`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#edf1ec]"><div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} /></div></div></td>
+                        <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Members">{program.members}</td>
+                        <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Extra service days">{programServiceDays[program.name] ?? 0} days</td>
+                        <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${program.status === 'Active' ? 'bg-[#eaf3e9] text-[#39764d]' : program.status === 'Ending soon' ? 'bg-[#fbf2e7] text-[#a7783c]' : 'bg-[#f0f1ef] text-[#727d75]'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-[#5c9b6b]' : program.status === 'Ending soon' ? 'bg-[#d6a158]' : 'bg-[#929b94]'}`} />{program.status}</span></td>
+                        <td className="px-4 py-3.5" data-label="Actions"><button className="whitespace-nowrap rounded-md border border-[#cfe2d0] px-2.5 py-1.5 text-[9px] font-medium text-forest hover:bg-[#f2f8f1]" onClick={() => openTopUp(program)} type="button">Top up days</button></td>
                       </tr>
                     )
                   })}
@@ -196,9 +202,9 @@ function ProgramsDashboard() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">
-              <span>Showing {filteredPrograms.length} of {programs.length} sample programs</span>
-              <span>Program extensions are demo-only and saved in this browser</span>
+            <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
+            <div className="border-t border-[#edf0eb] px-5 py-3 text-right text-[9px] text-[#89948c]">
+              Program extensions are demo-only and saved in this browser
             </div>
           </section>
           <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Program administration</footer>

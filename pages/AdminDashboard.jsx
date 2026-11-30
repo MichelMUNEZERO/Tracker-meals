@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
+import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
+import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
+import usePagination from '../src/hooks/usePagination'
 
 const mealRecords = [
   { id: 'MT-2048', name: 'Amara Niyonzima', email: 'amara.n@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:42 PM', status: 'Verified', initials: 'AN', color: 'bg-[#e9f2e8] text-[#3d7650]' },
@@ -40,6 +43,7 @@ function Icon({ name, size = 20 }) {
     bulkImport: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
     programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
     reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
+    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
     bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
@@ -121,6 +125,7 @@ function AdminDashboard() {
       return matchesSearch && matchesStatus
     })
   }, [search, status])
+  const pagination = usePagination(filteredRecords)
 
   function exportRecords() {
     const header = ['Member', 'Member ID', 'Meal', 'Location', 'Time', 'Status']
@@ -156,6 +161,7 @@ function AdminDashboard() {
             { label: 'Import members', icon: 'bulkImport', href: '/imports' },
             { label: 'Programs', icon: 'programs', href: '/programs' },
             { label: 'Reports', icon: 'reports', href: '/reports' },
+            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
             <a key={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
@@ -178,15 +184,15 @@ function AdminDashboard() {
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="flex items-center gap-3 lg:hidden"><Brand /></div>
+          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             Workspace <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Overview</span>
           </div>
           <div className="ml-auto flex items-center gap-3 md:gap-5">
             <span className="hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
-            <button aria-label="Notifications" className="relative grid size-9 place-items-center rounded-md border border-[#edf0eb] bg-white text-[#66746b] transition hover:bg-[#f6f8f4]" type="button">
+            <a aria-label="Notifications" className="relative grid size-9 place-items-center rounded-md border border-[#edf0eb] bg-white text-[#66746b] no-underline transition hover:bg-[#f6f8f4]" href="/notifications">
               <Icon name="bell" size={17} /><span className="absolute right-[7px] top-[7px] size-1.5 rounded-full bg-[#df8d5c]" />
-            </button>
+            </a>
             <a aria-label="Profile settings" className="grid size-8 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest lg:hidden" href="/settings">
               {profile.avatar ? <img alt="" className="size-8 rounded-full object-cover" src={profile.avatar} /> : getProfileInitials(profile.displayName)}
             </a>
@@ -280,27 +286,27 @@ function AdminDashboard() {
               </label>
             </div>
             <div className="overflow-x-auto" id="members">
-              <table className="w-full min-w-[700px] border-collapse text-left">
+              <table className="responsive-table w-full min-w-[700px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
                   <th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">STATUS</th><th className="px-4 py-3"><span className="sr-only">Details</span></th>
                 </tr></thead>
                 <tbody>
-                  {filteredRecords.map((record) => (
+                  {pagination.pageItems.map((record) => (
                     <tr className="border-t border-[#f0f2ef] text-[10px] transition hover:bg-[#fcfdfb]" key={record.id}>
-                      <td className="px-5 py-3.5"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${record.color}`}>{record.initials}</span><span><strong className="block font-semibold text-[#35443a]">{record.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{record.id} · {record.email}</small></span></div></td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]">{record.meal}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]">{record.location}</td>
-                      <td className="px-4 py-3.5 text-[#758178]">{record.time}</td>
-                      <td className="px-4 py-3.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${record.status === 'Verified' ? 'bg-[#eaf3e9] text-[#39764d]' : 'bg-[#fbf2e7] text-[#a7783c]'}`}><span className={`size-1.5 rounded-full ${record.status === 'Verified' ? 'bg-[#5c9b6b]' : 'bg-[#d6a158]'}`} />{record.status}</span></td>
-                      <td className="px-4 py-3.5"><button aria-label={`View ${record.name} activity`} className="grid size-7 place-items-center rounded text-[#98a29b] hover:bg-[#f1f4ef] hover:text-forest" type="button"><Icon name="chevron" size={15} /></button></td>
+                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${record.color}`}>{record.initials}</span><span><strong className="block font-semibold text-[#35443a]">{record.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{record.id} · {record.email}</small></span></div></td>
+                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meal">{record.meal}</td>
+                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Location">{record.location}</td>
+                      <td className="px-4 py-3.5 text-[#758178]" data-label="Time">{record.time}</td>
+                      <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${record.status === 'Verified' ? 'bg-[#eaf3e9] text-[#39764d]' : 'bg-[#fbf2e7] text-[#a7783c]'}`}><span className={`size-1.5 rounded-full ${record.status === 'Verified' ? 'bg-[#5c9b6b]' : 'bg-[#d6a158]'}`} />{record.status}</span></td>
+                      <td className="px-4 py-3.5" data-label="Details"><button aria-label={`View ${record.name} activity`} className="grid size-7 place-items-center rounded text-[#98a29b] hover:bg-[#f1f4ef] hover:text-forest" type="button"><Icon name="chevron" size={15} /></button></td>
                     </tr>
                   ))}
                   {filteredRecords.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#87928a]" colSpan="6">No meal activity matches your search.</td></tr>}
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">
-              <span>Showing {filteredRecords.length} of {mealRecords.length} recent records</span>
+            <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
+            <div className="flex justify-end border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">
               <a className="inline-flex items-center gap-1 font-semibold text-forest no-underline hover:text-forest-dark" href="/activity">View all activity <Icon name="chevron" size={13} /></a>
             </div>
           </section>

@@ -183,6 +183,17 @@ function LandingPage() {
             <a className="text-[13px] font-medium text-[#53615a] no-underline transition hover:text-forest" href="#features">Why MyTrack</a>
             <a className="text-[13px] font-medium text-[#53615a] no-underline transition hover:text-forest" href="#how-it-works">How it works</a>
           </div>
+          <details className="relative md:hidden">
+            <summary aria-label="Open site navigation" className="grid size-10 cursor-pointer list-none place-items-center rounded-md border border-[#d5e2d7] text-forest [&::-webkit-details-marker]:hidden">
+              <svg aria-hidden="true" fill="none" height="19" viewBox="0 0 24 24" width="19" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </summary>
+            <div className="absolute right-0 top-full z-50 mt-2 grid w-44 gap-1 rounded-md border border-[#e5eae4] bg-white p-2 shadow-lg">
+              <a className="rounded px-3 py-2.5 text-sm text-[#53615a] no-underline hover:bg-[#f5f7f3]" href="#features">Why MyTrack</a>
+              <a className="rounded px-3 py-2.5 text-sm text-[#53615a] no-underline hover:bg-[#f5f7f3]" href="#how-it-works">How it works</a>
+            </div>
+          </details>
           <a className="inline-flex items-center gap-2.5 rounded-md border border-[#d5e2d7] px-3 py-2 text-[11px] text-forest no-underline hover:bg-mint md:px-4 md:py-[11px] md:text-[13px]" href="/login">
             Log in <Icon name="arrow" size={16} />
           </a>
