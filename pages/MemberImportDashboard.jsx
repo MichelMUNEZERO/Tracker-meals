@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import { readSheet } from 'read-excel-file/browser'
+import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
+import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
+import usePagination from '../src/hooks/usePagination'
 
 const nameHeaders = new Set(['name', 'fullname', 'membername'])
 const emailHeaders = new Set(['email', 'emailaddress', 'memberemail'])
@@ -15,6 +18,7 @@ function Icon({ name, size = 20 }) {
     members: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
     programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
     reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
+    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     import: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
   }
@@ -68,6 +72,8 @@ function MemberImportDashboard() {
   const [isReading, setIsReading] = useState(false)
   const [importError, setImportError] = useState('')
   const [createdAccounts, setCreatedAccounts] = useState(null)
+  const memberPagination = usePagination(members, 10)
+  const accountPagination = usePagination(createdAccounts?.accounts ?? [], 10)
 
   const endDate = duration === 'custom' ? customEndDate : getDurationEndDate(startDate, duration)
   const validEventDates = Boolean(startDate && endDate && endDate >= startDate)
@@ -181,6 +187,7 @@ function MemberImportDashboard() {
             { label: 'Import members', icon: 'import', href: '/imports', selected: true },
             { label: 'Programs', icon: 'programs', href: '/programs' },
             { label: 'Reports', icon: 'reports', href: '/reports' },
+            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
             <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
@@ -201,7 +208,7 @@ function MemberImportDashboard() {
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="lg:hidden"><Brand /></div>
+          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a><span aria-hidden="true">›</span><span className="font-semibold text-[#35443a]">Import members</span>
           </div>
@@ -300,21 +307,22 @@ function MemberImportDashboard() {
                 </button>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-left">
+                <table className="responsive-table w-full min-w-[640px] border-collapse text-left">
                   <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">ROW</th><th className="px-4 py-3 font-medium">FULL NAME</th><th className="px-4 py-3 font-medium">EMAIL</th><th className="px-4 py-3 font-medium">VALIDATION</th></tr></thead>
                   <tbody>
-                    {members.slice(0, 10).map((member) => (
+                    {memberPagination.pageItems.map((member) => (
                       <tr className="border-t border-[#f0f2ef] text-[10px]" key={`${member.row}-${member.email}`}>
-                        <td className="px-5 py-3.5 text-[#89948c]">{member.row}</td>
-                        <td className="px-4 py-3.5 font-medium text-[#35443a]">{member.name || '—'}</td>
-                        <td className="px-4 py-3.5 text-[#5f6d63]">{member.email || '—'}</td>
-                        <td className="px-4 py-3.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${member.status === 'Ready' ? 'bg-[#eaf3e9] text-[#39764d]' : 'bg-[#fbf2e7] text-[#a7783c]'}`}><span className={`size-1.5 rounded-full ${member.status === 'Ready' ? 'bg-[#5c9b6b]' : 'bg-[#d6a158]'}`} />{member.status === 'Ready' ? 'Ready' : member.errors.join(', ')}</span></td>
+                        <td className="px-5 py-3.5 text-[#89948c]" data-label="Row">{member.row}</td>
+                        <td className="px-4 py-3.5 font-medium text-[#35443a]" data-label="Full name">{member.name || '—'}</td>
+                        <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Email">{member.email || '—'}</td>
+                        <td className="px-4 py-3.5" data-label="Validation"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${member.status === 'Ready' ? 'bg-[#eaf3e9] text-[#39764d]' : 'bg-[#fbf2e7] text-[#a7783c]'}`}><span className={`size-1.5 rounded-full ${member.status === 'Ready' ? 'bg-[#5c9b6b]' : 'bg-[#d6a158]'}`} />{member.status === 'Ready' ? 'Ready' : member.errors.join(', ')}</span></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              {members.length > 10 && <p className="mb-0 border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">Showing the first 10 of {members.length} rows. All valid rows are included in the demo account count.</p>}
+              <Pagination currentPage={memberPagination.currentPage} onPageChange={memberPagination.setCurrentPage} pageSize={memberPagination.pageSize} totalItems={memberPagination.totalItems} />
+              <p className="mb-0 border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">All valid rows are included in the demo account count.</p>
             </section>
           )}
 
@@ -324,12 +332,14 @@ function MemberImportDashboard() {
               <p className="mb-0 mt-2 text-[10px] leading-[1.7] text-[#4c6854]">
                 {createdAccounts.count} accounts are ready for <strong>{createdAccounts.programName}</strong> ({createdAccounts.mealTypes.join(', ')}), from {formatDate(createdAccounts.startDate)} through {formatDate(createdAccounts.endDate)}. This preview does not save accounts to a server or send login details.
               </p>
-              <div className="mt-4 overflow-x-auto rounded-md border border-[#dce9dc] bg-white">
-                <table className="w-full min-w-[560px] border-collapse text-left">
-                  <thead><tr className="bg-[#f7faf6] text-[9px] font-semibold text-[#89948c]"><th className="px-4 py-2.5 font-medium">DEMO ACCOUNT</th><th className="px-4 py-2.5 font-medium">EMAIL</th><th className="px-4 py-2.5 font-medium">PREVIEW USERNAME</th><th className="px-4 py-2.5 font-medium">ACCESS THROUGH</th></tr></thead>
-                  <tbody>{createdAccounts.accounts.slice(0, 10).map((account) => <tr className="border-t border-[#edf0eb] text-[10px]" key={account.accountId}><td className="px-4 py-2.5 font-medium text-[#35443a]">{account.accountId} · {account.name}</td><td className="px-4 py-2.5 text-[#5f6d63]">{account.email}</td><td className="px-4 py-2.5 text-[#5f6d63]">{account.username}</td><td className="px-4 py-2.5 text-[#5f6d63]">{formatDate(createdAccounts.endDate)}</td></tr>)}</tbody>
-                </table>
-                {createdAccounts.accounts.length > 10 && <p className="mb-0 border-t border-[#edf0eb] px-4 py-2.5 text-[9px] text-[#89948c]">Showing first 10 of {createdAccounts.accounts.length} demo accounts.</p>}
+              <div className="mt-4 rounded-md border border-[#dce9dc] bg-white">
+                <div className="overflow-x-auto">
+                  <table className="responsive-table w-full min-w-[560px] border-collapse text-left">
+                    <thead><tr className="bg-[#f7faf6] text-[9px] font-semibold text-[#89948c]"><th className="px-4 py-2.5 font-medium">DEMO ACCOUNT</th><th className="px-4 py-2.5 font-medium">EMAIL</th><th className="px-4 py-2.5 font-medium">PREVIEW USERNAME</th><th className="px-4 py-2.5 font-medium">ACCESS THROUGH</th></tr></thead>
+                    <tbody>{accountPagination.pageItems.map((account) => <tr className="border-t border-[#edf0eb] text-[10px]" key={account.accountId}><td className="px-4 py-2.5 font-medium text-[#35443a]" data-label="Demo account">{account.accountId} · {account.name}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Email">{account.email}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Preview username">{account.username}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Access through">{formatDate(createdAccounts.endDate)}</td></tr>)}</tbody>
+                  </table>
+                </div>
+                <Pagination currentPage={accountPagination.currentPage} onPageChange={accountPagination.setCurrentPage} pageSize={accountPagination.pageSize} totalItems={accountPagination.totalItems} />
               </div>
             </section>
           )}
