@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getAdminProfile, getProfileInitials, saveAdminProfile } from '../src/services/adminProfile'
+import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -11,6 +12,7 @@ function Icon({ name, size = 20 }) {
     bulkImport: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
     programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
     reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
+    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     chevron: <path d="m9 18 6-6-6-6" />,
     upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5M12 3v12" /></>,
@@ -114,6 +116,7 @@ function SettingsDashboard() {
             { label: 'Import members', icon: 'bulkImport', href: '/imports' },
             { label: 'Programs', icon: 'programs', href: '/programs' },
             { label: 'Reports', icon: 'reports', href: '/reports' },
+            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings', selected: true },
           ].map((item) => (
             <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
@@ -130,7 +133,7 @@ function SettingsDashboard() {
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="lg:hidden"><Brand /></div>
+          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
             <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Settings</span>
