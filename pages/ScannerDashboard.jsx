@@ -28,7 +28,7 @@ function ScannerIcon({ name, size = 20 }) {
 
 function Brand() {
   return (
-    <a aria-label="MyTrack home" className="inline-flex items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline" href="/">
+    <a aria-label="MyTrack home" className="hidden items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline lg:inline-flex" href="/">
       <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><ScannerIcon name="meal" size={20} /></span>
       mytrack<span className="text-peach">.</span>
     </a>
@@ -87,9 +87,6 @@ function ScannerDashboard() {
             <ScannerIcon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Scanner</span>
           </div>
           <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
-          <a aria-label="Profile settings" className="ml-3 grid size-8 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest lg:hidden" href="/settings">
-            {profile.avatar ? <img alt="" className="size-8 rounded-full object-cover" src={profile.avatar} /> : getProfileInitials(profile.displayName)}
-          </a>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
