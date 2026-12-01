@@ -63,7 +63,7 @@ function Icon({ name, size = 20 }) {
 
 function Brand() {
   return (
-    <a aria-label="MyTrack home" className="inline-flex items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline" href="/">
+    <a aria-label="MyTrack home" className="hidden items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline lg:inline-flex" href="/">
       <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><Icon name="meal" size={20} /></span>
       mytrack<span className="text-peach">.</span>
     </a>
@@ -192,9 +192,6 @@ function AdminDashboard() {
             <span className="hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
             <a aria-label="Notifications" className="relative grid size-9 place-items-center rounded-md border border-[#edf0eb] bg-white text-[#66746b] no-underline transition hover:bg-[#f6f8f4]" href="/notifications">
               <Icon name="bell" size={17} /><span className="absolute right-[7px] top-[7px] size-1.5 rounded-full bg-[#df8d5c]" />
-            </a>
-            <a aria-label="Profile settings" className="grid size-8 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest lg:hidden" href="/settings">
-              {profile.avatar ? <img alt="" className="size-8 rounded-full object-cover" src={profile.avatar} /> : getProfileInitials(profile.displayName)}
             </a>
           </div>
         </header>
