@@ -32,7 +32,7 @@ function Icon({ name, size = 20 }) {
 
 function Brand() {
   return (
-    <a aria-label="MyTrack home" className="inline-flex items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline" href="/">
+    <a aria-label="MyTrack home" className="hidden items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline lg:inline-flex" href="/">
       <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><Icon name="meal" size={20} /></span>
       mytrack<span className="text-peach">.</span>
     </a>
@@ -212,9 +212,6 @@ function MemberImportDashboard() {
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
             <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a><span aria-hidden="true">›</span><span className="font-semibold text-[#35443a]">Import members</span>
           </div>
-          <a aria-label="Profile settings" className="ml-auto grid size-8 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest lg:hidden" href="/settings">
-            {profile.avatar ? <img alt="" className="size-8 rounded-full object-cover" src={profile.avatar} /> : getProfileInitials(profile.displayName)}
-          </a>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
