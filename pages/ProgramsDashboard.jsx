@@ -175,8 +175,8 @@ function ProgramsDashboard() {
                 <span className="pointer-events-none absolute right-2.5 text-[#849087]"><Icon name="down" size={13} /></span>
               </label>
             </div>
-            <div className="overflow-x-auto">
-              <table className="responsive-table w-full min-w-[950px] border-collapse text-left">
+            <div aria-label="Program directory table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+              <table className="w-full min-w-[950px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
                   <th className="px-5 py-3 font-medium">PROGRAM</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">MEALS SERVED</th><th className="px-4 py-3 font-medium">MEMBERS</th><th className="px-4 py-3 font-medium">EXTRA SERVICE DAYS</th><th className="px-4 py-3 font-medium">STATUS</th><th className="px-4 py-3 font-medium">ACTIONS</th>
                 </tr></thead>
