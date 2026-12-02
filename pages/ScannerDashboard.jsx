@@ -138,8 +138,8 @@ function ScannerDashboard() {
               <h2 className="m-0 text-[14px] font-semibold">Recent verified passes</h2>
               <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Latest meal check-ins from your locations</p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="responsive-table w-full min-w-[620px] border-collapse text-left">
+            <div aria-label="Recent verified passes table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+              <table className="w-full min-w-[620px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">RESULT</th></tr></thead>
                 <tbody>
                   {pagination.pageItems.map((scan) => (
