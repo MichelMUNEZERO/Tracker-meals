@@ -318,53 +318,55 @@ function ReportsDashboard() {
                   </header>
                   <div className="attendance-register-desktop">
                     {registerDateGroups.map((dateGroup) => (
-                      <div className="attendance-register-print-sheet mb-4 overflow-x-auto" key={dateGroup[0]}>
+                      <div aria-label={`Attendance table for ${formatRegisterDate(dateGroup[0])}`} className="attendance-register-print-sheet mb-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain" key={dateGroup[0]} role="region" tabIndex={0}>
                         <table className="attendance-register-table w-full min-w-[760px] border-collapse text-center text-[9px]">
-                        <thead>
-                          <tr className="bg-[#f5f7f2] text-[#35443a]">
-                            <th className="border border-[#cfd8cf] px-2 py-2" rowSpan="2">No.</th>
-                            <th className="beneficiary-name min-w-[170px] border border-[#cfd8cf] px-2 py-2 text-left" rowSpan="2">Beneficiary Name</th>
-                            {dateGroup.map((date) => <th className="border border-[#cfd8cf] px-1 py-2" colSpan="3" key={date}>{formatRegisterDate(date)}</th>)}
-                          </tr>
-                          <tr className="bg-[#fafbf9] text-[#536158]">
-                            {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <th className="border border-[#cfd8cf] px-1 py-2" key={`${date}-${mealType}`}>{mealType}</th>))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {attendancePagination.pageItems.map((beneficiary, index) => (
-                            <tr className="text-[#35443a]" key={beneficiary.id}>
-                              <td className="border border-[#cfd8cf] px-2 py-3">{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td>
-                              <td className="beneficiary-name border border-[#cfd8cf] px-2 py-3 text-left">{beneficiary.name}</td>
-                              {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <td className="h-10 border border-[#cfd8cf] px-1 py-2" key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>))}
+                          <thead>
+                            <tr className="bg-[#f5f7f2] text-[#35443a]">
+                              <th className="border border-[#cfd8cf] px-2 py-2" rowSpan="2">No.</th>
+                              <th className="beneficiary-name min-w-[170px] border border-[#cfd8cf] px-2 py-2 text-left" rowSpan="2">Beneficiary Name</th>
+                              {dateGroup.map((date) => <th className="border border-[#cfd8cf] px-1 py-2" colSpan="3" key={date}>{formatRegisterDate(date)}</th>)}
                             </tr>
-                          ))}
-                          {registerBeneficiaries.length === 0 && (
-                            <tr><td className="attendance-register-message border border-[#cfd8cf] px-3 py-5 text-center text-[#805e35]" colSpan={2 + dateGroup.length * registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>
-                          )}
-                        </tbody>
+                            <tr className="bg-[#fafbf9] text-[#536158]">
+                              {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <th className="border border-[#cfd8cf] px-1 py-2" key={`${date}-${mealType}`}>{mealType}</th>))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {attendancePagination.pageItems.map((beneficiary, index) => (
+                              <tr className="text-[#35443a]" key={beneficiary.id}>
+                                <td className="border border-[#cfd8cf] px-2 py-3">{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td>
+                                <td className="beneficiary-name border border-[#cfd8cf] px-2 py-3 text-left">{beneficiary.name}</td>
+                                {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <td className="h-10 border border-[#cfd8cf] px-1 py-2" key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>))}
+                              </tr>
+                            ))}
+                            {registerBeneficiaries.length === 0 && (
+                              <tr><td className="attendance-register-message border border-[#cfd8cf] px-3 py-5 text-center text-[#805e35]" colSpan={2 + dateGroup.length * registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>
+                            )}
+                          </tbody>
                         </table>
                       </div>
                     ))}
                   </div>
                   <div className="attendance-register-mobile mt-4">
                     {registerDates.map((date) => (
-                      <section aria-label={`Attendance for ${formatRegisterDate(date)}`} className="overflow-hidden rounded-md border border-[#cfd8cf]" key={date}>
+                      <section aria-label={`Attendance for ${formatRegisterDate(date)}`} className="min-w-0 overflow-hidden rounded-md border border-[#cfd8cf]" key={date}>
                         <h3 className="m-0 bg-[#f5f7f2] px-3 py-2 text-[10px] font-semibold text-[#35443a]">{formatRegisterDate(date)}</h3>
-                        <table className="attendance-register-mobile-table text-center text-[#35443a]">
-                          <thead><tr className="bg-[#fafbf9] text-[#536158]">
-                            <th scope="col">No.</th><th className="text-left" scope="col">Beneficiary</th>
-                            {registerMealTypes.map((mealType) => <th key={mealType} scope="col">{mealType}</th>)}
-                          </tr></thead>
-                          <tbody>
-                            {attendancePagination.pageItems.map((beneficiary, index) => (
-                              <tr key={beneficiary.id}>
-                                <td>{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td><td className="text-left">{beneficiary.name}</td>
-                                {registerMealTypes.map((mealType) => <td key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>)}
-                              </tr>
-                            ))}
-                            {registerBeneficiaries.length === 0 && <tr><td className="text-[#805e35]" colSpan={2 + registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>}
-                          </tbody>
-                        </table>
+                        <div aria-label={`Attendance table for ${formatRegisterDate(date)}`} className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+                          <table className="attendance-register-mobile-table text-center text-[#35443a]">
+                            <thead><tr className="bg-[#fafbf9] text-[#536158]">
+                              <th scope="col">No.</th><th className="text-left" scope="col">Beneficiary</th>
+                              {registerMealTypes.map((mealType) => <th key={mealType} scope="col">{mealType}</th>)}
+                            </tr></thead>
+                            <tbody>
+                              {attendancePagination.pageItems.map((beneficiary, index) => (
+                                <tr key={beneficiary.id}>
+                                  <td>{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td><td className="text-left">{beneficiary.name}</td>
+                                  {registerMealTypes.map((mealType) => <td key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>)}
+                                </tr>
+                              ))}
+                              {registerBeneficiaries.length === 0 && <tr><td className="text-[#805e35]" colSpan={2 + registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>}
+                            </tbody>
+                          </table>
+                        </div>
                       </section>
                     ))}
                   </div>
@@ -420,8 +422,8 @@ function ReportsDashboard() {
               <h2 className="m-0 text-[14px] font-semibold">Program performance</h2>
               <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Meal allocation compared with meals served this month</p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="responsive-table w-full min-w-[700px] border-collapse text-left">
+            <div aria-label="Program performance table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+              <table className="w-full min-w-[700px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">PROGRAM</th><th className="px-4 py-3 font-medium">MEALS SERVED</th><th className="px-4 py-3 font-medium">PROGRESS</th><th className="px-4 py-3 font-medium">STATUS</th></tr></thead>
                 <tbody>
                   {programPagination.pageItems.map((program) => {
