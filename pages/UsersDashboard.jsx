@@ -170,8 +170,8 @@ function UsersDashboard() {
               </label>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="responsive-table w-full min-w-[900px] border-collapse text-left">
+            <div aria-label="User directory table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+              <table className="w-full min-w-[900px] border-collapse text-left">
                 <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
                   <th className="px-5 py-3 font-medium">USER</th><th className="px-4 py-3 font-medium">ROLE</th><th className="px-4 py-3 font-medium">EVENTS</th><th className="px-4 py-3 font-medium">MEAL TYPES</th><th className="px-4 py-3 font-medium">ACTIONS</th>
                 </tr></thead>
