@@ -303,8 +303,8 @@ function MemberImportDashboard() {
                   Create {readyMembers.length} demo accounts
                 </button>
               </div>
-              <div className="overflow-x-auto">
-                <table className="responsive-table w-full min-w-[640px] border-collapse text-left">
+              <div aria-label="Member preview table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+                <table className="w-full min-w-[640px] border-collapse text-left">
                   <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">ROW</th><th className="px-4 py-3 font-medium">FULL NAME</th><th className="px-4 py-3 font-medium">EMAIL</th><th className="px-4 py-3 font-medium">VALIDATION</th></tr></thead>
                   <tbody>
                     {memberPagination.pageItems.map((member) => (
@@ -330,8 +330,8 @@ function MemberImportDashboard() {
                 {createdAccounts.count} accounts are ready for <strong>{createdAccounts.programName}</strong> ({createdAccounts.mealTypes.join(', ')}), from {formatDate(createdAccounts.startDate)} through {formatDate(createdAccounts.endDate)}. This preview does not save accounts to a server or send login details.
               </p>
               <div className="mt-4 rounded-md border border-[#dce9dc] bg-white">
-                <div className="overflow-x-auto">
-                  <table className="responsive-table w-full min-w-[560px] border-collapse text-left">
+                <div aria-label="Demo account preview table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+                  <table className="w-full min-w-[560px] border-collapse text-left">
                     <thead><tr className="bg-[#f7faf6] text-[9px] font-semibold text-[#89948c]"><th className="px-4 py-2.5 font-medium">DEMO ACCOUNT</th><th className="px-4 py-2.5 font-medium">EMAIL</th><th className="px-4 py-2.5 font-medium">PREVIEW USERNAME</th><th className="px-4 py-2.5 font-medium">ACCESS THROUGH</th></tr></thead>
                     <tbody>{accountPagination.pageItems.map((account) => <tr className="border-t border-[#edf0eb] text-[10px]" key={account.accountId}><td className="px-4 py-2.5 font-medium text-[#35443a]" data-label="Demo account">{account.accountId} · {account.name}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Email">{account.email}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Preview username">{account.username}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Access through">{formatDate(createdAccounts.endDate)}</td></tr>)}</tbody>
                   </table>
