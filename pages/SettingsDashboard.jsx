@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getAdminProfile, getProfileInitials, saveAdminProfile } from '../src/services/adminProfile'
 import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
+import SidebarCollapseToggle from '../src/components/layout/SidebarCollapseToggle'
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -103,8 +104,9 @@ function SettingsDashboard() {
 
   return (
     <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
         <Brand />
+        <SidebarCollapseToggle />
         <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
@@ -119,7 +121,7 @@ function SettingsDashboard() {
             { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings', selected: true },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
               <Icon name={item.icon} size={18} />{item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
@@ -131,7 +133,7 @@ function SettingsDashboard() {
         </a>
       </aside>
 
-      <div className="lg:pl-[248px]">
+      <div className="workspace-content lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
