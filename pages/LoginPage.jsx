@@ -132,6 +132,7 @@ function LoginPage() {
             <h3 className="m-0 text-xs font-semibold text-forest">Demo login credentials</h3>
             <p className="mb-0 mt-2 text-xs text-[#607068]">Email: <code className="font-medium text-ink">admin@trackers.com</code></p>
             <p className="mb-0 mt-1.5 text-xs text-[#607068]">Password: <code className="font-medium text-ink">admin123</code></p>
+            <a className="mt-3 inline-flex text-xs font-semibold text-forest no-underline hover:text-forest-dark" href="/customer">Preview the customer dashboard →</a>
           </section>
 
           <p className="mt-8 border-t border-[#e5e9e4] pt-6 text-center text-sm text-muted">
