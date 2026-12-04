@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import AdminDashboard from '../pages/AdminDashboard'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
@@ -11,11 +12,19 @@ import ReportsDashboard from '../pages/ReportsDashboard'
 import ScannerDashboard from '../pages/ScannerDashboard'
 import SettingsDashboard from '../pages/SettingsDashboard'
 import UsersDashboard from '../pages/UsersDashboard'
+const CustomerDashboard = lazy(() => import('../pages/CustomerDashboard'))
 
 function App() {
   const path = window.location.pathname
 
   if (path === '/admin') return <AdminDashboard />
+  if (path === '/customer') {
+    return (
+      <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f7f8f5] text-sm text-[#68766d]">Loading your dashboard…</main>}>
+        <CustomerDashboard />
+      </Suspense>
+    )
+  }
   if (path === '/imports') return <MemberImportDashboard />
   if (path === '/activity') return <MealActivityDashboard />
   if (path === '/members') return <MembersDashboard />
