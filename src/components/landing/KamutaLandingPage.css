@@ -1,0 +1,1083 @@
+.kamuta-site {
+  --kamuta-navy: #2c3e50;
+  --kamuta-ink: #333;
+  --kamuta-muted: #666;
+  --kamuta-soft: #f8f9fa;
+  --kamuta-surface: #fff;
+  --kamuta-accent: #e74c3c;
+  --kamuta-accent-hover: #d94334;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--kamuta-surface);
+  color: var(--kamuta-ink);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: normal;
+}
+
+.kamuta-site *,
+.kamuta-site *::before,
+.kamuta-site *::after {
+  box-sizing: border-box;
+}
+
+.kamuta-site a {
+  color: inherit;
+}
+
+.kamuta-header {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  left: 0;
+  min-height: 82px;
+  color: #fff;
+  background: var(--kamuta-navy);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+}
+
+.kamuta-header-inner {
+  width: min(1222px, calc(100% - 48px));
+  min-height: 82px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.kamuta-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kamuta-brand img {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.kamuta-brand h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.kamuta-nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-left: 132px;
+}
+
+.kamuta-nav a,
+.kamuta-mobile-nav a {
+  padding: 0 16px;
+  color: #f8f9fa;
+  font-size: 16px;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.kamuta-nav a:hover,
+.kamuta-mobile-nav a:hover {
+  color: #f3aa4d;
+}
+
+.kamuta-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 10px 20px;
+  border-radius: 24px;
+  background: var(--kamuta-accent);
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.kamuta-login-button:hover {
+  background: var(--kamuta-accent-hover);
+}
+
+.kamuta-menu-toggle,
+.kamuta-mobile-nav {
+  display: none;
+}
+
+.kamuta-hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 82px 32px 0;
+  color: #fff;
+  text-align: center;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 52%), rgb(0 0 0 / 52%)),
+    var(--hero-image);
+  background-position: center;
+  background-size: cover;
+}
+
+.kamuta-hero-content {
+  position: relative;
+  width: min(800px, 100%);
+  margin-top: -82px;
+  line-height: normal;
+}
+
+.kamuta-hero h1 {
+  margin: 0 0 16px;
+  font-size: 56px;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgb(0 0 0 / 50%);
+}
+
+.kamuta-hero-tagline {
+  margin: 0;
+  font-size: 16px;
+}
+
+.kamuta-hero-description {
+  margin: 0 0 32px;
+  font-size: 19.2px;
+}
+
+.kamuta-hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.kamuta-hero-actions a,
+.kamuta-primary-button {
+  min-height: 53px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 40px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--kamuta-accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 17.6px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.kamuta-hero-actions a:hover,
+.kamuta-primary-button:hover {
+  transform: translateY(-2px);
+  background: var(--kamuta-accent-hover);
+}
+
+.kamuta-hero-actions a:first-child {
+  min-width: 231px;
+}
+
+.kamuta-hero-actions a:last-child {
+  min-width: 269px;
+}
+
+.kamuta-section {
+  padding: 80px 32px;
+  scroll-margin-top: 82px;
+}
+
+.kamuta-section-title {
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.kamuta-section-title h2 {
+  margin: 0 0 16px;
+  color: var(--kamuta-navy);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.kamuta-section-title p {
+  margin: 0;
+  color: var(--kamuta-muted);
+  font-size: 17.6px;
+}
+
+.kamuta-services-grid,
+.kamuta-team-grid,
+.kamuta-about-content,
+.kamuta-contact-content,
+.kamuta-footer-grid {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+
+.kamuta-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.kamuta-service-card {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--kamuta-surface);
+  box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.kamuta-service-card:hover,
+.kamuta-team-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 16%);
+}
+
+.kamuta-service-card > img {
+  width: 100%;
+  height: 200px;
+  display: block;
+  object-fit: cover;
+}
+
+.kamuta-service-copy {
+  padding: 24px;
+}
+
+.kamuta-service-copy h2,
+.kamuta-team-card h3 {
+  margin: 0 0 16px;
+  color: var(--kamuta-navy);
+  font-size: 24px;
+}
+
+.kamuta-service-copy p,
+.kamuta-team-card p {
+  margin: 0;
+  color: var(--kamuta-muted);
+  font-size: 16px;
+}
+
+.kamuta-service-copy p {
+  line-height: 1.6;
+}
+
+.kamuta-team {
+  background: var(--kamuta-soft);
+}
+
+.kamuta-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.kamuta-team-card {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--kamuta-surface);
+  box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.kamuta-team-card > img {
+  width: 100%;
+  height: 280px;
+  display: block;
+  object-fit: cover;
+}
+
+.kamuta-team-card > div {
+  min-height: 98px;
+  padding: 24px;
+  text-align: center;
+}
+
+.kamuta-team-card h3 {
+  margin-bottom: 8px;
+  font-size: 20.8px;
+}
+
+.kamuta-team-card p {
+  font-size: 16px;
+}
+
+.kamuta-about-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 48px;
+}
+
+.kamuta-about-copy {
+  padding-bottom: 8px;
+}
+
+.kamuta-about-content > img {
+  width: 100%;
+  height: 345px;
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+  object-fit: cover;
+}
+
+.kamuta-about-copy h3 {
+  margin: 24px 0 16px;
+  color: var(--kamuta-navy);
+  font-size: 24px;
+}
+
+.kamuta-about-copy p {
+  color: var(--kamuta-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.kamuta-about-copy li {
+  color: var(--kamuta-muted);
+  font-size: 16px;
+}
+
+.kamuta-about-copy p {
+  margin: 0 0 16px;
+}
+
+.kamuta-about-copy ul {
+  margin: 0;
+  padding-left: 0;
+}
+
+.kamuta-about-copy li {
+  margin-bottom: 8px;
+  padding-left: 24px;
+}
+
+.kamuta-about-copy li:last-child {
+  margin-bottom: 0;
+}
+
+.kamuta-about-copy li::marker {
+  color: var(--kamuta-accent);
+}
+
+.kamuta-clients {
+  padding: 80px 20px;
+  scroll-margin-top: 82px;
+}
+
+.kamuta-clients .kamuta-section-title {
+  margin-bottom: 60px;
+}
+
+.kamuta-clients .kamuta-section-title h2 {
+  margin-bottom: 10px;
+}
+
+.kamuta-clients .kamuta-section-title p {
+  font-size: 19.2px;
+}
+
+.kamuta-client-window {
+  position: relative;
+  width: min(1000px, 100%);
+  height: 400px;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.kamuta-client-track,
+.kamuta-client-set {
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+}
+
+.kamuta-client-track {
+  width: max-content;
+  animation: kamuta-client-scroll 54s linear infinite;
+}
+
+.kamuta-client-window:hover .kamuta-client-track {
+  animation-play-state: paused;
+}
+
+.kamuta-client-set {
+  gap: 20px;
+  padding-right: 20px;
+}
+
+.kamuta-client-tile {
+  width: 280px;
+  height: 400px;
+  flex: 0 0 280px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 30px;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 10px 20px rgb(0 0 0 / 30%);
+}
+
+.kamuta-client-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes kamuta-client-scroll {
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+
+@media (max-width: 1150px) {
+  .kamuta-nav {
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  .kamuta-nav a {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
+
+.kamuta-contact-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.kamuta-contact-info {
+  display: grid;
+  gap: 32px;
+}
+
+.kamuta-info-item {
+  min-height: 157.67px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 16px;
+  border-radius: 5px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kamuta-info-item:hover {
+  background: var(--kamuta-soft);
+}
+
+.kamuta-info-icon {
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  color: var(--kamuta-accent);
+}
+
+.kamuta-info-item > span:last-child {
+  display: grid;
+  gap: 8px;
+}
+
+.kamuta-info-item strong {
+  margin-bottom: 4px;
+  color: var(--kamuta-navy);
+  font-size: 20px;
+}
+
+.kamuta-info-item small,
+.kamuta-info-item a {
+  color: var(--kamuta-muted);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.kamuta-contact-form {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+.kamuta-contact-form label {
+  display: block;
+}
+
+.kamuta-contact-form input,
+.kamuta-contact-form textarea {
+  width: 100%;
+  display: block;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: var(--kamuta-surface);
+  color: var(--kamuta-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.kamuta-contact-form input {
+  height: 46px;
+}
+
+.kamuta-contact-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.kamuta-contact-form input:focus,
+.kamuta-contact-form textarea:focus {
+  border-color: var(--kamuta-navy);
+  outline: 2px solid rgb(44 62 80 / 15%);
+}
+
+.kamuta-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.kamuta-contact-actions .kamuta-primary-button {
+  min-height: 53px;
+  padding: 14px 28px;
+  font-size: 17.6px;
+}
+
+.kamuta-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.kamuta-footer {
+  padding: 48px 32px 16px;
+  background: var(--kamuta-navy);
+  color: #fff;
+}
+
+.kamuta-footer-grid {
+  min-height: 262px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.kamuta-footer-section h4 {
+  position: relative;
+  margin: 0 0 24px;
+  padding-bottom: 10px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.kamuta-footer-section h4::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 84px;
+  height: 2px;
+  background: #f3aa4d;
+  content: "";
+}
+
+.kamuta-footer-section ul {
+  display: grid;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kamuta-footer-section li,
+.kamuta-footer-section a,
+.kamuta-hours {
+  color: #e1e5e9;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.kamuta-footer-section a:hover {
+  color: #f3aa4d;
+}
+
+.kamuta-footer-contact li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kamuta-footer-contact svg {
+  flex: 0 0 auto;
+  color: #f39c12;
+}
+
+.kamuta-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.kamuta-social-links a {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+}
+
+.kamuta-social-links a:hover {
+  background: var(--kamuta-accent);
+}
+
+.kamuta-hours {
+  gap: 10px !important;
+}
+
+.kamuta-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e1e5e9;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.kamuta-toggle-track {
+  width: 21px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 99px;
+  background: #d9e1e7;
+}
+
+.kamuta-toggle-track > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kamuta-navy);
+  transition: transform 160ms ease;
+}
+
+.kamuta-theme-toggle[aria-pressed="true"] .kamuta-toggle-track > span {
+  transform: translateX(9px);
+}
+
+.kamuta-copyright {
+  width: min(1254px, 100%);
+  display: flex;
+  justify-content: center;
+  margin: 48px auto 0;
+  padding: 16px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  color: #e1e5e9;
+  font-size: 16px;
+  text-align: center;
+}
+
+.kamuta-site.is-dark {
+  --kamuta-ink: #e8eaed;
+  --kamuta-muted: #c1c7ce;
+  --kamuta-soft: #202b35;
+  --kamuta-surface: #17212b;
+}
+
+.kamuta-site.is-dark .kamuta-section-title h2,
+.kamuta-site.is-dark .kamuta-service-copy h3,
+.kamuta-site.is-dark .kamuta-team-card h3,
+.kamuta-site.is-dark .kamuta-about-copy h3,
+.kamuta-site.is-dark .kamuta-info-item strong {
+  color: #f4f6f8;
+}
+
+.kamuta-site.is-dark .kamuta-contact-form input,
+.kamuta-site.is-dark .kamuta-contact-form textarea {
+  border-color: #44515d;
+}
+
+@media (max-width: 1000px) {
+  .kamuta-nav {
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  .kamuta-nav a {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .kamuta-services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kamuta-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kamuta-contact-content {
+    grid-template-columns: 1fr;
+  }
+
+  .kamuta-contact-info {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kamuta-info-item {
+    min-height: 150px;
+    padding: 18px 10px;
+  }
+
+  .kamuta-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 40px;
+  }
+}
+
+@media (max-width: 760px) {
+  .kamuta-header,
+  .kamuta-header-inner {
+    min-height: 77px;
+  }
+
+  .kamuta-header-inner {
+    width: calc(100% - 28px);
+  }
+
+  .kamuta-brand {
+    gap: 8px;
+  }
+
+  .kamuta-brand img {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+  }
+
+  .kamuta-brand h1 {
+    font-size: 12px;
+  }
+
+  .kamuta-nav {
+    display: none;
+  }
+
+  .kamuta-login-button {
+    margin-left: auto;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+
+  .kamuta-menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-left: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .kamuta-mobile-nav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: grid;
+    padding: 8px 18px 14px;
+    background: var(--kamuta-navy);
+    box-shadow: 0 5px 8px rgb(0 0 0 / 18%);
+  }
+
+  .kamuta-mobile-nav a {
+    padding: 12px 4px;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+    font-size: 15px;
+  }
+
+  .kamuta-hero {
+    padding: 77px 24px 0;
+  }
+
+  .kamuta-hero-content {
+    margin-top: -77px;
+  }
+
+  .kamuta-hero h1 {
+    margin-bottom: 12px;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kamuta-hero-tagline {
+    font-size: 14px;
+  }
+
+  .kamuta-hero-description {
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .kamuta-hero-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kamuta-hero-actions a {
+    width: min(100%, 330px);
+    min-height: 43px;
+    align-self: center;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  .kamuta-section {
+    padding: 40px 16px;
+  }
+
+  .kamuta-section-title {
+    margin-bottom: 48px;
+  }
+
+  .kamuta-section-title h2 {
+    margin-bottom: 16px;
+    font-size: 24px;
+  }
+
+  .kamuta-section-title p {
+    font-size: 14.4px;
+  }
+
+  .kamuta-services-grid,
+  .kamuta-team-grid,
+  .kamuta-about-content {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .kamuta-service-copy h2 {
+    margin-bottom: 16px;
+    font-size: 20.8px;
+  }
+
+  .kamuta-service-copy p {
+    font-size: 14.4px;
+    line-height: 1.6;
+  }
+
+  .kamuta-service-copy {
+    min-height: auto;
+  }
+
+  .kamuta-team-card > img {
+    height: 250px;
+  }
+
+  .kamuta-team-card > div {
+    min-height: 94px;
+    padding: 20px 24px;
+  }
+
+  .kamuta-team-card h3 {
+    font-size: 20.8px;
+  }
+
+  .kamuta-team-card p {
+    font-size: 14.4px;
+  }
+
+  .kamuta-about-content > img {
+    height: 206px;
+  }
+
+  .kamuta-about-content {
+    gap: 32px;
+  }
+
+  .kamuta-about-copy h3 {
+    font-size: 20.8px;
+  }
+
+  .kamuta-clients {
+    padding: 50px 10px;
+  }
+
+  .kamuta-clients .kamuta-section-title {
+    width: min(100%, 337px);
+    margin-bottom: 40px;
+  }
+
+  .kamuta-clients .kamuta-section-title h2 {
+    font-size: 24px;
+  }
+
+  .kamuta-clients .kamuta-section-title p {
+    font-size: 14.4px;
+  }
+
+  .kamuta-client-window {
+    height: 250px;
+  }
+
+  .kamuta-client-set {
+    gap: 20px;
+    padding-right: 20px;
+  }
+
+  .kamuta-client-tile {
+    width: 180px;
+    height: 250px;
+    flex-basis: 180px;
+    padding: 20px;
+    border-radius: 15px;
+  }
+
+  .kamuta-contact-info {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .kamuta-info-item {
+    min-height: 133px;
+    padding: 16px;
+    background: var(--kamuta-soft);
+  }
+
+  .kamuta-contact-content {
+    gap: 32px;
+  }
+
+  .kamuta-contact-form label {
+    margin-bottom: 25px;
+  }
+
+  .kamuta-contact-form input {
+    height: 45px;
+  }
+
+  .kamuta-contact-form textarea {
+    min-height: 150px;
+  }
+
+  .kamuta-contact-actions {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .kamuta-contact-actions .kamuta-primary-button {
+    width: 100%;
+    min-height: 47px;
+    padding: 12px 16px;
+    font-size: 15px;
+  }
+
+  .kamuta-footer {
+    padding: 48px 32px 16px;
+  }
+
+  .kamuta-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .kamuta-footer-section h4 {
+    margin-bottom: 24px;
+    padding-bottom: 0;
+    font-size: 17.6px;
+  }
+
+  .kamuta-footer-section li,
+  .kamuta-footer-section a,
+  .kamuta-hours,
+  .kamuta-theme-toggle {
+    font-size: 14.4px;
+  }
+
+  .kamuta-footer-section ul {
+    gap: 0;
+  }
+
+  .kamuta-footer-section:first-child li {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12.8px;
+  }
+
+  .kamuta-footer-section:first-child li:last-child {
+    margin-bottom: 0;
+  }
+
+  .kamuta-footer-section:first-child {
+    padding-bottom: 13px;
+  }
+
+  .kamuta-footer-contact li {
+    margin-bottom: 12.8px;
+    line-height: 16px;
+  }
+
+  .kamuta-footer-contact svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .kamuta-social-links a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .kamuta-hours li {
+    line-height: 24px;
+  }
+
+  .kamuta-theme-toggle {
+    margin-top: 20px;
+  }
+
+  .kamuta-copyright {
+    margin-top: 48px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kamuta-site *,
+  .kamuta-site *::before,
+  .kamuta-site *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
