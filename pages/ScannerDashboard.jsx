@@ -37,9 +37,9 @@ function Brand() {
 }
 
 const recentScans = [
-  { initials: 'AN', name: 'Amara Niyonzima', id: 'MT-2048', meal: 'Lunch', location: 'Kigali Centre', time: '12:42 PM', color: 'bg-[#e9f2e8] text-[#3d7650]' },
-  { initials: 'JM', name: 'Jean Claude Mugenzi', id: 'MT-1932', meal: 'Lunch', location: 'Kigali Centre', time: '12:36 PM', color: 'bg-[#f8ece3] text-[#aa704e]' },
-  { initials: 'AU', name: 'Aline Uwase', id: 'MT-2175', meal: 'Lunch', location: 'Nyamirambo Hub', time: '12:21 PM', color: 'bg-[#e9edf7] text-[#586c9a]' },
+  { initials: 'AN', name: 'Amara Niyonzima', id: 'MT-2048', meal: 'Lunch', location: 'Kigali Centre', time: '12:42 PM', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { initials: 'JM', name: 'Jean Claude Mugenzi', id: 'MT-1932', meal: 'Lunch', location: 'Kigali Centre', time: '12:36 PM', color: 'bg-[#fdecea] text-[#b42318]' },
+  { initials: 'AU', name: 'Aline Uwase', id: 'MT-2175', meal: 'Lunch', location: 'Nyamirambo Hub', time: '12:21 PM', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
 ]
 
 function ScannerDashboard() {
@@ -47,11 +47,11 @@ function ScannerDashboard() {
   const pagination = usePagination(recentScans)
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#f8f9fa] text-ink">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
         <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
+        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
             { label: 'Overview', icon: 'overview', href: '/admin' },
@@ -65,30 +65,30 @@ function ScannerDashboard() {
             { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
               <ScannerIcon name={item.icon} size={18} />{item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
           ))}
         </nav>
-        <div className="mt-auto rounded-lg bg-[#f5f7f2] p-4">
+        <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
           <span className="text-[9px] font-bold tracking-[1px] text-forest">SCANNER PREVIEW</span>
-          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#718078]">Live camera scanning can be connected when the scanner service is ready.</p>
+          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#666666]">Live camera scanning can be connected when the scanner service is ready.</p>
         </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#edf0eb] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#87928a]">@{profile.username}</small></span>
+        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
+          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
         </a>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
-            <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
-            <ScannerIcon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Scanner</span>
+          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
+            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a>
+            <ScannerIcon name="chevron" size={14} /><span className="font-semibold text-[#333333]">Scanner</span>
           </div>
-          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#666666] sm:inline">Sunday, 29 November 2026</span>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
@@ -96,70 +96,70 @@ function ScannerDashboard() {
             <div>
               <span className="text-[9px] font-bold tracking-[1.5px] text-forest">MEAL SERVICE TOOLS</span>
               <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Meal scanner</h1>
-              <p className="m-0 text-[12px] text-[#78847c]">A dedicated workspace for meal-pass check-ins.</p>
+              <p className="m-0 text-[12px] text-[#666666]">A dedicated workspace for meal-pass check-ins.</p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#f1dfca] bg-[#fff8ef] px-3 py-2 text-[10px] font-medium text-[#996b39]"><span className="size-1.5 rounded-full bg-[#d49a51]" />Camera scanner not connected</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#f5c6cb] bg-[#fdecea] px-3 py-2 text-[10px] font-medium text-[#b42318]"><span className="size-1.5 rounded-full bg-[#c0392b]" />Camera scanner not connected</span>
           </div>
 
           <section className="mt-7 grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.8fr)]">
-            <article className="rounded-lg border border-[#e9ede8] bg-white p-4 md:p-6">
+            <article className="rounded-lg border border-[#dee2e6] bg-white p-4 md:p-6">
               <div className="flex items-start justify-between gap-3">
-                <div><h2 className="m-0 text-[14px] font-semibold">Scan a meal pass</h2><p className="mb-0 mt-1.5 text-[10px] text-[#8a958d]">Verify a member’s access at the serving point</p></div>
-                <span className="grid size-9 place-items-center rounded-md bg-[#e8f2e9] text-forest"><ScannerIcon name="scanner" size={19} /></span>
+                <div><h2 className="m-0 text-[14px] font-semibold">Scan a meal pass</h2><p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Verify a member’s access at the serving point</p></div>
+                <span className="grid size-9 place-items-center rounded-md bg-[#f8f9fa] text-forest"><ScannerIcon name="scanner" size={19} /></span>
               </div>
-              <div className="mt-5 grid min-h-[280px] place-items-center rounded-lg border border-dashed border-[#dce5dc] bg-[#fafbf9] p-6 text-center">
+              <div className="mt-5 grid min-h-[280px] place-items-center rounded-lg border border-dashed border-[#dee2e6] bg-[#f8f9fa] p-6 text-center">
                 <div className="max-w-[360px]">
-                  <span className="mx-auto grid size-[62px] place-items-center rounded-2xl bg-[#e8f2e9] text-forest"><ScannerIcon name="scanner" size={30} /></span>
+                  <span className="mx-auto grid size-[62px] place-items-center rounded-2xl bg-[#f8f9fa] text-forest"><ScannerIcon name="scanner" size={30} /></span>
                   <h3 className="mb-2 mt-4 text-[15px] font-semibold">Your scanner workspace is ready</h3>
-                  <p className="mb-0 text-[11px] leading-[1.7] text-[#78847c]">Live QR-code scanning isn’t configured in this preview. Connect a camera scanner to verify member meal passes here.</p>
-                  <a className="mt-5 inline-flex h-9 items-center gap-2 rounded-md border border-[#d5e2d7] bg-white px-3 text-[10px] font-semibold text-forest no-underline transition hover:bg-[#f3f7f1]" href="/admin">
+                  <p className="mb-0 text-[11px] leading-[1.7] text-[#666666]">Live QR-code scanning isn’t configured in this preview. Connect a camera scanner to verify member meal passes here.</p>
+                  <a className="mt-5 inline-flex h-9 items-center gap-2 rounded-md border border-[#dee2e6] bg-white px-3 text-[10px] font-semibold text-forest no-underline transition hover:bg-[#f8f9fa]" href="/admin">
                     <ScannerIcon name="overview" size={14} /> Back to overview
                   </a>
                 </div>
               </div>
             </article>
 
-            <article className="rounded-lg border border-[#e9ede8] bg-white p-4 md:p-5">
+            <article className="rounded-lg border border-[#dee2e6] bg-white p-4 md:p-5">
               <h2 className="m-0 text-[14px] font-semibold">Today’s check-ins</h2>
-              <p className="mb-0 mt-1.5 text-[10px] text-[#8a958d]">Across all meal locations</p>
-              <div className="mt-5 rounded-lg bg-[#f5f8f3] p-4">
-                <span className="text-[10px] text-[#748078]">Meals verified today</span>
+              <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Across all meal locations</p>
+              <div className="mt-5 rounded-lg bg-[#f8f9fa] p-4">
+                <span className="text-[10px] text-[#666666]">Meals verified today</span>
                 <strong className="mt-1 block text-[30px] font-semibold tracking-[-1.5px]">1,284</strong>
-                <span className="mt-1 inline-flex items-center gap-1 text-[9px] font-medium text-[#438357]">↑ 12.8% <span className="font-normal text-[#89948c]">compared with yesterday</span></span>
+                <span className="mt-1 inline-flex items-center gap-1 text-[9px] font-medium text-[#2c3e50]">↑ 12.8% <span className="font-normal text-[#666666]">compared with yesterday</span></span>
               </div>
-              <div className="mt-4 divide-y divide-[#edf0eb]">
-                <div className="flex items-center justify-between py-3 text-[10px]"><span className="text-[#748078]">Kigali Centre</span><strong className="font-semibold">624 scans</strong></div>
-                <div className="flex items-center justify-between py-3 text-[10px]"><span className="text-[#748078]">Nyamirambo Hub</span><strong className="font-semibold">398 scans</strong></div>
-                <div className="flex items-center justify-between py-3 text-[10px]"><span className="text-[#748078]">Remera Kitchen</span><strong className="font-semibold">262 scans</strong></div>
+              <div className="mt-4 divide-y divide-[#dee2e6]">
+                <div className="flex items-center justify-between py-3 text-[10px]"><span className="text-[#666666]">Kigali Centre</span><strong className="font-semibold">624 scans</strong></div>
+                <div className="flex items-center justify-between py-3 text-[10px]"><span className="text-[#666666]">Nyamirambo Hub</span><strong className="font-semibold">398 scans</strong></div>
+                <div className="flex items-center justify-between py-3 text-[10px]"><span className="text-[#666666]">Remera Kitchen</span><strong className="font-semibold">262 scans</strong></div>
               </div>
             </article>
           </section>
 
-          <section className="mt-5 rounded-lg border border-[#e9ede8] bg-white">
-            <div className="border-b border-[#edf0eb] px-4 py-4 md:px-5">
+          <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white">
+            <div className="border-b border-[#dee2e6] px-4 py-4 md:px-5">
               <h2 className="m-0 text-[14px] font-semibold">Recent verified passes</h2>
-              <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Latest meal check-ins from your locations</p>
+              <p className="mb-0 mt-1 text-[10px] text-[#666666]">Latest meal check-ins from your locations</p>
             </div>
             <div aria-label="Recent verified passes table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
               <table className="w-full min-w-[620px] border-collapse text-left">
-                <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">RESULT</th></tr></thead>
+                <thead><tr className="bg-[#f8f9fa] text-[9px] font-semibold text-[#666666]"><th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">RESULT</th></tr></thead>
                 <tbody>
                   {pagination.pageItems.map((scan) => (
-                    <tr className="border-t border-[#f0f2ef] text-[10px]" key={scan.id}>
-                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 place-items-center rounded-full text-[9px] font-semibold ${scan.color}`}>{scan.initials}</span><span><strong className="block font-semibold text-[#35443a]">{scan.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{scan.id}</small></span></div></td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meal">{scan.meal}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Location">{scan.location}</td>
-                      <td className="px-4 py-3.5 text-[#758178]" data-label="Time">{scan.time}</td>
-                      <td className="px-4 py-3.5" data-label="Result"><span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf3e9] px-2 py-1 text-[9px] font-medium text-[#39764d]"><span className="size-1.5 rounded-full bg-[#5c9b6b]" />Verified</span></td>
+                    <tr className="border-t border-[#dee2e6] text-[10px]" key={scan.id}>
+                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 place-items-center rounded-full text-[9px] font-semibold ${scan.color}`}>{scan.initials}</span><span><strong className="block font-semibold text-[#333333]">{scan.name}</strong><small className="mt-1 block text-[9px] text-[#666666]">{scan.id}</small></span></div></td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Meal">{scan.meal}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Location">{scan.location}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Time">{scan.time}</td>
+                      <td className="px-4 py-3.5" data-label="Result"><span className="inline-flex items-center gap-1.5 rounded-full bg-[#f8f9fa] px-2 py-1 text-[9px] font-medium text-[#2c3e50]"><span className="size-1.5 rounded-full bg-[#2c3e50]" />Verified</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
-            <div className="border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">Live scan data isn’t connected</div>
+            <div className="border-t border-[#dee2e6] px-5 py-3 text-[9px] text-[#666666]">Live scan data isn’t connected</div>
           </section>
-          <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Scanner workspace</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Scanner workspace</footer>
         </main>
       </div>
     </div>

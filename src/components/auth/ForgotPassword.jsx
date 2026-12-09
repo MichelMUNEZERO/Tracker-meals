@@ -18,8 +18,8 @@ function ForgotPassword() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f7f8f5] px-5 py-10 text-ink">
-      <section className="w-full max-w-[430px] rounded-xl border border-[#e9ede8] bg-white p-6 shadow-sm sm:p-8">
+    <main className="grid min-h-screen place-items-center bg-[#f8f9fa] px-5 py-10 text-ink">
+      <section className="w-full max-w-[430px] rounded-xl border border-[#dee2e6] bg-white p-6 shadow-sm sm:p-8">
         <a className="mb-9 inline-flex items-center gap-2.5 text-xl font-bold tracking-[-1px] text-ink no-underline" href="/">
           <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><MealIcon /></span>
           mytrack<span className="text-peach">.</span>
@@ -30,14 +30,14 @@ function ForgotPassword() {
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#34443a]" htmlFor="recovery-email">Email address</label>
-            <input autoComplete="email" className="h-12 w-full rounded-md border border-[#dce4dc] bg-white px-3.5 text-sm text-ink outline-none transition placeholder:text-[#9aa39c] focus:border-forest focus:ring-2 focus:ring-forest/10" id="recovery-email" name="email" placeholder="you@example.com" required type="email" />
+            <label className="mb-2 block text-sm font-semibold text-[#333333]" htmlFor="recovery-email">Email address</label>
+            <input autoComplete="email" className="h-12 w-full rounded-md border border-[#dee2e6] bg-white px-3.5 text-sm text-ink outline-none transition placeholder:text-[#666666] focus:border-forest focus:ring-2 focus:ring-forest/10" id="recovery-email" name="email" placeholder="you@example.com" required type="email" />
           </div>
           <button className="inline-flex h-12 w-full items-center justify-center rounded-md bg-forest text-sm font-semibold text-white transition hover:bg-forest-dark" type="submit">Send reset link</button>
-          {message && <p className="mb-0 rounded-md border border-[#f1d8c6] bg-[#fff7f0] px-3.5 py-3 text-sm text-[#8a5638]" role="alert">{message}</p>}
+          {message && <p className="mb-0 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-3.5 py-3 text-sm text-[#b42318]" role="alert">{message}</p>}
         </form>
 
-        <div className="mt-5 rounded-md border border-[#f1dfca] bg-[#fff8ef] px-3.5 py-3 text-[10px] leading-[1.7] text-[#805e35]" role="note">
+        <div className="mt-5 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-3.5 py-3 text-[10px] leading-[1.7] text-[#b42318]" role="note">
           This frontend preview is not connected to an authentication service. Password reset requests cannot be sent yet.
         </div>
         <a className="mt-6 inline-flex w-full items-center justify-center rounded-md py-2 text-sm font-semibold text-forest no-underline hover:text-forest-dark" href="/login">Back to sign in</a>

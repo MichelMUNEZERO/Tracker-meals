@@ -24,7 +24,7 @@ function WorkspaceMobileMenu() {
         aria-controls="workspace-mobile-navigation"
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close workspace navigation' : 'Open workspace navigation'}
-        className="grid size-10 shrink-0 place-items-center rounded-md border border-[#e5eae4] bg-white text-[#536158] transition hover:bg-[#f5f7f3]"
+        className="grid size-10 shrink-0 place-items-center rounded-md border border-[#dee2e6] bg-white text-[#2c3e50] transition hover:bg-[#f8f9fa]"
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
@@ -33,11 +33,11 @@ function WorkspaceMobileMenu() {
         </svg>
       </button>
       {isOpen && (
-        <nav aria-label="Mobile workspace navigation" className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100vh-68px)] overflow-y-auto border-y border-[#e9ede8] bg-white px-4 py-3 shadow-lg" id="workspace-mobile-navigation">
+        <nav aria-label="Mobile workspace navigation" className="fixed inset-x-0 top-[68px] z-50 max-h-[calc(100vh-68px)] overflow-y-auto border-y border-[#dee2e6] bg-white px-4 py-3 shadow-lg" id="workspace-mobile-navigation">
           <div className="mx-auto max-w-[720px]">
             <button
               aria-pressed={isCollapsed}
-              className="mb-2 flex min-h-10 items-center gap-2 rounded-md px-3 text-xs font-medium text-[#68766d] transition hover:bg-[#f5f7f3] hover:text-forest"
+              className="mb-2 flex min-h-10 items-center gap-2 rounded-md px-3 text-xs font-medium text-[#666666] transition hover:bg-[#f8f9fa] hover:text-forest"
               onClick={() => setIsCollapsed((collapsed) => !collapsed)}
               type="button"
             >
@@ -53,7 +53,7 @@ function WorkspaceMobileMenu() {
                   <a
                     aria-current={isCurrent ? 'page' : undefined}
                     aria-label={isCollapsed ? link.label : undefined}
-                    className={`flex min-h-11 items-center rounded-md text-sm font-medium no-underline transition ${isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'} ${isCurrent ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`}
+                    className={`flex min-h-11 items-center rounded-md text-sm font-medium no-underline transition ${isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'} ${isCurrent ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`}
                     href={link.href}
                     key={link.href}
                     onClick={() => setIsOpen(false)}
