@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #17231e;
-  --color-muted: #6d7872;
-  --color-forest: #205943;
-  --color-forest-dark: #174b37;
-  --color-mint: #e8f2e9;
-  --color-peach: #df8d5c;
+  --color-primary: #2c3e50;
+  --color-primary-dark: #243447;
+  --color-accent: #e74c3c;
+  --color-accent-dark: #c0392b;
+  --color-surface: #ffffff;
+  --color-background: #f8f9fa;
+  --color-border: #dee2e6;
+  --color-ink: #333333;
+  --color-muted: #666666;
+  --color-forest: #2c3e50;
+  --color-forest-dark: #243447;
+  --color-mint: #f8f9fa;
+  --color-peach: #e74c3c;
 }
 
 @layer base {
@@ -46,7 +53,7 @@
     display: grid;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid #e9ede8;
+    border: 1px solid #dee2e6;
     border-radius: 8px;
     background: #fff;
   }
@@ -58,7 +65,7 @@
     gap: 10px;
     min-width: 0;
     border: 0;
-    border-bottom: 1px solid #edf0eb;
+    border-bottom: 1px solid #dee2e6;
     padding: 10px 12px;
     overflow-wrap: anywhere;
     text-align: left;
@@ -69,7 +76,7 @@
   }
 
   .responsive-table tbody td::before {
-    color: #89948c;
+    color: #666666;
     content: attr(data-label);
     font-size: 9px;
     font-weight: 700;
@@ -117,7 +124,7 @@
   .attendance-register-mobile-table th,
   .attendance-register-mobile-table td {
     overflow-wrap: anywhere;
-    border: 1px solid #cfd8cf;
+    border: 1px solid #dee2e6;
     padding: 8px 4px;
     font-size: 9px;
   }
@@ -156,10 +163,10 @@
   flex: 0 0 auto;
   align-self: flex-end;
   margin: 20px 0 0;
-  border: 1px solid #e5eae4;
+  border: 1px solid #dee2e6;
   border-radius: 6px;
   background: #fff;
-  color: #536158;
+  color: #2c3e50;
   cursor: pointer;
   padding: 0;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -180,8 +187,8 @@
 }
 
 .sidebar-collapse-toggle:hover {
-  border-color: #cbd9cc;
-  background: #f5f7f3;
+  border-color: #dee2e6;
+  background: #f8f9fa;
 }
 
 .workspace-sidebar:has(> .sidebar-collapse-toggle[aria-pressed="true"]) {
