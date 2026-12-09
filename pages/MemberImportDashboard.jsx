@@ -174,11 +174,11 @@ function MemberImportDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#f8f9fa] text-ink">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
         <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
+        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
             { label: 'Overview', icon: 'overview', href: '/admin' },
@@ -192,27 +192,27 @@ function MemberImportDashboard() {
             { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
               <Icon name={item.icon} size={18} />{item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
           ))}
         </nav>
-        <div className="mt-auto rounded-lg bg-[#f5f7f2] p-4">
+        <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
           <span className="text-[9px] font-bold tracking-[1px] text-forest">FRONTEND PREVIEW</span>
-          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#718078]">Spreadsheet files are read locally. No real accounts or emails are created.</p>
+          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#666666]">Spreadsheet files are read locally. No real accounts or emails are created.</p>
         </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#edf0eb] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#87928a]">@{profile.username}</small></span>
+        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
+          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
         </a>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
-            <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a><span aria-hidden="true">›</span><span className="font-semibold text-[#35443a]">Import members</span>
+          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
+            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a><span aria-hidden="true">›</span><span className="font-semibold text-[#333333]">Import members</span>
           </div>
         </header>
 
@@ -220,30 +220,30 @@ function MemberImportDashboard() {
           <div>
             <span className="text-[9px] font-bold tracking-[1.5px] text-forest">MEMBER ONBOARDING</span>
             <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Import members</h1>
-            <p className="m-0 text-[12px] text-[#78847c]">Upload an Excel list, choose the event duration, and preview member accounts.</p>
+            <p className="m-0 text-[12px] text-[#666666]">Upload an Excel list, choose the event duration, and preview member accounts.</p>
           </div>
 
-          <div className="mt-6 rounded-lg border border-[#f1dfca] bg-[#fff8ef] px-4 py-3 text-[10px] leading-[1.7] text-[#805e35]" role="note">
+          <div className="mt-6 rounded-lg border border-[#f5c6cb] bg-[#fdecea] px-4 py-3 text-[10px] leading-[1.7] text-[#b42318]" role="note">
             Frontend demo only. Spreadsheet data stays in this browser session; creating accounts here does not save to a server, set passwords, or send invitations.
           </div>
 
           <div className="mt-5 grid items-start gap-4 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-            <section className="rounded-lg border border-[#e9ede8] bg-white p-4 md:p-5">
-              <div className="border-b border-[#edf0eb] pb-4">
+            <section className="rounded-lg border border-[#dee2e6] bg-white p-4 md:p-5">
+              <div className="border-b border-[#dee2e6] pb-4">
                 <span className="text-[9px] font-bold tracking-[1.2px] text-forest">STEP 1</span>
                 <h2 className="mb-0 mt-1.5 text-[14px] font-semibold">Event details</h2>
-                <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Set which event the imported members will join.</p>
+                <p className="mb-0 mt-1 text-[10px] text-[#666666]">Set which event the imported members will join.</p>
               </div>
               <div className="mt-4">
-                <label className="mb-2 block text-[10px] font-semibold text-[#536158]" htmlFor="event-name">Event or program name</label>
-                <input className="h-10 w-full rounded-md border border-[#dce4dc] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-name" onChange={(event) => { setProgramName(event.target.value); setCreatedAccounts(null) }} placeholder="e.g. Community Meal Program" required value={programName} />
+                <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="event-name">Event or program name</label>
+                <input className="h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-name" onChange={(event) => { setProgramName(event.target.value); setCreatedAccounts(null) }} placeholder="e.g. Community Meal Program" required value={programName} />
               </div>
               <div className="mt-4">
                 <fieldset className="border-0 p-0">
-                  <legend className="mb-2 text-[10px] font-semibold text-[#536158]">Meal types</legend>
+                  <legend className="mb-2 text-[10px] font-semibold text-[#2c3e50]">Meal types</legend>
                   <div className="flex flex-wrap gap-3">
                     {mealTypes.map((mealType) => (
-                      <label className="inline-flex items-center gap-1.5 text-[10px] text-[#536158]" key={mealType}>
+                      <label className="inline-flex items-center gap-1.5 text-[10px] text-[#2c3e50]" key={mealType}>
                         <input checked={selectedMealTypes.includes(mealType)} className="accent-forest" onChange={() => {
                           setSelectedMealTypes((current) => current.includes(mealType)
                             ? current.filter((selected) => selected !== mealType)
@@ -257,85 +257,85 @@ function MemberImportDashboard() {
                 </fieldset>
               </div>
               <div className="mt-4">
-                <label className="mb-2 block text-[10px] font-semibold text-[#536158]" htmlFor="event-start">Start date</label>
-                <input className="h-10 w-full rounded-md border border-[#dce4dc] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-start" onChange={(event) => { setStartDate(event.target.value); setCreatedAccounts(null) }} required type="date" value={startDate} />
+                <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="event-start">Start date</label>
+                <input className="h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-start" onChange={(event) => { setStartDate(event.target.value); setCreatedAccounts(null) }} required type="date" value={startDate} />
               </div>
               <div className="mt-4">
-                <label className="mb-2 block text-[10px] font-semibold text-[#536158]" htmlFor="event-duration">How long will the event last?</label>
-                <select className="h-10 w-full rounded-md border border-[#dce4dc] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-duration" onChange={(event) => { setDuration(event.target.value); setCreatedAccounts(null) }} value={duration}>
+                <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="event-duration">How long will the event last?</label>
+                <select className="h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-duration" onChange={(event) => { setDuration(event.target.value); setCreatedAccounts(null) }} value={duration}>
                   <option value="7">1 week</option><option value="14">2 weeks</option><option value="30">1 month</option><option value="90">3 months</option><option value="custom">Choose end date</option>
                 </select>
               </div>
               {duration === 'custom' && (
                 <div className="mt-4">
-                  <label className="mb-2 block text-[10px] font-semibold text-[#536158]" htmlFor="event-end">End date</label>
-                  <input className="h-10 w-full rounded-md border border-[#dce4dc] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-end" min={startDate} onChange={(event) => { setCustomEndDate(event.target.value); setCreatedAccounts(null) }} required type="date" value={customEndDate} />
+                  <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="event-end">End date</label>
+                  <input className="h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-end" min={startDate} onChange={(event) => { setCustomEndDate(event.target.value); setCreatedAccounts(null) }} required type="date" value={customEndDate} />
                 </div>
               )}
-              <p className="mb-0 mt-4 rounded-md bg-[#f5f7f2] px-3 py-2.5 text-[10px] text-[#68766d]">
-                Meal types: <strong className="font-semibold text-[#35443a]">{selectedMealTypes.join(', ') || 'Select at least one'}</strong> · Member access: <strong className="font-semibold text-[#35443a]">{formatDate(startDate)}</strong> to <strong className="font-semibold text-[#35443a]">{formatDate(endDate)}</strong>
+              <p className="mb-0 mt-4 rounded-md bg-[#f8f9fa] px-3 py-2.5 text-[10px] text-[#666666]">
+                Meal types: <strong className="font-semibold text-[#333333]">{selectedMealTypes.join(', ') || 'Select at least one'}</strong> · Member access: <strong className="font-semibold text-[#333333]">{formatDate(startDate)}</strong> to <strong className="font-semibold text-[#333333]">{formatDate(endDate)}</strong>
               </p>
             </section>
 
-            <section className="rounded-lg border border-[#e9ede8] bg-white p-4 md:p-5">
-              <div className="border-b border-[#edf0eb] pb-4">
+            <section className="rounded-lg border border-[#dee2e6] bg-white p-4 md:p-5">
+              <div className="border-b border-[#dee2e6] pb-4">
                 <span className="text-[9px] font-bold tracking-[1.2px] text-forest">STEP 2</span>
                 <h2 className="mb-0 mt-1.5 text-[14px] font-semibold">Upload Excel file</h2>
-                <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Use an .xlsx file with Name and Email columns in the first worksheet.</p>
+                <p className="mb-0 mt-1 text-[10px] text-[#666666]">Use an .xlsx file with Name and Email columns in the first worksheet.</p>
               </div>
-              <label className="mt-4 flex min-h-[145px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#dce5dc] bg-[#fafbf9] px-5 py-6 text-center transition hover:border-[#9db9a2] hover:bg-[#f5f8f3]">
-                <span className="grid size-11 place-items-center rounded-xl bg-[#e8f2e9] text-forest"><Icon name="import" size={21} /></span>
-                <strong className="mt-3 text-[11px] font-semibold text-[#35443a]">{fileName || 'Choose a spreadsheet to upload'}</strong>
-                <span className="mt-1.5 text-[9px] text-[#89948c]">{isReading ? 'Reading spreadsheet locally…' : 'Excel .xlsx · Maximum file size 5 MB'}</span>
+              <label className="mt-4 flex min-h-[145px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#dee2e6] bg-[#f8f9fa] px-5 py-6 text-center transition hover:border-[#dee2e6] hover:bg-[#f8f9fa]">
+                <span className="grid size-11 place-items-center rounded-xl bg-[#f8f9fa] text-forest"><Icon name="import" size={21} /></span>
+                <strong className="mt-3 text-[11px] font-semibold text-[#333333]">{fileName || 'Choose a spreadsheet to upload'}</strong>
+                <span className="mt-1.5 text-[9px] text-[#666666]">{isReading ? 'Reading spreadsheet locally…' : 'Excel .xlsx · Maximum file size 5 MB'}</span>
                 <input accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" disabled={isReading} onChange={handleFileChange} type="file" />
               </label>
-              <div className="mt-3 rounded-md bg-[#f5f7f2] px-3 py-2.5 text-[9px] leading-[1.7] text-[#748078]">
-                Required columns: <strong className="font-semibold text-[#536158]">Name</strong> and <strong className="font-semibold text-[#536158]">Email</strong>. “Full Name” and “Email Address” are also recognized. Each member needs a valid, unique email address.
+              <div className="mt-3 rounded-md bg-[#f8f9fa] px-3 py-2.5 text-[9px] leading-[1.7] text-[#666666]">
+                Required columns: <strong className="font-semibold text-[#2c3e50]">Name</strong> and <strong className="font-semibold text-[#2c3e50]">Email</strong>. “Full Name” and “Email Address” are also recognized. Each member needs a valid, unique email address.
               </div>
-              {importError && <p className="mb-0 mt-3 rounded-md border border-[#f1d8c6] bg-[#fff7f0] px-3 py-2.5 text-[10px] text-[#8a5638]" role="alert">{importError}</p>}
-              {members.length > 0 && <div className="mt-3 flex flex-wrap gap-2 text-[9px]"><span className="rounded-full bg-[#eaf3e9] px-2.5 py-1 font-medium text-[#39764d]">{readyMembers.length} ready</span><span className="rounded-full bg-[#fbf2e7] px-2.5 py-1 font-medium text-[#a7783c]">{invalidCount} need review</span><span className="self-center text-[#89948c]">Rows are validated before account creation.</span></div>}
+              {importError && <p className="mb-0 mt-3 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-3 py-2.5 text-[10px] text-[#b42318]" role="alert">{importError}</p>}
+              {members.length > 0 && <div className="mt-3 flex flex-wrap gap-2 text-[9px]"><span className="rounded-full bg-[#f8f9fa] px-2.5 py-1 font-medium text-[#2c3e50]">{readyMembers.length} ready</span><span className="rounded-full bg-[#fdecea] px-2.5 py-1 font-medium text-[#b42318]">{invalidCount} need review</span><span className="self-center text-[#666666]">Rows are validated before account creation.</span></div>}
             </section>
           </div>
 
           {members.length > 0 && (
-            <section className="mt-5 rounded-lg border border-[#e9ede8] bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0eb] px-4 py-4 md:px-5">
-                <div><h2 className="m-0 text-[14px] font-semibold">Member preview</h2><p className="mb-0 mt-1 text-[10px] text-[#8a958d]">{members.length} spreadsheet rows found · {readyMembers.length} eligible for demo creation</p></div>
+            <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dee2e6] px-4 py-4 md:px-5">
+                <div><h2 className="m-0 text-[14px] font-semibold">Member preview</h2><p className="mb-0 mt-1 text-[10px] text-[#666666]">{members.length} spreadsheet rows found · {readyMembers.length} eligible for demo creation</p></div>
                 <button className="inline-flex h-9 items-center gap-2 rounded-md bg-forest px-3.5 text-[10px] font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50" disabled={!readyMembers.length || !programName.trim() || !selectedMealTypes.length || !validEventDates || isReading} onClick={createPreviewAccounts} type="button">
                   Create {readyMembers.length} demo accounts
                 </button>
               </div>
               <div aria-label="Member preview table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
                 <table className="w-full min-w-[640px] border-collapse text-left">
-                  <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]"><th className="px-5 py-3 font-medium">ROW</th><th className="px-4 py-3 font-medium">FULL NAME</th><th className="px-4 py-3 font-medium">EMAIL</th><th className="px-4 py-3 font-medium">VALIDATION</th></tr></thead>
+                  <thead><tr className="bg-[#f8f9fa] text-[9px] font-semibold text-[#666666]"><th className="px-5 py-3 font-medium">ROW</th><th className="px-4 py-3 font-medium">FULL NAME</th><th className="px-4 py-3 font-medium">EMAIL</th><th className="px-4 py-3 font-medium">VALIDATION</th></tr></thead>
                   <tbody>
                     {memberPagination.pageItems.map((member) => (
-                      <tr className="border-t border-[#f0f2ef] text-[10px]" key={`${member.row}-${member.email}`}>
-                        <td className="px-5 py-3.5 text-[#89948c]" data-label="Row">{member.row}</td>
-                        <td className="px-4 py-3.5 font-medium text-[#35443a]" data-label="Full name">{member.name || '—'}</td>
-                        <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Email">{member.email || '—'}</td>
-                        <td className="px-4 py-3.5" data-label="Validation"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${member.status === 'Ready' ? 'bg-[#eaf3e9] text-[#39764d]' : 'bg-[#fbf2e7] text-[#a7783c]'}`}><span className={`size-1.5 rounded-full ${member.status === 'Ready' ? 'bg-[#5c9b6b]' : 'bg-[#d6a158]'}`} />{member.status === 'Ready' ? 'Ready' : member.errors.join(', ')}</span></td>
+                      <tr className="border-t border-[#dee2e6] text-[10px]" key={`${member.row}-${member.email}`}>
+                        <td className="px-5 py-3.5 text-[#666666]" data-label="Row">{member.row}</td>
+                        <td className="px-4 py-3.5 font-medium text-[#333333]" data-label="Full name">{member.name || '—'}</td>
+                        <td className="px-4 py-3.5 text-[#666666]" data-label="Email">{member.email || '—'}</td>
+                        <td className="px-4 py-3.5" data-label="Validation"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${member.status === 'Ready' ? 'bg-[#f8f9fa] text-[#2c3e50]' : 'bg-[#fdecea] text-[#b42318]'}`}><span className={`size-1.5 rounded-full ${member.status === 'Ready' ? 'bg-[#2c3e50]' : 'bg-[#c0392b]'}`} />{member.status === 'Ready' ? 'Ready' : member.errors.join(', ')}</span></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <Pagination currentPage={memberPagination.currentPage} onPageChange={memberPagination.setCurrentPage} pageSize={memberPagination.pageSize} totalItems={memberPagination.totalItems} />
-              <p className="mb-0 border-t border-[#edf0eb] px-5 py-3 text-[9px] text-[#89948c]">All valid rows are included in the demo account count.</p>
+              <p className="mb-0 border-t border-[#dee2e6] px-5 py-3 text-[9px] text-[#666666]">All valid rows are included in the demo account count.</p>
             </section>
           )}
 
           {createdAccounts && (
-            <section className="mt-5 rounded-lg border border-[#cfe2d0] bg-[#f2f8f1] p-4 md:p-5" role="status">
-              <h2 className="m-0 text-[13px] font-semibold text-[#286449]">Demo accounts prepared</h2>
-              <p className="mb-0 mt-2 text-[10px] leading-[1.7] text-[#4c6854]">
+            <section className="mt-5 rounded-lg border border-[#dee2e6] bg-[#f8f9fa] p-4 md:p-5" role="status">
+              <h2 className="m-0 text-[13px] font-semibold text-[#2c3e50]">Demo accounts prepared</h2>
+              <p className="mb-0 mt-2 text-[10px] leading-[1.7] text-[#2c3e50]">
                 {createdAccounts.count} accounts are ready for <strong>{createdAccounts.programName}</strong> ({createdAccounts.mealTypes.join(', ')}), from {formatDate(createdAccounts.startDate)} through {formatDate(createdAccounts.endDate)}. This preview does not save accounts to a server or send login details.
               </p>
-              <div className="mt-4 rounded-md border border-[#dce9dc] bg-white">
+              <div className="mt-4 rounded-md border border-[#dee2e6] bg-white">
                 <div aria-label="Demo account preview table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
                   <table className="w-full min-w-[560px] border-collapse text-left">
-                    <thead><tr className="bg-[#f7faf6] text-[9px] font-semibold text-[#89948c]"><th className="px-4 py-2.5 font-medium">DEMO ACCOUNT</th><th className="px-4 py-2.5 font-medium">EMAIL</th><th className="px-4 py-2.5 font-medium">PREVIEW USERNAME</th><th className="px-4 py-2.5 font-medium">ACCESS THROUGH</th></tr></thead>
-                    <tbody>{accountPagination.pageItems.map((account) => <tr className="border-t border-[#edf0eb] text-[10px]" key={account.accountId}><td className="px-4 py-2.5 font-medium text-[#35443a]" data-label="Demo account">{account.accountId} · {account.name}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Email">{account.email}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Preview username">{account.username}</td><td className="px-4 py-2.5 text-[#5f6d63]" data-label="Access through">{formatDate(createdAccounts.endDate)}</td></tr>)}</tbody>
+                    <thead><tr className="bg-[#f8f9fa] text-[9px] font-semibold text-[#666666]"><th className="px-4 py-2.5 font-medium">DEMO ACCOUNT</th><th className="px-4 py-2.5 font-medium">EMAIL</th><th className="px-4 py-2.5 font-medium">PREVIEW USERNAME</th><th className="px-4 py-2.5 font-medium">ACCESS THROUGH</th></tr></thead>
+                    <tbody>{accountPagination.pageItems.map((account) => <tr className="border-t border-[#dee2e6] text-[10px]" key={account.accountId}><td className="px-4 py-2.5 font-medium text-[#333333]" data-label="Demo account">{account.accountId} · {account.name}</td><td className="px-4 py-2.5 text-[#666666]" data-label="Email">{account.email}</td><td className="px-4 py-2.5 text-[#666666]" data-label="Preview username">{account.username}</td><td className="px-4 py-2.5 text-[#666666]" data-label="Access through">{formatDate(createdAccounts.endDate)}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <Pagination currentPage={accountPagination.currentPage} onPageChange={accountPagination.setCurrentPage} pageSize={accountPagination.pageSize} totalItems={accountPagination.totalItems} />
@@ -343,7 +343,7 @@ function MemberImportDashboard() {
             </section>
           )}
 
-          <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Member import preview</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Member import preview</footer>
         </main>
       </div>
     </div>
