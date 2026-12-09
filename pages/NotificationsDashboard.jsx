@@ -134,11 +134,11 @@ function NotificationsDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#f8f9fa] text-ink">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
         <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
+        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
             { label: 'Overview', icon: 'overview', href: '/admin' },
@@ -152,27 +152,27 @@ function NotificationsDashboard() {
             { label: 'Notifications', icon: 'bell', href: '/notifications', selected: true },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
               <Icon name={item.icon} size={18} />
               {item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
           ))}
         </nav>
-        <a className="mt-auto flex items-center gap-3 border-t border-[#edf0eb] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#87928a]">@{profile.username}</small></span>
+        <a className="mt-auto flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
+          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
         </a>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
-            <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
-            <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Notifications</span>
+          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
+            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a>
+            <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">Notifications</span>
           </div>
-          <a aria-label="Notifications" aria-current="page" className="ml-auto grid size-9 place-items-center rounded-md border border-[#edf0eb] bg-[#f7faf6] text-forest lg:hidden" href="/notifications"><Icon name="bell" size={17} /></a>
+          <a aria-label="Notifications" aria-current="page" className="ml-auto grid size-9 place-items-center rounded-md border border-[#dee2e6] bg-[#f8f9fa] text-forest lg:hidden" href="/notifications"><Icon name="bell" size={17} /></a>
         </header>
 
         <main className="mx-auto max-w-[1050px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
@@ -180,25 +180,25 @@ function NotificationsDashboard() {
             <div>
               <span className="text-[9px] font-bold tracking-[1.5px] text-forest">STAY UP TO DATE</span>
               <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Notifications</h1>
-              <p className="m-0 text-[12px] text-[#78847c]">Updates about meals, members, and your workspace.</p>
+              <p className="m-0 text-[12px] text-[#666666]">Updates about meals, members, and your workspace.</p>
             </div>
-            <button className="inline-flex h-9 items-center rounded-md border border-[#d5e2d7] bg-white px-3 text-[10px] font-semibold text-forest transition hover:bg-[#f3f7f1] disabled:cursor-not-allowed disabled:opacity-50" disabled={unreadCount === 0} onClick={markAllAsRead} type="button">
+            <button className="inline-flex h-9 items-center rounded-md border border-[#dee2e6] bg-white px-3 text-[10px] font-semibold text-forest transition hover:bg-[#f8f9fa] disabled:cursor-not-allowed disabled:opacity-50" disabled={unreadCount === 0} onClick={markAllAsRead} type="button">
               Mark all as read
             </button>
           </div>
 
-          <section aria-label="Notification list" className="mt-6 overflow-hidden rounded-lg border border-[#e9ede8] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0eb] px-4 py-3.5 md:px-5">
+          <section aria-label="Notification list" className="mt-6 overflow-hidden rounded-lg border border-[#dee2e6] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dee2e6] px-4 py-3.5 md:px-5">
               <div className="flex items-center gap-2">
                 <h2 className="m-0 text-[12px] font-semibold">Recent updates</h2>
-                {unreadCount > 0 && <span className="rounded-full bg-[#eaf2e9] px-2 py-1 text-[9px] font-semibold text-forest">{unreadCount} unread</span>}
+                {unreadCount > 0 && <span className="rounded-full bg-[#f8f9fa] px-2 py-1 text-[9px] font-semibold text-forest">{unreadCount} unread</span>}
               </div>
               <div aria-label="Filter notifications" className="flex gap-1" role="group">
                 {[
                   { id: 'all', label: 'All' },
                   { id: 'unread', label: 'Unread' },
                 ].map((option) => (
-                  <button aria-pressed={filter === option.id} className={`rounded-md px-3 py-1.5 text-[10px] font-medium transition ${filter === option.id ? 'bg-[#eaf2e9] text-forest' : 'text-[#78847c] hover:bg-[#f5f7f3]'}`} key={option.id} onClick={() => setFilter(option.id)} type="button">
+                  <button aria-pressed={filter === option.id} className={`rounded-md px-3 py-1.5 text-[10px] font-medium transition ${filter === option.id ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa]'}`} key={option.id} onClick={() => setFilter(option.id)} type="button">
                     {option.label}
                   </button>
                 ))}
@@ -208,25 +208,25 @@ function NotificationsDashboard() {
             {visibleNotifications.length > 0 ? (
               <ul className="m-0 list-none p-0">
                 {visibleNotifications.map((notification) => (
-                  <li className={`flex items-start gap-3 border-b border-[#edf0eb] px-4 py-4 last:border-b-0 md:gap-4 md:px-5 ${notification.unread ? 'bg-[#fbfcfa]' : 'bg-white'}`} key={notification.id}>
-                    <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-md ${notification.unread ? 'bg-[#eaf2e9] text-forest' : 'bg-[#f3f5f2] text-[#748178]'}`}>
+                  <li className={`flex items-start gap-3 border-b border-[#dee2e6] px-4 py-4 last:border-b-0 md:gap-4 md:px-5 ${notification.unread ? 'bg-[#f8f9fa]' : 'bg-white'}`} key={notification.id}>
+                    <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-md ${notification.unread ? 'bg-[#f8f9fa] text-forest' : 'bg-[#f8f9fa] text-[#666666]'}`}>
                       <Icon name={notification.icon} size={17} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <h3 className="m-0 text-[11px] font-semibold text-[#35443a]">{notification.title}</h3>
-                        {notification.unread && <span aria-label="Unread" className="size-1.5 rounded-full bg-[#df8d5c]" />}
+                        <h3 className="m-0 text-[11px] font-semibold text-[#333333]">{notification.title}</h3>
+                        {notification.unread && <span aria-label="Unread" className="size-1.5 rounded-full bg-[#c0392b]" />}
                       </div>
-                      <p className="mb-0 mt-1.5 text-[10px] leading-[1.7] text-[#78847c]">{notification.message}</p>
+                      <p className="mb-0 mt-1.5 text-[10px] leading-[1.7] text-[#666666]">{notification.message}</p>
                       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <span className="text-[9px] text-[#9aa39c]">{notification.category} · {notification.time}</span>
+                        <span className="text-[9px] text-[#666666]">{notification.category} · {notification.time}</span>
                         <a className="inline-flex items-center gap-1 text-[9px] font-semibold text-forest no-underline hover:text-forest-dark" href={notification.href}>
                           {notification.action}<Icon name="chevron" size={12} />
                         </a>
                       </div>
                     </div>
                     {notification.unread && (
-                      <button aria-label={`Mark ${notification.title} as read`} className="shrink-0 rounded px-2 py-1 text-[9px] font-medium text-[#718078] transition hover:bg-[#f1f5ef] hover:text-forest" onClick={() => markAsRead(notification.id)} type="button">
+                      <button aria-label={`Mark ${notification.title} as read`} className="shrink-0 rounded px-2 py-1 text-[9px] font-medium text-[#666666] transition hover:bg-[#f8f9fa] hover:text-forest" onClick={() => markAsRead(notification.id)} type="button">
                         <span className="hidden sm:inline">Mark read</span><span className="sm:hidden">Read</span>
                       </button>
                     )}
@@ -235,14 +235,14 @@ function NotificationsDashboard() {
               </ul>
             ) : (
               <div className="px-5 py-14 text-center">
-                <span className="mx-auto grid size-11 place-items-center rounded-full bg-[#f3f5f2] text-[#748178]"><Icon name="bell" size={19} /></span>
+                <span className="mx-auto grid size-11 place-items-center rounded-full bg-[#f8f9fa] text-[#666666]"><Icon name="bell" size={19} /></span>
                 <h3 className="mb-1 mt-4 text-[12px] font-semibold">You’re all caught up</h3>
-                <p className="m-0 text-[10px] text-[#87928a]">There are no unread notifications right now.</p>
+                <p className="m-0 text-[10px] text-[#666666]">There are no unread notifications right now.</p>
               </div>
             )}
           </section>
 
-          <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Notifications</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Notifications</footer>
         </main>
       </div>
     </div>

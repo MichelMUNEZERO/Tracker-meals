@@ -7,12 +7,12 @@ import SidebarCollapseToggle from '../src/components/layout/SidebarCollapseToggl
 import usePagination from '../src/hooks/usePagination'
 
 const initialMembers = [
-  { id: 'MT-2048', name: 'Amara Niyonzima', email: 'amara.n@example.org', program: 'Community Lunch', meals: 18, status: 'Active', initials: 'AN', color: 'bg-[#e9f2e8] text-[#3d7650]' },
-  { id: 'MT-1932', name: 'Jean Claude Mugenzi', email: 'jc.mugenzi@example.org', program: 'Family Support', meals: 12, status: 'Active', initials: 'JM', color: 'bg-[#f8ece3] text-[#aa704e]' },
-  { id: 'MT-2175', name: 'Aline Uwase', email: 'aline.uwase@example.org', program: 'Community Lunch', meals: 21, status: 'Active', initials: 'AU', color: 'bg-[#e9edf7] text-[#586c9a]' },
-  { id: 'MT-1851', name: 'Eric Habimana', email: 'eric.h@example.org', program: 'School Meals', meals: 0, status: 'Review', initials: 'EH', color: 'bg-[#f4eafa] text-[#85569a]' },
-  { id: 'MT-2260', name: 'Mireille Kayitesi', email: 'mireille.k@example.org', program: 'Family Support', meals: 16, status: 'Active', initials: 'MK', color: 'bg-[#e7f1f0] text-[#427a73]' },
-  { id: 'MT-1764', name: 'Patrick Ndayisaba', email: 'patrick.n@example.org', program: 'Community Lunch', meals: 0, status: 'Paused', initials: 'PN', color: 'bg-[#f7eee2] text-[#99743e]' },
+  { id: 'MT-2048', name: 'Amara Niyonzima', email: 'amara.n@example.org', program: 'Community Lunch', meals: 18, status: 'Active', initials: 'AN', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-1932', name: 'Jean Claude Mugenzi', email: 'jc.mugenzi@example.org', program: 'Family Support', meals: 12, status: 'Active', initials: 'JM', color: 'bg-[#fdecea] text-[#b42318]' },
+  { id: 'MT-2175', name: 'Aline Uwase', email: 'aline.uwase@example.org', program: 'Community Lunch', meals: 21, status: 'Active', initials: 'AU', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-1851', name: 'Eric Habimana', email: 'eric.h@example.org', program: 'School Meals', meals: 0, status: 'Review', initials: 'EH', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-2260', name: 'Mireille Kayitesi', email: 'mireille.k@example.org', program: 'Family Support', meals: 16, status: 'Active', initials: 'MK', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-1764', name: 'Patrick Ndayisaba', email: 'patrick.n@example.org', program: 'Community Lunch', meals: 0, status: 'Paused', initials: 'PN', color: 'bg-[#fdecea] text-[#b42318]' },
 ]
 
 function Icon({ name, size = 20 }) {
@@ -118,11 +118,11 @@ function MembersDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#f8f9fa] text-ink">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
         <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
+        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
             { label: 'Overview', icon: 'overview', href: '/admin' },
@@ -136,144 +136,144 @@ function MembersDashboard() {
             { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
               <Icon name={item.icon} size={18} />{item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
           ))}
         </nav>
-        <div className="mt-auto rounded-lg bg-[#f5f7f2] p-4">
+        <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
           <span className="text-[9px] font-bold tracking-[1px] text-forest">MEMBER DIRECTORY</span>
-          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#718078]">Manage member details and meal balances in the sample directory.</p>
+          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#666666]">Manage member details and meal balances in the sample directory.</p>
         </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#edf0eb] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#87928a]">@{profile.username}</small></span>
+        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
+          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
         </a>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
-            <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
-            <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Members</span>
+          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
+            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a>
+            <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">Members</span>
           </div>
-          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#666666] sm:inline">Sunday, 29 November 2026</span>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
           <div>
             <span className="text-[9px] font-bold tracking-[1.5px] text-forest">PEOPLE IN YOUR PROGRAMS</span>
             <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Members</h1>
-            <p className="m-0 text-[12px] text-[#78847c]">Find members, update their details, and manage meal balances.</p>
+            <p className="m-0 text-[12px] text-[#666666]">Find members, update their details, and manage meal balances.</p>
           </div>
 
           <section aria-label="Member statistics" className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: 'Total members', value: '2,408', detail: 'Across all programs', color: 'bg-[#e8f2e9] text-forest', icon: 'members' },
-              { label: 'Active members', value: '2,193', detail: 'Currently enrolled', color: 'bg-[#eaf3e9] text-[#438357]', icon: 'activity' },
-              { label: 'Programs', value: '12', detail: 'Accepting members', color: 'bg-[#edf0f8] text-[#6679a4]', icon: 'programs' },
-              { label: 'Needs review', value: '37', detail: 'Member records', color: 'bg-[#fbf2e7] text-[#a7783c]', icon: 'reports' },
+              { label: 'Total members', value: '2,408', detail: 'Across all programs', color: 'bg-[#f8f9fa] text-forest', icon: 'members' },
+              { label: 'Active members', value: '2,193', detail: 'Currently enrolled', color: 'bg-[#f8f9fa] text-[#2c3e50]', icon: 'activity' },
+              { label: 'Programs', value: '12', detail: 'Accepting members', color: 'bg-[#f8f9fa] text-[#2c3e50]', icon: 'programs' },
+              { label: 'Needs review', value: '37', detail: 'Member records', color: 'bg-[#fdecea] text-[#b42318]', icon: 'reports' },
             ].map((stat) => (
-              <article className="rounded-lg border border-[#e9ede8] bg-white p-4 md:p-[18px]" key={stat.label}>
+              <article className="rounded-lg border border-[#dee2e6] bg-white p-4 md:p-[18px]" key={stat.label}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium text-[#748078]">{stat.label}</span>
+                  <span className="text-[10px] font-medium text-[#666666]">{stat.label}</span>
                   <span className={`grid size-8 place-items-center rounded-md ${stat.color}`}><Icon name={stat.icon} size={17} /></span>
                 </div>
                 <strong className="mt-3 block text-[25px] font-semibold tracking-[-1px]">{stat.value}</strong>
-                <span className="mt-1.5 block text-[9px] text-[#9aa39c]">{stat.detail}</span>
+                <span className="mt-1.5 block text-[9px] text-[#666666]">{stat.detail}</span>
               </article>
             ))}
           </section>
 
-          <section className="mt-5 rounded-lg border border-[#e9ede8] bg-white">
-            <div className="border-b border-[#edf0eb] px-4 py-4 md:px-5">
+          <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white">
+            <div className="border-b border-[#dee2e6] px-4 py-4 md:px-5">
               <h2 className="m-0 text-[14px] font-semibold">Member directory</h2>
-              <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Edit member records, add meal credits, or remove members from the sample directory.</p>
+              <p className="mb-0 mt-1 text-[10px] text-[#666666]">Edit member records, add meal credits, or remove members from the sample directory.</p>
             </div>
-            {feedback && <p aria-live="polite" className="m-0 border-b border-[#edf0eb] bg-[#f2f8f1] px-5 py-2.5 text-[10px] text-[#39764d]">{feedback}</p>}
+            {feedback && <p aria-live="polite" className="m-0 border-b border-[#dee2e6] bg-[#f8f9fa] px-5 py-2.5 text-[10px] text-[#2c3e50]">{feedback}</p>}
             <div className="flex flex-wrap gap-2.5 px-4 py-3 md:px-5">
-              <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-[#e5eae4] px-3 text-[#87928a] sm:max-w-[360px]">
+              <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-[#dee2e6] px-3 text-[#666666] sm:max-w-[360px]">
                 <Icon name="search" size={15} />
-                <input aria-label="Search members" className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#a0a9a2]" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, member ID, email, or program..." value={query} />
+                <input aria-label="Search members" className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#666666]" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, member ID, email, or program..." value={query} />
               </label>
-              <label className="relative flex h-9 items-center rounded-md border border-[#e5eae4]">
+              <label className="relative flex h-9 items-center rounded-md border border-[#dee2e6]">
                 <span className="sr-only">Filter members by status</span>
-                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#647168] outline-none" onChange={(event) => setStatus(event.target.value)} value={status}>
+                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#666666] outline-none" onChange={(event) => setStatus(event.target.value)} value={status}>
                   <option>All members</option><option>Active</option><option>Review</option><option>Paused</option>
                 </select>
-                <span className="pointer-events-none absolute right-2.5 text-[#849087]"><Icon name="down" size={13} /></span>
+                <span className="pointer-events-none absolute right-2.5 text-[#666666]"><Icon name="down" size={13} /></span>
               </label>
             </div>
             <div aria-label="Member directory table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
               <table className="w-full min-w-[700px] border-collapse text-left">
-                <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
+                <thead><tr className="bg-[#f8f9fa] text-[9px] font-semibold text-[#666666]">
                   <th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">PROGRAM</th><th className="px-4 py-3 font-medium">MEALS AVAILABLE</th><th className="px-4 py-3 font-medium">EXTRA SERVICE DAYS</th><th className="px-4 py-3 font-medium">STATUS</th><th className="px-4 py-3 font-medium">ACTIONS</th>
                 </tr></thead>
                 <tbody>
                   {pagination.pageItems.map((member) => (
-                    <tr className="border-t border-[#f0f2ef] text-[10px] transition hover:bg-[#fcfdfb]" key={member.id}>
-                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${member.color}`}>{member.initials}</span><span><strong className="block font-semibold text-[#35443a]">{member.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{member.id} · {member.email}</small>{(member.phoneNumber || member.registrationNumber) && <small className="mt-1 block text-[9px] text-[#98a29b]">{[member.phoneNumber, member.registrationNumber && `Reg: ${member.registrationNumber}`].filter(Boolean).join(' · ')}</small>}</span></div></td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Program">{member.program}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meals available">{member.meals}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Extra service days">{programServiceDays[member.program] ?? 0} days</td>
-                      <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${member.status === 'Active' ? 'bg-[#eaf3e9] text-[#39764d]' : member.status === 'Review' ? 'bg-[#fbf2e7] text-[#a7783c]' : 'bg-[#f0f1ef] text-[#727d75]'}`}><span className={`size-1.5 rounded-full ${member.status === 'Active' ? 'bg-[#5c9b6b]' : member.status === 'Review' ? 'bg-[#d6a158]' : 'bg-[#929b94]'}`} />{member.status}</span></td>
+                    <tr className="border-t border-[#dee2e6] text-[10px] transition hover:bg-[#f8f9fa]" key={member.id}>
+                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${member.color}`}>{member.initials}</span><span><strong className="block font-semibold text-[#333333]">{member.name}</strong><small className="mt-1 block text-[9px] text-[#666666]">{member.id} · {member.email}</small>{(member.phoneNumber || member.registrationNumber) && <small className="mt-1 block text-[9px] text-[#666666]">{[member.phoneNumber, member.registrationNumber && `Reg: ${member.registrationNumber}`].filter(Boolean).join(' · ')}</small>}</span></div></td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Program">{member.program}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Meals available">{member.meals}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Extra service days">{programServiceDays[member.program] ?? 0} days</td>
+                      <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${member.status === 'Active' ? 'bg-[#f8f9fa] text-[#2c3e50]' : member.status === 'Review' ? 'bg-[#fdecea] text-[#b42318]' : 'bg-[#f8f9fa] text-[#666666]'}`}><span className={`size-1.5 rounded-full ${member.status === 'Active' ? 'bg-[#2c3e50]' : member.status === 'Review' ? 'bg-[#c0392b]' : 'bg-[#dee2e6]'}`} />{member.status}</span></td>
                       <td className="px-4 py-3.5" data-label="Actions">
                         <div className="flex items-center gap-2">
-                          <button className="rounded border border-[#dce4dc] px-2 py-1 text-[9px] font-medium text-[#536158] hover:bg-[#f5f7f3]" onClick={() => openDialog('edit', member)} type="button">Edit</button>
-                          <button className="rounded border border-[#cfe2d0] px-2 py-1 text-[9px] font-medium text-forest hover:bg-[#f2f8f1]" onClick={() => openDialog('topup', member)} type="button">Top up</button>
-                          <button className="rounded border border-[#f1d8d0] px-2 py-1 text-[9px] font-medium text-[#a84f3b] hover:bg-[#fff7f4]" onClick={() => openDialog('delete', member)} type="button">Delete</button>
+                          <button className="rounded border border-[#dee2e6] px-2 py-1 text-[9px] font-medium text-[#2c3e50] hover:bg-[#f8f9fa]" onClick={() => openDialog('edit', member)} type="button">Edit</button>
+                          <button className="rounded border border-[#dee2e6] px-2 py-1 text-[9px] font-medium text-forest hover:bg-[#f8f9fa]" onClick={() => openDialog('topup', member)} type="button">Top up</button>
+                          <button className="rounded border border-[#f5c6cb] px-2 py-1 text-[9px] font-medium text-[#b42318] hover:bg-[#f8f9fa]" onClick={() => openDialog('delete', member)} type="button">Delete</button>
                         </div>
                       </td>
                     </tr>
                   ))}
-                  {filteredMembers.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#87928a]" colSpan="6">No members match your search.</td></tr>}
+                  {filteredMembers.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#666666]" colSpan="6">No members match your search.</td></tr>}
                 </tbody>
               </table>
             </div>
             <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
-            <div className="border-t border-[#edf0eb] px-5 py-3 text-right text-[9px] text-[#89948c]">
+            <div className="border-t border-[#dee2e6] px-5 py-3 text-right text-[9px] text-[#666666]">
               Changes are for this demo only
             </div>
           </section>
-          <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Member administration</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Member administration</footer>
         </main>
       </div>
       {dialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17251d]/40 p-4">
-          <section aria-labelledby="member-dialog-title" aria-modal="true" className="w-full max-w-[440px] rounded-lg border border-[#e9ede8] bg-white p-5 shadow-xl" role="dialog">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2c3e50]/40 p-4">
+          <section aria-labelledby="member-dialog-title" aria-modal="true" className="w-full max-w-[440px] rounded-lg border border-[#dee2e6] bg-white p-5 shadow-xl" role="dialog">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="m-0 text-[15px] font-semibold" id="member-dialog-title">
                   {dialog.type === 'edit' ? 'Edit member' : dialog.type === 'topup' ? 'Top up meals' : 'Delete member'}
                 </h2>
-                <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">{draft.name} · {draft.id}</p>
+                <p className="mb-0 mt-1 text-[10px] text-[#666666]">{draft.name} · {draft.id}</p>
               </div>
-              <button aria-label="Close dialog" className="rounded px-2 py-1 text-[#748078] hover:bg-[#f5f7f3]" onClick={closeDialog} type="button">×</button>
+              <button aria-label="Close dialog" className="rounded px-2 py-1 text-[#666666] hover:bg-[#f8f9fa]" onClick={closeDialog} type="button">×</button>
             </div>
             {dialog.type === 'edit' && (
               <form className="mt-5 space-y-3" onSubmit={saveMember}>
-                <label className="block text-[10px] font-medium text-[#536158]">Full name<input className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, name: event.target.value })} required value={draft.name} /></label>
-                <label className="block text-[10px] font-medium text-[#536158]">Email address<input className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, email: event.target.value })} required type="email" value={draft.email} /></label>
-                <label className="block text-[10px] font-medium text-[#536158]">Telephone number<input autoComplete="tel" className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, phoneNumber: event.target.value })} type="tel" value={draft.phoneNumber ?? ''} /></label>
-                <label className="block text-[10px] font-medium text-[#536158]">Registration number<input className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, registrationNumber: event.target.value })} value={draft.registrationNumber ?? ''} /></label>
-                <label className="block text-[10px] font-medium text-[#536158]">Program<input className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, program: event.target.value })} required value={draft.program} /></label>
-                <label className="block text-[10px] font-medium text-[#536158]">Status<select className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, status: event.target.value })} value={draft.status}><option>Active</option><option>Review</option><option>Paused</option></select></label>
-                <div className="flex justify-end gap-2 pt-2"><button className="rounded-md border border-[#dce4dc] px-3 py-2 text-[10px] font-medium text-[#536158]" onClick={closeDialog} type="button">Cancel</button><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" type="submit">Save changes</button></div>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Full name<input className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, name: event.target.value })} required value={draft.name} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Email address<input className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, email: event.target.value })} required type="email" value={draft.email} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Telephone number<input autoComplete="tel" className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, phoneNumber: event.target.value })} type="tel" value={draft.phoneNumber ?? ''} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Registration number<input className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, registrationNumber: event.target.value })} value={draft.registrationNumber ?? ''} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Program<input className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, program: event.target.value })} required value={draft.program} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Status<select className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, status: event.target.value })} value={draft.status}><option>Active</option><option>Review</option><option>Paused</option></select></label>
+                <div className="flex justify-end gap-2 pt-2"><button className="rounded-md border border-[#dee2e6] px-3 py-2 text-[10px] font-medium text-[#2c3e50]" onClick={closeDialog} type="button">Cancel</button><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" type="submit">Save changes</button></div>
               </form>
             )}
             {dialog.type === 'topup' && (
               <form className="mt-5" onSubmit={topUpMeals}>
-                <p className="mb-3 text-[10px] text-[#68766d]">Current balance: <strong className="text-[#35443a]">{draft.meals} meals</strong></p>
-                <label className="block text-[10px] font-medium text-[#536158]">Meals to add<input autoFocus className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" min="1" onChange={(event) => setTopUpAmount(event.target.value)} required step="1" type="number" value={topUpAmount} /></label>
-                <div className="flex justify-end gap-2 pt-4"><button className="rounded-md border border-[#dce4dc] px-3 py-2 text-[10px] font-medium text-[#536158]" onClick={closeDialog} type="button">Cancel</button><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" type="submit">Add meals</button></div>
+                <p className="mb-3 text-[10px] text-[#666666]">Current balance: <strong className="text-[#333333]">{draft.meals} meals</strong></p>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Meals to add<input autoFocus className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" min="1" onChange={(event) => setTopUpAmount(event.target.value)} required step="1" type="number" value={topUpAmount} /></label>
+                <div className="flex justify-end gap-2 pt-4"><button className="rounded-md border border-[#dee2e6] px-3 py-2 text-[10px] font-medium text-[#2c3e50]" onClick={closeDialog} type="button">Cancel</button><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" type="submit">Add meals</button></div>
               </form>
             )}
             {dialog.type === 'delete' && (
               <div className="mt-5">
-                <p className="text-[11px] leading-[1.6] text-[#68766d]">Remove <strong className="text-[#35443a]">{draft.name}</strong> from this sample member directory? This action cannot be undone in this page session.</p>
-                <div className="flex justify-end gap-2 pt-3"><button className="rounded-md border border-[#dce4dc] px-3 py-2 text-[10px] font-medium text-[#536158]" onClick={closeDialog} type="button">Cancel</button><button className="rounded-md bg-[#a84f3b] px-3 py-2 text-[10px] font-semibold text-white hover:bg-[#913d2b]" onClick={deleteMember} type="button">Delete member</button></div>
+                <p className="text-[11px] leading-[1.6] text-[#666666]">Remove <strong className="text-[#333333]">{draft.name}</strong> from this sample member directory? This action cannot be undone in this page session.</p>
+                <div className="flex justify-end gap-2 pt-3"><button className="rounded-md border border-[#dee2e6] px-3 py-2 text-[10px] font-medium text-[#2c3e50]" onClick={closeDialog} type="button">Cancel</button><button className="rounded-md bg-[#c0392b] px-3 py-2 text-[10px] font-semibold text-white hover:bg-[#c0392b]" onClick={deleteMember} type="button">Delete member</button></div>
               </div>
             )}
           </section>
