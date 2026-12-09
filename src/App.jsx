@@ -20,7 +20,7 @@ function App() {
   if (path === '/admin') return <AdminDashboard />
   if (path === '/customer') {
     return (
-      <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f7f8f5] text-sm text-[#68766d]">Loading your dashboard…</main>}>
+      <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f8f9fa] text-sm text-[#666666]">Loading your dashboard…</main>}>
         <CustomerDashboard />
       </Suspense>
     )
