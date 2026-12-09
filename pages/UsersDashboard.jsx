@@ -89,11 +89,11 @@ function UsersDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#f8f9fa] text-ink">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
         <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
+        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
             { label: 'Overview', icon: 'overview', href: '/admin' },
@@ -107,66 +107,66 @@ function UsersDashboard() {
             { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
               <Icon name={item.icon} size={18} />{item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
           ))}
         </nav>
-        <div className="mt-auto rounded-lg bg-[#fff8ef] p-4">
-          <span className="text-[9px] font-bold tracking-[1px] text-[#805e35]">USER MANAGEMENT</span>
-          <p className="mb-0 mt-2 text-[10px] leading-[1.6] text-[#805e35]">Preview only. Role enforcement and secure password resets need an authentication backend.</p>
+        <div className="mt-auto rounded-lg bg-[#fdecea] p-4">
+          <span className="text-[9px] font-bold tracking-[1px] text-[#b42318]">USER MANAGEMENT</span>
+          <p className="mb-0 mt-2 text-[10px] leading-[1.6] text-[#b42318]">Preview only. Role enforcement and secure password resets need an authentication backend.</p>
         </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#edf0eb] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#87928a]">@{profile.username}</small></span>
+        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
+          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
         </a>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
-            <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
-            <Icon name="chevron" size={14} /><span className="font-semibold text-[#35443a]">Users</span>
+          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
+            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a>
+            <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">Users</span>
           </div>
-          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#666666] sm:inline">Sunday, 29 November 2026</span>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
           <div>
             <span className="text-[9px] font-bold tracking-[1.5px] text-forest">ADMINISTRATION</span>
             <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Users</h1>
-            <p className="m-0 text-[12px] text-[#78847c]">Manage user details, roles, and event meal permissions.</p>
+            <p className="m-0 text-[12px] text-[#666666]">Manage user details, roles, and event meal permissions.</p>
           </div>
 
-          <div className="mt-5 rounded-md border border-[#f1dfca] bg-[#fff8ef] px-4 py-3 text-[10px] leading-[1.7] text-[#805e35]" role="note">
+          <div className="mt-5 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-4 py-3 text-[10px] leading-[1.7] text-[#b42318]" role="note">
             This frontend preview uses sample user records. Role and permission edits are local to this page; access restrictions and secure password resets must be enforced by an authentication backend.
           </div>
 
           <section aria-label="User statistics" className="mt-5 grid gap-3 sm:grid-cols-3">
             {roles.map((role) => (
-              <article className="rounded-lg border border-[#e9ede8] bg-white p-4" key={role}>
-                <span className="text-[10px] font-medium text-[#748078]">{role} users</span>
+              <article className="rounded-lg border border-[#dee2e6] bg-white p-4" key={role}>
+                <span className="text-[10px] font-medium text-[#666666]">{role} users</span>
                 <strong className="mt-2 block text-[24px] font-semibold">{users.filter((user) => user.role === role).length}</strong>
               </article>
             ))}
           </section>
 
-          <section className="mt-5 rounded-lg border border-[#e9ede8] bg-white">
-            <div className="border-b border-[#edf0eb] px-4 py-4 md:px-5">
+          <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white">
+            <div className="border-b border-[#dee2e6] px-4 py-4 md:px-5">
               <h2 className="m-0 text-[14px] font-semibold">User directory</h2>
-              <p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Sample accounts for the admin, scanner, and customer roles</p>
+              <p className="mb-0 mt-1 text-[10px] text-[#666666]">Sample accounts for the admin, scanner, and customer roles</p>
             </div>
-            {feedback && <p aria-live="polite" className="m-0 border-b border-[#edf0eb] bg-[#f2f8f1] px-5 py-2.5 text-[10px] text-[#39764d]">{feedback}</p>}
+            {feedback && <p aria-live="polite" className="m-0 border-b border-[#dee2e6] bg-[#f8f9fa] px-5 py-2.5 text-[10px] text-[#2c3e50]">{feedback}</p>}
             <div className="flex flex-wrap gap-2.5 px-4 py-3 md:px-5">
-              <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-[#e5eae4] px-3 text-[#87928a] sm:max-w-[360px]">
+              <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-[#dee2e6] px-3 text-[#666666] sm:max-w-[360px]">
                 <Icon name="search" size={15} />
-                <input aria-label="Search users" className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#a0a9a2]" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, email, or user ID..." value={query} />
+                <input aria-label="Search users" className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#666666]" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, email, or user ID..." value={query} />
               </label>
-              <label className="relative flex h-9 items-center rounded-md border border-[#e5eae4]">
+              <label className="relative flex h-9 items-center rounded-md border border-[#dee2e6]">
                 <span className="sr-only">Filter users by role</span>
-                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#647168] outline-none" onChange={(event) => setRoleFilter(event.target.value)} value={roleFilter}>
+                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#666666] outline-none" onChange={(event) => setRoleFilter(event.target.value)} value={roleFilter}>
                   <option>All roles</option>{roles.map((role) => <option key={role}>{role}</option>)}
                 </select>
               </label>
@@ -174,74 +174,74 @@ function UsersDashboard() {
 
             <div aria-label="User directory table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
               <table className="w-full min-w-[900px] border-collapse text-left">
-                <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
+                <thead><tr className="bg-[#f8f9fa] text-[9px] font-semibold text-[#666666]">
                   <th className="px-5 py-3 font-medium">USER</th><th className="px-4 py-3 font-medium">ROLE</th><th className="px-4 py-3 font-medium">EVENTS</th><th className="px-4 py-3 font-medium">MEAL TYPES</th><th className="px-4 py-3 font-medium">ACTIONS</th>
                 </tr></thead>
                 <tbody>
                   {pagination.pageItems.map((user) => (
-                    <tr className="border-t border-[#f0f2ef] text-[10px] transition hover:bg-[#fcfdfb]" key={user.id}>
-                      <td className="px-5 py-3.5" data-label="User"><strong className="block font-semibold text-[#35443a]">{user.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{user.id} · {user.email}</small></td>
-                      <td className="px-4 py-3.5" data-label="Role"><span className="rounded-full bg-[#eaf3e9] px-2.5 py-1 text-[9px] font-medium text-[#39764d]">{user.role}</span></td>
-                      <td className="max-w-[240px] px-4 py-3.5 text-[#5f6d63]" data-label="Events">{user.events.join(', ') || 'None assigned'}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meal types">{user.mealTypes.join(', ') || 'None assigned'}</td>
+                    <tr className="border-t border-[#dee2e6] text-[10px] transition hover:bg-[#f8f9fa]" key={user.id}>
+                      <td className="px-5 py-3.5" data-label="User"><strong className="block font-semibold text-[#333333]">{user.name}</strong><small className="mt-1 block text-[9px] text-[#666666]">{user.id} · {user.email}</small></td>
+                      <td className="px-4 py-3.5" data-label="Role"><span className="rounded-full bg-[#f8f9fa] px-2.5 py-1 text-[9px] font-medium text-[#2c3e50]">{user.role}</span></td>
+                      <td className="max-w-[240px] px-4 py-3.5 text-[#666666]" data-label="Events">{user.events.join(', ') || 'None assigned'}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Meal types">{user.mealTypes.join(', ') || 'None assigned'}</td>
                       <td className="px-4 py-3.5" data-label="Actions"><div className="flex items-center gap-2">
-                        <button className="rounded border border-[#dce4dc] px-2.5 py-1.5 text-[9px] font-medium text-[#536158] hover:bg-[#f5f7f3]" onClick={() => openEditor(user)} type="button">Edit user</button>
-                        <button className="rounded border border-[#f1dfca] px-2.5 py-1.5 text-[9px] font-medium text-[#805e35] hover:bg-[#fff8ef]" onClick={() => setResetUser(user)} type="button">Reset password</button>
+                        <button className="rounded border border-[#dee2e6] px-2.5 py-1.5 text-[9px] font-medium text-[#2c3e50] hover:bg-[#f8f9fa]" onClick={() => openEditor(user)} type="button">Edit user</button>
+                        <button className="rounded border border-[#f5c6cb] px-2.5 py-1.5 text-[9px] font-medium text-[#b42318] hover:bg-[#fdecea]" onClick={() => setResetUser(user)} type="button">Reset password</button>
                       </div></td>
                     </tr>
                   ))}
-                  {filteredUsers.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#87928a]" colSpan="5">No users match your search.</td></tr>}
+                  {filteredUsers.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#666666]" colSpan="5">No users match your search.</td></tr>}
                 </tbody>
               </table>
             </div>
             <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
-            <div className="border-t border-[#edf0eb] px-5 py-3 text-right text-[9px] text-[#89948c]">
+            <div className="border-t border-[#dee2e6] px-5 py-3 text-right text-[9px] text-[#666666]">
               Changes are not saved to a server
             </div>
           </section>
-          <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · User management</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · User management</footer>
         </main>
       </div>
 
       {draft && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17251d]/40 p-4">
-          <section aria-labelledby="edit-user-title" aria-modal="true" className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#e9ede8] bg-white p-5 shadow-xl" role="dialog">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2c3e50]/40 p-4">
+          <section aria-labelledby="edit-user-title" aria-modal="true" className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#dee2e6] bg-white p-5 shadow-xl" role="dialog">
             <div className="flex items-start justify-between gap-4">
-              <div><h2 className="m-0 text-[15px] font-semibold" id="edit-user-title">Edit user</h2><p className="mb-0 mt-1 text-[10px] text-[#8a958d]">{draft.id}</p></div>
-              <button aria-label="Close dialog" className="rounded px-2 py-1 text-[#748078] hover:bg-[#f5f7f3]" onClick={() => setDraft(null)} type="button">×</button>
+              <div><h2 className="m-0 text-[15px] font-semibold" id="edit-user-title">Edit user</h2><p className="mb-0 mt-1 text-[10px] text-[#666666]">{draft.id}</p></div>
+              <button aria-label="Close dialog" className="rounded px-2 py-1 text-[#666666] hover:bg-[#f8f9fa]" onClick={() => setDraft(null)} type="button">×</button>
             </div>
             <form className="mt-5 space-y-4" onSubmit={saveUser}>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-[10px] font-medium text-[#536158]">Full name<input className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, name: event.target.value })} required value={draft.name} /></label>
-                <label className="block text-[10px] font-medium text-[#536158]">Email address<input className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, email: event.target.value })} required type="email" value={draft.email} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Full name<input className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, name: event.target.value })} required value={draft.name} /></label>
+                <label className="block text-[10px] font-medium text-[#2c3e50]">Email address<input className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, email: event.target.value })} required type="email" value={draft.email} /></label>
               </div>
-              <label className="block text-[10px] font-medium text-[#536158]">Role<select className="mt-1 h-10 w-full rounded-md border border-[#dce4dc] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, role: event.target.value })} value={draft.role}>{roles.map((role) => <option key={role}>{role}</option>)}</select></label>
-              <fieldset className="rounded-md border border-[#e9ede8] p-3">
-                <legend className="px-1 text-[10px] font-semibold text-[#536158]">Assigned events</legend>
+              <label className="block text-[10px] font-medium text-[#2c3e50]">Role<select className="mt-1 h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest" onChange={(event) => setDraft({ ...draft, role: event.target.value })} value={draft.role}>{roles.map((role) => <option key={role}>{role}</option>)}</select></label>
+              <fieldset className="rounded-md border border-[#dee2e6] p-3">
+                <legend className="px-1 text-[10px] font-semibold text-[#2c3e50]">Assigned events</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {events.map((eventName) => <label className="inline-flex items-center gap-2 text-[10px] text-[#536158]" key={eventName}><input checked={draft.events.includes(eventName)} className="accent-forest" onChange={() => togglePermission('events', eventName)} type="checkbox" />{eventName}</label>)}
+                  {events.map((eventName) => <label className="inline-flex items-center gap-2 text-[10px] text-[#2c3e50]" key={eventName}><input checked={draft.events.includes(eventName)} className="accent-forest" onChange={() => togglePermission('events', eventName)} type="checkbox" />{eventName}</label>)}
                 </div>
               </fieldset>
-              <fieldset className="rounded-md border border-[#e9ede8] p-3">
-                <legend className="px-1 text-[10px] font-semibold text-[#536158]">Allowed meal types</legend>
+              <fieldset className="rounded-md border border-[#dee2e6] p-3">
+                <legend className="px-1 text-[10px] font-semibold text-[#2c3e50]">Allowed meal types</legend>
                 <div className="flex flex-wrap gap-4">
-                  {mealTypes.map((mealType) => <label className="inline-flex items-center gap-2 text-[10px] text-[#536158]" key={mealType}><input checked={draft.mealTypes.includes(mealType)} className="accent-forest" onChange={() => togglePermission('mealTypes', mealType)} type="checkbox" />{mealType}</label>)}
+                  {mealTypes.map((mealType) => <label className="inline-flex items-center gap-2 text-[10px] text-[#2c3e50]" key={mealType}><input checked={draft.mealTypes.includes(mealType)} className="accent-forest" onChange={() => togglePermission('mealTypes', mealType)} type="checkbox" />{mealType}</label>)}
                 </div>
               </fieldset>
-              <div className="flex justify-end gap-2 pt-1"><button className="rounded-md border border-[#dce4dc] px-3 py-2 text-[10px] font-medium text-[#536158]" onClick={() => setDraft(null)} type="button">Cancel</button><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" type="submit">Save changes</button></div>
+              <div className="flex justify-end gap-2 pt-1"><button className="rounded-md border border-[#dee2e6] px-3 py-2 text-[10px] font-medium text-[#2c3e50]" onClick={() => setDraft(null)} type="button">Cancel</button><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" type="submit">Save changes</button></div>
             </form>
           </section>
         </div>
       )}
 
       {resetUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17251d]/40 p-4">
-          <section aria-labelledby="reset-password-title" aria-modal="true" className="w-full max-w-[420px] rounded-lg border border-[#e9ede8] bg-white p-5 shadow-xl" role="dialog">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2c3e50]/40 p-4">
+          <section aria-labelledby="reset-password-title" aria-modal="true" className="w-full max-w-[420px] rounded-lg border border-[#dee2e6] bg-white p-5 shadow-xl" role="dialog">
             <div className="flex items-start justify-between gap-4">
-              <div><h2 className="m-0 text-[15px] font-semibold" id="reset-password-title">Password reset unavailable</h2><p className="mb-0 mt-1 text-[10px] text-[#8a958d]">{resetUser.name} · {resetUser.email}</p></div>
-              <button aria-label="Close dialog" className="rounded px-2 py-1 text-[#748078] hover:bg-[#f5f7f3]" onClick={() => setResetUser(null)} type="button">×</button>
+              <div><h2 className="m-0 text-[15px] font-semibold" id="reset-password-title">Password reset unavailable</h2><p className="mb-0 mt-1 text-[10px] text-[#666666]">{resetUser.name} · {resetUser.email}</p></div>
+              <button aria-label="Close dialog" className="rounded px-2 py-1 text-[#666666] hover:bg-[#f8f9fa]" onClick={() => setResetUser(null)} type="button">×</button>
             </div>
-            <p className="mb-0 mt-4 rounded-md border border-[#f1dfca] bg-[#fff8ef] px-3 py-3 text-[10px] leading-[1.7] text-[#805e35]">A secure password reset needs a connected authentication provider. No password has been changed or exposed.</p>
+            <p className="mb-0 mt-4 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-3 py-3 text-[10px] leading-[1.7] text-[#b42318]">A secure password reset needs a connected authentication provider. No password has been changed or exposed.</p>
             <div className="flex justify-end pt-4"><button className="rounded-md bg-forest px-3 py-2 text-[10px] font-semibold text-white hover:bg-forest-dark" onClick={() => setResetUser(null)} type="button">Close</button></div>
           </section>
         </div>
