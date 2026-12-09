@@ -6,12 +6,12 @@ import SidebarCollapseToggle from '../src/components/layout/SidebarCollapseToggl
 import usePagination from '../src/hooks/usePagination'
 
 const activityRecords = [
-  { id: 'MT-2048', name: 'Amara Niyonzima', email: 'amara.n@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:42 PM', status: 'Verified', initials: 'AN', color: 'bg-[#e9f2e8] text-[#3d7650]' },
-  { id: 'MT-1932', name: 'Jean Claude Mugenzi', email: 'jc.mugenzi@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:36 PM', status: 'Verified', initials: 'JM', color: 'bg-[#f8ece3] text-[#aa704e]' },
-  { id: 'MT-2175', name: 'Aline Uwase', email: 'aline.uwase@example.org', meal: 'Lunch', location: 'Nyamirambo Hub', time: '12:21 PM', status: 'Verified', initials: 'AU', color: 'bg-[#e9edf7] text-[#586c9a]' },
-  { id: 'MT-1851', name: 'Eric Habimana', email: 'eric.h@example.org', meal: 'Breakfast', location: 'Kigali Centre', time: '11:58 AM', status: 'Reviewed', initials: 'EH', color: 'bg-[#f4eafa] text-[#85569a]' },
-  { id: 'MT-2260', name: 'Mireille Kayitesi', email: 'mireille.k@example.org', meal: 'Lunch', location: 'Remera Kitchen', time: '11:43 AM', status: 'Verified', initials: 'MK', color: 'bg-[#e7f1f0] text-[#427a73]' },
-  { id: 'MT-1764', name: 'Patrick Ndayisaba', email: 'patrick.n@example.org', meal: 'Breakfast', location: 'Nyamirambo Hub', time: '10:16 AM', status: 'Reviewed', initials: 'PN', color: 'bg-[#f7eee2] text-[#99743e]' },
+  { id: 'MT-2048', name: 'Amara Niyonzima', email: 'amara.n@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:42 PM', status: 'Verified', initials: 'AN', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-1932', name: 'Jean Claude Mugenzi', email: 'jc.mugenzi@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:36 PM', status: 'Verified', initials: 'JM', color: 'bg-[#fdecea] text-[#b42318]' },
+  { id: 'MT-2175', name: 'Aline Uwase', email: 'aline.uwase@example.org', meal: 'Lunch', location: 'Nyamirambo Hub', time: '12:21 PM', status: 'Verified', initials: 'AU', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-1851', name: 'Eric Habimana', email: 'eric.h@example.org', meal: 'Breakfast', location: 'Kigali Centre', time: '11:58 AM', status: 'Reviewed', initials: 'EH', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-2260', name: 'Mireille Kayitesi', email: 'mireille.k@example.org', meal: 'Lunch', location: 'Remera Kitchen', time: '11:43 AM', status: 'Verified', initials: 'MK', color: 'bg-[#f8f9fa] text-[#2c3e50]' },
+  { id: 'MT-1764', name: 'Patrick Ndayisaba', email: 'patrick.n@example.org', meal: 'Breakfast', location: 'Nyamirambo Hub', time: '10:16 AM', status: 'Reviewed', initials: 'PN', color: 'bg-[#fdecea] text-[#b42318]' },
 ]
 
 function Icon({ name, size = 20 }) {
@@ -77,11 +77,11 @@ function MealActivityDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e9ede8] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#f8f9fa] text-ink">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
         <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#a0a9a2]">WORKSPACE</div>
+        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
         <nav aria-label="Admin navigation" className="space-y-1">
           {[
             { label: 'Overview', icon: 'overview', href: '/admin' },
@@ -95,107 +95,107 @@ function MealActivityDashboard() {
             { label: 'Notifications', icon: 'notifications', href: '/notifications' },
             { label: 'Settings', icon: 'settings', href: '/settings' },
           ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#eaf2e9] text-forest' : 'text-[#68766d] hover:bg-[#f5f7f3] hover:text-forest'}`} href={item.href}>
+            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
               <Icon name={item.icon} size={18} />{item.label}
               {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
             </a>
           ))}
         </nav>
-        <div className="mt-auto rounded-lg bg-[#f5f7f2] p-4">
+        <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
           <span className="text-[9px] font-bold tracking-[1px] text-forest">MEAL ACTIVITY</span>
-          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#718078]">Review recent check-ins and export the records matching your filters.</p>
+          <p className="mb-0 mt-2 text-[11px] leading-[1.6] text-[#666666]">Review recent check-ins and export the records matching your filters.</p>
         </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#edf0eb] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#e8f0e7] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#87928a]">@{profile.username}</small></span>
+        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
+          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span><strong className="block text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
         </a>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e9ede8] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#87928a] lg:flex">
-            <a className="text-[#87928a] no-underline hover:text-forest" href="/admin">Workspace</a>
-            <span aria-hidden="true">›</span><span className="font-semibold text-[#35443a]">Meal activity</span>
+          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
+            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a>
+            <span aria-hidden="true">›</span><span className="font-semibold text-[#333333]">Meal activity</span>
           </div>
-          <span className="ml-auto hidden text-[10px] text-[#89948c] sm:inline">Sunday, 29 November 2026</span>
+          <span className="ml-auto hidden text-[10px] text-[#666666] sm:inline">Sunday, 29 November 2026</span>
         </header>
 
         <main className="mx-auto max-w-[1370px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
           <div>
             <span className="text-[9px] font-bold tracking-[1.5px] text-forest">SERVICE CHECK-INS</span>
             <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Meal activity</h1>
-            <p className="m-0 text-[12px] text-[#78847c]">Review meal check-ins across all of your serving locations.</p>
+            <p className="m-0 text-[12px] text-[#666666]">Review meal check-ins across all of your serving locations.</p>
           </div>
 
           <section aria-label="Meal activity statistics" className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: 'Meals served today', value: '1,284', detail: 'Across all locations', color: 'bg-[#e8f2e9] text-forest', icon: 'meal' },
-              { label: 'Verified check-ins', value: '1,242', detail: '96.7% of today’s meals', color: 'bg-[#eaf3e9] text-[#438357]', icon: 'activity' },
-              { label: 'Locations serving', value: '3', detail: 'Currently open', color: 'bg-[#edf0f8] text-[#6679a4]', icon: 'programs' },
-              { label: 'Needs review', value: '42', detail: 'Check-ins to follow up', color: 'bg-[#fbf2e7] text-[#a7783c]', icon: 'reports' },
+              { label: 'Meals served today', value: '1,284', detail: 'Across all locations', color: 'bg-[#f8f9fa] text-forest', icon: 'meal' },
+              { label: 'Verified check-ins', value: '1,242', detail: '96.7% of today’s meals', color: 'bg-[#f8f9fa] text-[#2c3e50]', icon: 'activity' },
+              { label: 'Locations serving', value: '3', detail: 'Currently open', color: 'bg-[#f8f9fa] text-[#2c3e50]', icon: 'programs' },
+              { label: 'Needs review', value: '42', detail: 'Check-ins to follow up', color: 'bg-[#fdecea] text-[#b42318]', icon: 'reports' },
             ].map((stat) => (
-              <article className="rounded-lg border border-[#e9ede8] bg-white p-4 md:p-[18px]" key={stat.label}>
+              <article className="rounded-lg border border-[#dee2e6] bg-white p-4 md:p-[18px]" key={stat.label}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium text-[#748078]">{stat.label}</span>
+                  <span className="text-[10px] font-medium text-[#666666]">{stat.label}</span>
                   <span className={`grid size-8 place-items-center rounded-md ${stat.color}`}><Icon name={stat.icon} size={17} /></span>
                 </div>
                 <strong className="mt-3 block text-[25px] font-semibold tracking-[-1px]">{stat.value}</strong>
-                <span className="mt-1.5 block text-[9px] text-[#9aa39c]">{stat.detail}</span>
+                <span className="mt-1.5 block text-[9px] text-[#666666]">{stat.detail}</span>
               </article>
             ))}
           </section>
 
-          <section className="mt-5 rounded-lg border border-[#e9ede8] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0eb] px-4 py-4 md:px-5">
-              <div><h2 className="m-0 text-[14px] font-semibold">Check-in records</h2><p className="mb-0 mt-1 text-[10px] text-[#8a958d]">Recent meal activity from your service locations</p></div>
-              <button className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#e5eae4] px-2.5 text-[10px] font-medium text-[#607068] transition hover:bg-[#f7f8f5]" onClick={exportRecords} type="button"><Icon name="download" size={14} /> Export filtered records</button>
+          <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dee2e6] px-4 py-4 md:px-5">
+              <div><h2 className="m-0 text-[14px] font-semibold">Check-in records</h2><p className="mb-0 mt-1 text-[10px] text-[#666666]">Recent meal activity from your service locations</p></div>
+              <button className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#dee2e6] px-2.5 text-[10px] font-medium text-[#2c3e50] transition hover:bg-[#f8f9fa]" onClick={exportRecords} type="button"><Icon name="download" size={14} /> Export filtered records</button>
             </div>
             <div className="flex flex-wrap gap-2.5 px-4 py-3 md:px-5">
-              <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-[#e5eae4] px-3 text-[#87928a] sm:max-w-[360px]">
+              <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-[#dee2e6] px-3 text-[#666666] sm:max-w-[360px]">
                 <Icon name="search" size={15} />
-                <input aria-label="Search meal activity" className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#a0a9a2]" onChange={(event) => setQuery(event.target.value)} placeholder="Search member, ID, or location..." value={query} />
+                <input aria-label="Search meal activity" className="w-full border-0 bg-transparent text-[10px] text-ink outline-none placeholder:text-[#666666]" onChange={(event) => setQuery(event.target.value)} placeholder="Search member, ID, or location..." value={query} />
               </label>
-              <label className="relative flex h-9 items-center rounded-md border border-[#e5eae4]">
+              <label className="relative flex h-9 items-center rounded-md border border-[#dee2e6]">
                 <span className="sr-only">Filter by result</span>
-                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#647168] outline-none" onChange={(event) => setStatus(event.target.value)} value={status}>
+                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#666666] outline-none" onChange={(event) => setStatus(event.target.value)} value={status}>
                   <option>All status</option><option>Verified</option><option>Reviewed</option>
                 </select>
-                <span className="pointer-events-none absolute right-2.5 text-[#849087]"><Icon name="down" size={13} /></span>
+                <span className="pointer-events-none absolute right-2.5 text-[#666666]"><Icon name="down" size={13} /></span>
               </label>
-              <label className="relative flex h-9 items-center rounded-md border border-[#e5eae4]">
+              <label className="relative flex h-9 items-center rounded-md border border-[#dee2e6]">
                 <span className="sr-only">Filter by meal</span>
-                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#647168] outline-none" onChange={(event) => setMealType(event.target.value)} value={mealType}>
+                <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-[10px] text-[#666666] outline-none" onChange={(event) => setMealType(event.target.value)} value={mealType}>
                   <option>All meals</option><option>Breakfast</option><option>Lunch</option>
                 </select>
-                <span className="pointer-events-none absolute right-2.5 text-[#849087]"><Icon name="down" size={13} /></span>
+                <span className="pointer-events-none absolute right-2.5 text-[#666666]"><Icon name="down" size={13} /></span>
               </label>
             </div>
             <div aria-label="Meal activity records table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
               <table className="w-full min-w-[760px] border-collapse text-left">
-                <thead><tr className="bg-[#fafbf9] text-[9px] font-semibold text-[#89948c]">
+                <thead><tr className="bg-[#f8f9fa] text-[9px] font-semibold text-[#666666]">
                   <th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">RESULT</th>
                 </tr></thead>
                 <tbody>
                   {pagination.pageItems.map((record) => (
-                    <tr className="border-t border-[#f0f2ef] text-[10px] transition hover:bg-[#fcfdfb]" key={record.id}>
-                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${record.color}`}>{record.initials}</span><span><strong className="block font-semibold text-[#35443a]">{record.name}</strong><small className="mt-1 block text-[9px] text-[#98a29b]">{record.id} · {record.email}</small></span></div></td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Meal">{record.meal}</td>
-                      <td className="px-4 py-3.5 text-[#5f6d63]" data-label="Location">{record.location}</td>
-                      <td className="px-4 py-3.5 text-[#758178]" data-label="Time">{record.time}</td>
-                      <td className="px-4 py-3.5" data-label="Result"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${record.status === 'Verified' ? 'bg-[#eaf3e9] text-[#39764d]' : 'bg-[#fbf2e7] text-[#a7783c]'}`}><span className={`size-1.5 rounded-full ${record.status === 'Verified' ? 'bg-[#5c9b6b]' : 'bg-[#d6a158]'}`} />{record.status}</span></td>
+                    <tr className="border-t border-[#dee2e6] text-[10px] transition hover:bg-[#f8f9fa]" key={record.id}>
+                      <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-[9px] font-semibold ${record.color}`}>{record.initials}</span><span><strong className="block font-semibold text-[#333333]">{record.name}</strong><small className="mt-1 block text-[9px] text-[#666666]">{record.id} · {record.email}</small></span></div></td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Meal">{record.meal}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Location">{record.location}</td>
+                      <td className="px-4 py-3.5 text-[#666666]" data-label="Time">{record.time}</td>
+                      <td className="px-4 py-3.5" data-label="Result"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${record.status === 'Verified' ? 'bg-[#f8f9fa] text-[#2c3e50]' : 'bg-[#fdecea] text-[#b42318]'}`}><span className={`size-1.5 rounded-full ${record.status === 'Verified' ? 'bg-[#2c3e50]' : 'bg-[#c0392b]'}`} />{record.status}</span></td>
                     </tr>
                   ))}
-                  {filteredRecords.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#87928a]" colSpan="5">No meal records match your filters.</td></tr>}
+                  {filteredRecords.length === 0 && <tr><td className="px-5 py-10 text-center text-[11px] text-[#666666]" colSpan="5">No meal records match your filters.</td></tr>}
                 </tbody>
               </table>
             </div>
             <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
-            <div className="border-t border-[#edf0eb] px-5 py-3 text-right text-[9px] text-[#89948c]">
+            <div className="border-t border-[#dee2e6] px-5 py-3 text-right text-[9px] text-[#666666]">
               Activity data is sample content
             </div>
           </section>
-          <footer className="py-5 text-[9px] text-[#9aa39c]">© 2026 MyTrack · Meal activity</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Meal activity</footer>
         </main>
       </div>
     </div>
