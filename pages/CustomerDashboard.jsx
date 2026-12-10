@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Brand from '../src/components/common/Brand'
 
 const member = {
   id: 'MT-2048',
@@ -28,15 +29,6 @@ function Icon({ name, size = 20 }) {
     <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
       {paths[name]}
     </svg>
-  )
-}
-
-function Brand() {
-  return (
-    <a aria-label="MyTrack home" className="inline-flex items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline" href="/">
-      <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><Icon name="meal" /></span>
-      mytrack<span className="text-peach">.</span>
-    </a>
   )
 }
 
@@ -72,7 +64,7 @@ function CustomerDashboard() {
 
     const link = document.createElement('a')
     link.href = qrImage
-    link.download = `mytrack-${member.id}-qr.png`
+    link.download = `kamuta-ltd-${member.id}-qr.png`
     link.click()
   }
 
@@ -97,7 +89,7 @@ function CustomerDashboard() {
         <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
           <span className="text-[9px] font-bold tracking-[1px] text-forest">NEED A HAND?</span>
           <p className="mb-3 mt-2 text-[11px] leading-[1.6] text-[#666666]">Have a question about your meal access?</p>
-          <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@mytrack.example">Contact support →</a>
+          <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
         </div>
         <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="#profile">
           <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">AN</span>
@@ -109,7 +101,7 @@ function CustomerDashboard() {
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="lg:hidden"><Brand /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
-            <a className="text-[#666666] no-underline hover:text-forest" href="/">MyTrack</a>
+            <a className="text-[#666666] no-underline hover:text-forest" href="/">Kamuta Ltd</a>
             <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">My dashboard</span>
           </div>
           <a className="ml-auto rounded-md border border-[#dee2e6] px-3 py-2 text-[10px] font-medium text-[#666666] no-underline transition hover:bg-[#f8f9fa] hover:text-forest" href="/login">Sign out</a>
@@ -227,7 +219,7 @@ function CustomerDashboard() {
             </dl>
           </section>
 
-          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Customer dashboard preview</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 Kamuta Ltd · Customer dashboard preview</footer>
         </main>
       </div>
     </div>
