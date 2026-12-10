@@ -1,23 +1,5 @@
 import { useState } from 'react'
-
-function MealIcon({ size = 20 }) {
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      height={size}
-      viewBox="0 0 24 24"
-      width={size}
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.8"
-    >
-      <path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z" />
-      <path d="M8.5 12h7" />
-    </svg>
-  )
-}
+import Brand from '../src/components/common/Brand'
 
 function PasswordVisibilityIcon({ visible }) {
   return (
@@ -52,10 +34,7 @@ function LoginPage() {
       <section className="relative hidden min-h-screen overflow-hidden bg-forest px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
         <div className="absolute -right-32 -top-32 size-[520px] rounded-full border border-white/10" />
         <div className="absolute -right-16 -top-16 size-[390px] rounded-full border border-white/10" />
-        <a className="relative z-10 inline-flex w-fit items-center gap-2.5 text-[22px] font-bold tracking-[-1px] text-white no-underline" href="/">
-          <span className="grid size-[35px] place-items-center rounded-[10px] bg-white/15"><MealIcon /></span>
-          mytrack<span className="text-[#b42318]">.</span>
-        </a>
+        <Brand className="relative z-10 inline-flex w-fit items-center gap-2.5 text-[22px] font-bold tracking-[-1px] text-white no-underline" imageClassName="size-[35px] shrink-0 rounded-[10px] object-contain" />
         <div className="relative z-10 max-w-[500px]">
           <span className="text-[10px] font-bold tracking-[1.8px] text-[#e9ecef]">MEALS, MADE EASIER</span>
           <h1 className="mb-5 mt-5 text-5xl font-semibold leading-[1.1] tracking-[-2.8px] xl:text-[60px]">Welcome back<br />to better tracking.</h1>
@@ -69,10 +48,7 @@ function LoginPage() {
           <span aria-hidden="true">←</span> Back to home
         </a>
         <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col justify-center py-12">
-          <a className="mb-10 inline-flex w-fit items-center gap-2.5 text-xl font-bold tracking-[-1px] text-ink no-underline lg:mb-12" href="/">
-            <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><MealIcon size={19} /></span>
-            mytrack<span className="text-peach">.</span>
-          </a>
+          <Brand className="mb-10 inline-flex w-fit items-center gap-2.5 text-xl font-bold tracking-[-1px] text-ink no-underline lg:mb-12" imageClassName="size-[34px] shrink-0 rounded-[10px] object-contain" />
           <span className="text-[10px] font-bold tracking-[1.6px] text-forest">YOUR MEAL SERVICE, IN FOCUS</span>
           <h2 className="mb-2 mt-3 text-3xl font-semibold tracking-[-1.4px] text-ink sm:text-[36px]">Welcome back</h2>
           <p className="mb-8 text-sm leading-6 text-muted">Enter your details to sign in to your account.</p>
@@ -136,10 +112,10 @@ function LoginPage() {
           </section>
 
           <p className="mt-8 border-t border-[#dee2e6] pt-6 text-center text-sm text-muted">
-            New to MyTrack? <a className="font-semibold text-forest no-underline hover:text-forest-dark" href="/">Learn about the platform</a>
+            New to Kamuta Ltd? <a className="font-semibold text-forest no-underline hover:text-forest-dark" href="/">Learn about the platform</a>
           </p>
         </div>
-        <p className="text-center text-xs text-[#666666]">© MyTrack. Thoughtful meal tracking, made simple.</p>
+        <p className="text-center text-xs text-[#666666]">© Kamuta Ltd. Thoughtful meal tracking, made simple.</p>
       </section>
     </main>
   )

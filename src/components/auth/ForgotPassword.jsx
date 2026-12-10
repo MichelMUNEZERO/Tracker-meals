@@ -1,13 +1,5 @@
 import { useState } from 'react'
-
-function MealIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 24 24" width="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
-      <path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z" />
-      <path d="M8.5 12h7" />
-    </svg>
-  )
-}
+import Brand from '../common/Brand'
 
 function ForgotPassword() {
   const [message, setMessage] = useState('')
@@ -20,10 +12,7 @@ function ForgotPassword() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#f8f9fa] px-5 py-10 text-ink">
       <section className="w-full max-w-[430px] rounded-xl border border-[#dee2e6] bg-white p-6 shadow-sm sm:p-8">
-        <a className="mb-9 inline-flex items-center gap-2.5 text-xl font-bold tracking-[-1px] text-ink no-underline" href="/">
-          <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><MealIcon /></span>
-          mytrack<span className="text-peach">.</span>
-        </a>
+        <Brand className="mb-9 inline-flex items-center gap-2.5 text-xl font-bold tracking-[-1px] text-ink no-underline" />
         <span className="text-[10px] font-bold tracking-[1.6px] text-forest">ACCOUNT RECOVERY</span>
         <h1 className="mb-2 mt-3 text-[28px] font-semibold tracking-[-1.2px]">Forgot password?</h1>
         <p className="mb-6 text-sm leading-6 text-muted">Enter the email address linked to your account to start recovering access.</p>

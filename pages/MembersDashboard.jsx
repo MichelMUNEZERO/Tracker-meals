@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import Brand from '../src/components/common/Brand'
 import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
 import { getProgramServiceDays } from '../src/services/programServiceDays'
@@ -36,15 +37,6 @@ function Icon({ name, size = 20 }) {
     <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
       {paths[name]}
     </svg>
-  )
-}
-
-function Brand() {
-  return (
-    <a aria-label="MyTrack home" className="hidden items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline lg:inline-flex" href="/">
-      <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><Icon name="meal" size={20} /></span>
-      mytrack<span className="text-peach">.</span>
-    </a>
   )
 }
 
@@ -237,7 +229,7 @@ function MembersDashboard() {
               Changes are for this demo only
             </div>
           </section>
-          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · Member administration</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 Kamuta Ltd · Member administration</footer>
         </main>
       </div>
       {dialog && (

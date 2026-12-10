@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import Brand from '../src/components/common/Brand'
 import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
 import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
@@ -59,15 +60,6 @@ function Icon({ name, size = 20 }) {
     <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
       {paths[name]}
     </svg>
-  )
-}
-
-function Brand() {
-  return (
-    <a aria-label="MyTrack home" className="hidden items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline lg:inline-flex" href="/">
-      <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><Icon name="meal" size={20} /></span>
-      mytrack<span className="text-peach">.</span>
-    </a>
   )
 }
 
@@ -135,7 +127,7 @@ function AdminDashboard() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = 'mytrack-meal-activity.csv'
+    link.download = 'kamuta-ltd-meal-activity.csv'
     link.click()
     URL.revokeObjectURL(url)
   }
@@ -175,7 +167,7 @@ function AdminDashboard() {
         <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
           <span className="text-[9px] font-bold tracking-[1px] text-forest">NEED A HAND?</span>
           <p className="mb-3 mt-2 text-[11px] leading-[1.6] text-[#666666]">Our team is here to help keep your program running smoothly.</p>
-          <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@mytrack.example">Contact support →</a>
+          <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
         </div>
         <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
           {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
@@ -309,7 +301,7 @@ function AdminDashboard() {
               <a className="inline-flex items-center gap-1 font-semibold text-forest no-underline hover:text-forest-dark" href="/activity">View all activity <Icon name="chevron" size={13} /></a>
             </div>
           </section>
-          <footer className="flex flex-wrap justify-between gap-2 py-5 text-[9px] text-[#666666]"><span>© 2026 MyTrack · Meal service administration</span><span>Data last updated just now</span></footer>
+          <footer className="flex flex-wrap justify-between gap-2 py-5 text-[9px] text-[#666666]"><span>© 2026 Kamuta Ltd · Meal service administration</span><span>Data last updated just now</span></footer>
         </main>
       </div>
     </div>

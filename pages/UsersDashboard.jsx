@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import Brand from '../src/components/common/Brand'
 import Pagination from '../src/components/common/Pagination'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
 import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
@@ -11,7 +12,7 @@ const events = ['Community Lunch', 'Family Support', 'School Meals', 'Emergency 
 
 const initialUsers = [
   { id: 'USR-001', name: 'Jordan Mutesi', email: 'admin@trackers.com', role: 'Admin', events, mealTypes },
-  { id: 'USR-002', name: 'Alexis Uwimana', email: 'scanner.demo@mytrack.example', role: 'Scanner', events: ['Community Lunch', 'School Meals'], mealTypes: ['Breakfast', 'Lunch'] },
+  { id: 'USR-002', name: 'Alexis Uwimana', email: 'scanner.demo@kamuta.example', role: 'Scanner', events: ['Community Lunch', 'School Meals'], mealTypes: ['Breakfast', 'Lunch'] },
   { id: 'USR-003', name: 'Amara Niyonzima', email: 'amara.n@example.org', role: 'Customer', events: ['Community Lunch'], mealTypes: ['Lunch'] },
 ]
 
@@ -32,15 +33,6 @@ function Icon({ name, size = 20 }) {
   }
 
   return <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">{paths[name]}</svg>
-}
-
-function Brand() {
-  return (
-    <a aria-label="MyTrack home" className="hidden items-center gap-2.5 text-[21px] font-bold tracking-[-1px] text-ink no-underline lg:inline-flex" href="/">
-      <span className="grid size-[34px] place-items-center rounded-[10px] bg-forest text-white"><Icon name="meal" /></span>
-      mytrack<span className="text-peach">.</span>
-    </a>
-  )
 }
 
 function UsersDashboard() {
@@ -199,7 +191,7 @@ function UsersDashboard() {
               Changes are not saved to a server
             </div>
           </section>
-          <footer className="py-5 text-[9px] text-[#666666]">© 2026 MyTrack · User management</footer>
+          <footer className="py-5 text-[9px] text-[#666666]">© 2026 Kamuta Ltd · User management</footer>
         </main>
       </div>
 
