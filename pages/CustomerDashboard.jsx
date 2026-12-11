@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import Brand from '../src/components/common/Brand'
+import { getCustomerProfile } from '../src/services/customerProfile'
+import CustomerWorkspace from '../src/components/customer/CustomerWorkspace'
 
-const member = {
+const defaultMember = {
   id: 'MT-2048',
   name: 'Amara Niyonzima',
   email: 'amara.n@example.org',
@@ -19,6 +20,7 @@ function Icon({ name, size = 20 }) {
     pass: <><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3" /><path d="M8 8h8v8H8zM4 12h2m12 0h2M12 4v2m0 12v2" /></>,
     activity: <><path d="M3 12h4l3-8 4 16 3-8h4" /></>,
     profile: <><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2z" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     arrow: <><path d="M7 17 17 7M7 7h10v10" /></>,
     download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5M12 15V3" /></>,
     check: <path d="m5 12 4 4L19 6" />,
@@ -33,6 +35,7 @@ function Icon({ name, size = 20 }) {
 }
 
 function CustomerDashboard() {
+  const [member] = useState(() => ({ ...defaultMember, ...getCustomerProfile() }))
   const [qrImage, setQrImage] = useState('')
   const [qrError, setQrError] = useState('')
 
@@ -57,7 +60,7 @@ function CustomerDashboard() {
     return () => {
       active = false
     }
-  }, [])
+  }, [member.id])
 
   function downloadQrCode() {
     if (!qrImage) return
@@ -69,55 +72,8 @@ function CustomerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
-        <Brand />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">MY ACCOUNT</div>
-        <nav aria-label="Customer navigation" className="space-y-1">
-          {[
-            { label: 'Overview', icon: 'overview', href: '#overview', selected: true },
-            { label: 'My meal pass', icon: 'pass', href: '#meal-pass' },
-            { label: 'Meal activity', icon: 'activity', href: '#activity' },
-            { label: 'My profile', icon: 'profile', href: '#profile' },
-          ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
-              <Icon name={item.icon} size={18} />{item.label}
-              {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
-            </a>
-          ))}
-        </nav>
-        <div className="mt-auto rounded-lg bg-[#f8f9fa] p-4">
-          <span className="text-[9px] font-bold tracking-[1px] text-forest">NEED A HAND?</span>
-          <p className="mb-3 mt-2 text-[11px] leading-[1.6] text-[#666666]">Have a question about your meal access?</p>
-          <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
-        </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="#profile">
-          <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">AN</span>
-          <span><strong className="block text-[11px] font-semibold text-ink">{member.name}</strong><small className="mt-1 block text-[9px] text-[#666666]">{member.id}</small></span>
-        </a>
-      </aside>
-
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="lg:hidden"><Brand /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
-            <a className="text-[#666666] no-underline hover:text-forest" href="/">Kamuta Ltd</a>
-            <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">My dashboard</span>
-          </div>
-          <a className="ml-auto rounded-md border border-[#dee2e6] px-3 py-2 text-[10px] font-medium text-[#666666] no-underline transition hover:bg-[#f8f9fa] hover:text-forest" href="/login">Sign out</a>
-        </header>
-
-        <main className="mx-auto max-w-[1180px] scroll-mt-20 px-5 pb-10 pt-7 md:px-8 md:pt-9" id="overview">
-          <nav aria-label="Customer sections" className="mb-5 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-            {[
-              { label: 'Overview', href: '#overview' },
-              { label: 'Meal pass', href: '#meal-pass' },
-              { label: 'Activity', href: '#activity' },
-              { label: 'Profile', href: '#profile' },
-            ].map((item) => (
-              <a className="shrink-0 rounded-full border border-[#dee2e6] bg-white px-3 py-2 text-[10px] font-medium text-[#666666] no-underline transition hover:border-[#dee2e6] hover:text-forest" href={item.href} key={item.label}>{item.label}</a>
-            ))}
-          </nav>
+    <CustomerWorkspace currentPage="Overview">
+      <div className="scroll-mt-20" id="overview">
 
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -219,10 +175,8 @@ function CustomerDashboard() {
             </dl>
           </section>
 
-          <footer className="py-5 text-[9px] text-[#666666]">© 2026 Kamuta Ltd · Customer dashboard preview</footer>
-        </main>
       </div>
-    </div>
+    </CustomerWorkspace>
   )
 }
 
