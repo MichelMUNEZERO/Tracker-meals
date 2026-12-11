@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react'
 import AdminDashboard from '../pages/AdminDashboard'
-import CustomerSettingsDashboard from '../pages/CustomerSettingsDashboard'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import ForgotPassword from './components/auth/ForgotPassword'
@@ -14,16 +13,28 @@ import ScannerDashboard from '../pages/ScannerDashboard'
 import SettingsDashboard from '../pages/SettingsDashboard'
 import UsersDashboard from '../pages/UsersDashboard'
 const CustomerDashboard = lazy(() => import('../pages/CustomerDashboard'))
+const CustomerActivityDashboard = lazy(() => import('../pages/CustomerActivityDashboard'))
+const CustomerMealPassDashboard = lazy(() => import('../pages/CustomerMealPassDashboard'))
+const CustomerNotificationsDashboard = lazy(() => import('../pages/CustomerNotificationsDashboard'))
+const CustomerSettingsDashboard = lazy(() => import('../pages/CustomerSettingsDashboard'))
+
+const customerPages = {
+  '/customer': CustomerDashboard,
+  '/customer/activity': CustomerActivityDashboard,
+  '/customer/meal-pass': CustomerMealPassDashboard,
+  '/customer/notifications': CustomerNotificationsDashboard,
+  '/customer/settings': CustomerSettingsDashboard,
+}
 
 function App() {
   const path = window.location.pathname
+  const CustomerPage = customerPages[path]
 
   if (path === '/admin') return <AdminDashboard />
-  if (path === '/customer/settings') return <CustomerSettingsDashboard />
-  if (path === '/customer') {
+  if (CustomerPage) {
     return (
       <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f8f9fa] text-sm text-[#666666]">Loading your dashboard…</main>}>
-        <CustomerDashboard />
+        <CustomerPage />
       </Suspense>
     )
   }
