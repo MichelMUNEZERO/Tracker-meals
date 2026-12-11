@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Brand from '../src/components/common/Brand'
 import { getCustomerProfile, saveCustomerProfile } from '../src/services/customerProfile'
+import { getCustomerUnreadNotificationCount } from '../src/services/customerNotifications'
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -9,6 +10,7 @@ function Icon({ name, size = 20 }) {
     activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
     profile: <><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2z" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     chevron: <path d="m9 18 6-6-6-6" />,
   }
 
@@ -27,6 +29,7 @@ function CustomerSettingsDashboard() {
   const [profile, setProfile] = useState(getCustomerProfile)
   const [message, setMessage] = useState('')
   const [messageIsError, setMessageIsError] = useState(false)
+  const unreadCount = getCustomerUnreadNotificationCount()
 
   function handleSave(event) {
     event.preventDefault()
@@ -54,10 +57,10 @@ function CustomerSettingsDashboard() {
   }
 
   const links = [
-    { label: 'Overview', icon: 'overview', href: '/customer#overview' },
-    { label: 'My meal pass', icon: 'pass', href: '/customer#meal-pass' },
-    { label: 'Meal activity', icon: 'activity', href: '/customer#activity' },
-    { label: 'My profile', icon: 'profile', href: '/customer#profile' },
+    { label: 'Overview', icon: 'overview', href: '/customer' },
+    { label: 'My meal pass', icon: 'pass', href: '/customer/meal-pass' },
+    { label: 'Meal activity', icon: 'activity', href: '/customer/activity' },
+    { label: 'Notifications', icon: 'bell', href: '/customer/notifications' },
     { label: 'Settings', icon: 'settings', href: '/customer/settings', selected: true },
   ]
 
@@ -79,10 +82,10 @@ function CustomerSettingsDashboard() {
           <p className="mb-3 mt-2 text-[11px] leading-[1.6] text-[#666666]">Have a question about your account?</p>
           <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
         </div>
-        <a className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/customer#profile">
+        <div className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getInitials(profile.name)}</span>
           <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.name}</strong><small className="mt-1 block truncate text-[9px] text-[#666666]">{profile.email}</small></span>
-        </a>
+        </div>
       </aside>
 
       <div className="lg:pl-[248px]">
@@ -92,6 +95,10 @@ function CustomerSettingsDashboard() {
             <a className="text-[#666666] no-underline hover:text-forest" href="/customer">My dashboard</a>
             <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">Settings</span>
           </div>
+          <a aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative ml-auto grid size-9 place-items-center rounded-md border border-[#dee2e6] bg-white text-[#666666] no-underline transition hover:bg-[#f8f9fa] hover:text-forest" href="/customer/notifications">
+            <Icon name="bell" size={17} />
+            {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#c0392b] px-1 text-[8px] font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+          </a>
         </header>
 
         <main className="mx-auto max-w-[1050px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
