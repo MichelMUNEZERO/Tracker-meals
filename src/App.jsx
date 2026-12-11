@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import AdminDashboard from '../pages/AdminDashboard'
+import CustomerSettingsDashboard from '../pages/CustomerSettingsDashboard'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import ForgotPassword from './components/auth/ForgotPassword'
@@ -18,6 +19,7 @@ function App() {
   const path = window.location.pathname
 
   if (path === '/admin') return <AdminDashboard />
+  if (path === '/customer/settings') return <CustomerSettingsDashboard />
   if (path === '/customer') {
     return (
       <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f8f9fa] text-sm text-[#666666]">Loading your dashboard…</main>}>
