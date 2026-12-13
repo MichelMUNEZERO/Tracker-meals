@@ -1,6 +1,7 @@
 import Brand from '../common/Brand'
 import { getCustomerProfile } from '../../services/customerProfile'
 import { getCustomerUnreadNotificationCount } from '../../services/customerNotifications'
+import SidebarCollapseToggle from '../layout/SidebarCollapseToggle'
 
 const links = [
   { label: 'Overview', icon: 'overview', href: '/customer' },
@@ -37,14 +38,15 @@ function CustomerWorkspace({ currentPage, children }) {
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
+      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
         <Brand />
+        <SidebarCollapseToggle storageKey="customer-sidebar-collapsed" />
         <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">MY ACCOUNT</div>
         <nav aria-label="Customer navigation" className="space-y-1">
           {links.map((item) => {
             const selected = currentPage === item.label
             return (
-              <a key={item.label} aria-current={selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
+              <a key={item.label} aria-current={selected ? 'page' : undefined} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href} title={item.label}>
                 <Icon name={item.icon} size={18} />{item.label}
                 {selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
               </a>
@@ -62,7 +64,7 @@ function CustomerWorkspace({ currentPage, children }) {
         </div>
       </aside>
 
-      <div className="lg:pl-[248px]">
+      <div className="workspace-content lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
           <div className="lg:hidden"><Brand /></div>
           <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
