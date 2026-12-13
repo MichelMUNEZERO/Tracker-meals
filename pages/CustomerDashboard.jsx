@@ -81,7 +81,12 @@ function CustomerDashboard() {
               <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Welcome, {member.name.split(' ')[0]}</h1>
               <p className="m-0 text-[12px] text-[#666666]">Your meal pass and activity, together in one place.</p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#dee2e6] bg-[#f8f9fa] px-3 py-2 text-[10px] font-medium text-[#2c3e50]"><span className="size-1.5 rounded-full bg-[#2c3e50]" />Account active</span>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#dee2e6] bg-[#f8f9fa] px-3 py-2 text-[10px] font-medium text-[#2c3e50]"><span className="size-1.5 rounded-full bg-[#2c3e50]" />Account active</span>
+              {member.avatar
+                ? <img alt={`${member.name}'s profile`} className="size-11 rounded-full border border-[#dee2e6] object-cover" src={member.avatar} />
+                : <span aria-label={`${member.name}'s profile`} className="grid size-11 place-items-center rounded-full border border-[#dee2e6] bg-white text-forest"><Icon name="profile" size={19} /></span>}
+            </div>
           </div>
 
           <div className="mt-5 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-4 py-3 text-[10px] leading-[1.7] text-[#b42318]" role="note">
@@ -165,7 +170,12 @@ function CustomerDashboard() {
                 <span className="text-[9px] font-bold tracking-[1.2px] text-forest">ACCOUNT DETAILS</span>
                 <h2 className="mb-0 mt-2 text-[14px] font-semibold">My profile</h2>
               </div>
-              <span className="grid size-11 place-items-center rounded-full bg-[#f8f9fa] text-[12px] font-bold text-forest">AN</span>
+              <div className="flex items-center gap-3">
+                {member.avatar
+                  ? <img alt={`${member.name}'s profile`} className="size-11 rounded-full border border-[#dee2e6] object-cover" src={member.avatar} />
+                  : <span className="grid size-11 place-items-center rounded-full bg-[#f8f9fa] text-[12px] font-bold text-forest">AN</span>}
+                <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="/customer/settings#customer-photo">Edit photo</a>
+              </div>
             </div>
             <dl className="mb-0 mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <div><dt className="text-[9px] text-[#666666]">Full name</dt><dd className="mb-0 mt-1 text-[11px] font-medium text-[#333333]">{member.name}</dd></div>
