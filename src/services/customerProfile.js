@@ -3,6 +3,7 @@ const profileStorageKey = 'kamuta.customer.profile'
 const defaultProfile = {
   name: 'Amara Niyonzima',
   email: 'amara.n@example.org',
+  avatar: '',
 }
 
 export function getCustomerProfile() {
