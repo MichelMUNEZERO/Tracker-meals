@@ -12,6 +12,7 @@ function Icon({ name, size = 20 }) {
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
     bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     chevron: <path d="m9 18 6-6-6-6" />,
+    upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5M12 3v12" /></>,
   }
 
   return (
@@ -29,11 +30,68 @@ function CustomerSettingsDashboard() {
   const [profile, setProfile] = useState(getCustomerProfile)
   const [message, setMessage] = useState('')
   const [messageIsError, setMessageIsError] = useState(false)
+  const [photoMessage, setPhotoMessage] = useState('')
+  const [photoMessageIsError, setPhotoMessageIsError] = useState(false)
   const unreadCount = getCustomerUnreadNotificationCount()
+
+  function handleImageChange(event) {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setPhotoMessage('Choose a JPG, PNG, or WebP image.')
+      setPhotoMessageIsError(true)
+      return
+    }
+
+    if (file.size > 1024 * 1024) {
+      setPhotoMessage('Choose an image smaller than 1 MB.')
+      setPhotoMessageIsError(true)
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setPhotoMessage('The image could not be read. Please try another file.')
+        setPhotoMessageIsError(true)
+        return
+      }
+
+      try {
+        saveCustomerProfile({ ...getCustomerProfile(), avatar: reader.result })
+        setProfile((current) => ({ ...current, avatar: reader.result }))
+        setPhotoMessage('Profile photo saved on this browser. It will remain available when you sign out and back in on this device.')
+        setPhotoMessageIsError(false)
+      } catch (error) {
+        console.error('Unable to save the customer profile photo.', error)
+        setPhotoMessage('Could not save your profile photo in this browser. Check available storage and try again.')
+        setPhotoMessageIsError(true)
+      }
+    }
+    reader.onerror = () => {
+      console.error('Unable to read the customer profile photo.', reader.error)
+      setPhotoMessage('The image could not be read. Please try another file.')
+      setPhotoMessageIsError(true)
+    }
+
+    try {
+      reader.readAsDataURL(file)
+      setPhotoMessage('')
+      setPhotoMessageIsError(false)
+    } catch (error) {
+      console.error('Unable to read the customer profile photo.', error)
+      setPhotoMessage('The image could not be read. Please try another file.')
+      setPhotoMessageIsError(true)
+    }
+  }
 
   function handleSave(event) {
     event.preventDefault()
     const updatedProfile = {
+      ...profile,
       name: profile.name.trim(),
       email: profile.email.trim(),
     }
@@ -83,7 +141,9 @@ function CustomerSettingsDashboard() {
           <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
         </div>
         <div className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getInitials(profile.name)}</span>
+          {profile.avatar
+            ? <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={profile.avatar} />
+            : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getInitials(profile.name)}</span>}
           <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.name}</strong><small className="mt-1 block truncate text-[9px] text-[#666666]">{profile.email}</small></span>
         </div>
       </aside>
@@ -113,6 +173,26 @@ function CustomerSettingsDashboard() {
             <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Settings</h1>
             <p className="m-0 text-[12px] text-[#666666]">Manage your account information and security.</p>
           </div>
+
+          <section aria-labelledby="customer-photo-heading" className="mt-6 rounded-lg border border-[#dee2e6] bg-white p-5 md:p-6" id="customer-photo">
+            <div className="border-b border-[#dee2e6] pb-4">
+              <h2 className="m-0 text-[14px] font-semibold" id="customer-photo-heading">Profile photo</h2>
+              <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Add a photo that appears on your customer dashboard and account.</p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              {profile.avatar
+                ? <img alt={`${profile.name}'s profile preview`} className="size-[68px] rounded-full border border-[#dee2e6] object-cover" src={profile.avatar} />
+                : <span className="grid size-[68px] place-items-center rounded-full border border-[#dee2e6] bg-[#f8f9fa] text-forest"><Icon name="profile" size={26} /></span>}
+              <div>
+                <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[#dee2e6] bg-white px-3 text-[10px] font-semibold text-forest transition hover:bg-[#f8f9fa]">
+                  <Icon name="upload" size={14} />{profile.avatar ? 'Change profile photo' : 'Upload profile photo'}
+                  <input accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleImageChange} type="file" />
+                </label>
+                <p className="mb-0 mt-2 text-[9px] text-[#666666]">JPG, PNG, or WebP. Maximum file size: 1 MB.</p>
+              </div>
+            </div>
+            {photoMessage && <p className={`mb-0 mt-4 text-[10px] ${photoMessageIsError ? 'text-[#b42318]' : 'text-[#2c3e50]'}`} role={photoMessageIsError ? 'alert' : 'status'}>{photoMessage}</p>}
+          </section>
 
           <section aria-labelledby="customer-profile-heading" className="mt-6 rounded-lg border border-[#dee2e6] bg-white p-5 md:p-6">
             <div className="border-b border-[#dee2e6] pb-4">

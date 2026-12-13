@@ -59,7 +59,9 @@ function CustomerWorkspace({ currentPage, children }) {
           <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
         </div>
         <div className="mt-5 flex items-center gap-3 border-t border-[#dee2e6] pt-5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getInitials(profile.name)}</span>
+          {profile.avatar
+            ? <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={profile.avatar} />
+            : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getInitials(profile.name)}</span>}
           <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.name}</strong><small className="mt-1 block truncate text-[9px] text-[#666666]">{profile.email}</small></span>
         </div>
       </aside>
