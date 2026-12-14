@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Brand from '../src/components/common/Brand'
+import { signInCustomer } from '../src/services/customerAuth'
 
 function PasswordVisibilityIcon({ visible }) {
   return (
@@ -18,15 +19,25 @@ function LoginPage() {
   function handleSubmit(event) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
-    const email = String(formData.get('email') ?? '').trim().toLowerCase()
+    const username = String(formData.get('username') ?? '').trim()
     const password = String(formData.get('password') ?? '')
+    const rememberMe = formData.get('remember') === 'on'
 
-    if (email === 'admin@trackers.com' && password === 'admin123') {
+    if (username.toLowerCase() === 'admin@trackers.com' && password === 'admin123') {
       window.location.assign('/admin')
       return
     }
 
-    setMessage('Incorrect email or password. Use the demo credentials shown below.')
+    if (signInCustomer(username, password, rememberMe)) {
+      const requestedPath = new URLSearchParams(window.location.search).get('redirect')
+      const destination = requestedPath === '/customer' || requestedPath?.startsWith('/customer/')
+        ? requestedPath
+        : '/customer'
+      window.location.assign(destination)
+      return
+    }
+
+    setMessage('Incorrect username or password. Use the demo credentials shown below.')
   }
 
   return (
@@ -55,16 +66,16 @@ function LoginPage() {
 
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#333333]" htmlFor="email">Email address</label>
+              <label className="mb-2 block text-sm font-semibold text-[#333333]" htmlFor="username">Username or email address</label>
               <input
-                autoComplete="email"
+                autoComplete="username"
                 className="h-12 w-full rounded-md border border-[#dee2e6] bg-white px-3.5 text-sm text-ink outline-none transition placeholder:text-[#666666] focus:border-forest focus:ring-2 focus:ring-forest/10"
-                id="email"
-                name="email"
+                id="username"
+                name="username"
                 onChange={() => setMessage('')}
-                placeholder="you@example.com"
+                placeholder="Enter your username"
                 required
-                type="email"
+                type="text"
               />
             </div>
             <div>
@@ -105,10 +116,14 @@ function LoginPage() {
           </form>
 
           <section aria-label="Demo login credentials" className="mt-4 rounded-md border border-[#dee2e6] bg-white px-4 py-3.5">
-            <h3 className="m-0 text-xs font-semibold text-forest">Demo login credentials</h3>
-            <p className="mb-0 mt-2 text-xs text-[#2c3e50]">Email: <code className="font-medium text-ink">admin@trackers.com</code></p>
-            <p className="mb-0 mt-1.5 text-xs text-[#2c3e50]">Password: <code className="font-medium text-ink">admin123</code></p>
-            <a className="mt-3 inline-flex text-xs font-semibold text-forest no-underline hover:text-forest-dark" href="/customer">Preview the customer dashboard →</a>
+            <h3 className="m-0 text-xs font-semibold text-forest">Frontend demo accounts</h3>
+            <p className="mb-0 mt-2 text-xs font-semibold text-[#2c3e50]">Customer</p>
+            <p className="mb-0 mt-1 text-xs text-[#2c3e50]">Username: <code className="font-medium text-ink">amara.n</code></p>
+            <p className="mb-0 mt-1 text-xs text-[#2c3e50]">Password: <code className="font-medium text-ink">customer123</code></p>
+            <p className="mb-0 mt-3 text-xs font-semibold text-[#2c3e50]">Admin</p>
+            <p className="mb-0 mt-1 text-xs text-[#2c3e50]">Email: <code className="font-medium text-ink">admin@trackers.com</code></p>
+            <p className="mb-0 mt-1 text-xs text-[#2c3e50]">Password: <code className="font-medium text-ink">admin123</code></p>
+            <p className="mb-0 mt-3 text-[10px] leading-5 text-[#666666]">Demo sign-in is stored in this browser only; connect an authentication service for production use.</p>
           </section>
 
           <p className="mt-8 border-t border-[#dee2e6] pt-6 text-center text-sm text-muted">
