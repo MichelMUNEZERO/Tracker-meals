@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Brand from '../src/components/common/Brand'
 import { getCustomerProfile, saveCustomerProfile } from '../src/services/customerProfile'
 import { getCustomerUnreadNotificationCount } from '../src/services/customerNotifications'
+import { signOutCustomer } from '../src/services/customerAuth'
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -233,7 +234,10 @@ function CustomerSettingsDashboard() {
                 <h2 className="m-0 text-[14px] font-semibold" id="customer-signout-heading">Sign out</h2>
                 <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Leave your customer dashboard and return to the sign-in page.</p>
               </div>
-              <a className="inline-flex h-9 items-center justify-center rounded-md border border-[#f5c6cb] px-4 text-[10px] font-semibold text-[#b42318] no-underline transition hover:bg-[#fdecea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b42318]" href="/login">Sign out</a>
+              <button className="inline-flex h-9 items-center justify-center rounded-md border border-[#f5c6cb] px-4 text-[10px] font-semibold text-[#b42318] transition hover:bg-[#fdecea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b42318]" onClick={() => {
+                signOutCustomer()
+                window.location.assign('/login')
+              }} type="button">Sign out</button>
             </div>
           </section>
 
