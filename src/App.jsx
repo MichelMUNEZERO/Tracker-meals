@@ -3,6 +3,7 @@ import AdminDashboard from '../pages/AdminDashboard'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import ForgotPassword from './components/auth/ForgotPassword'
+import ProtectedRoute from './components/auth/ProtectedRoute'
 import MemberImportDashboard from '../pages/MemberImportDashboard'
 import MealActivityDashboard from '../pages/MealActivityDashboard'
 import MembersDashboard from '../pages/MembersDashboard'
@@ -33,9 +34,11 @@ function App() {
   if (path === '/admin') return <AdminDashboard />
   if (CustomerPage) {
     return (
-      <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f8f9fa] text-sm text-[#666666]">Loading your dashboard…</main>}>
-        <CustomerPage />
-      </Suspense>
+      <ProtectedRoute>
+        <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#f8f9fa] text-sm text-[#666666]">Loading your dashboard…</main>}>
+          <CustomerPage />
+        </Suspense>
+      </ProtectedRoute>
     )
   }
   if (path === '/imports') return <MemberImportDashboard />
