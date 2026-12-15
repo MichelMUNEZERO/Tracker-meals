@@ -59,7 +59,7 @@ function MembersDashboard() {
       return matchesSearch && matchesStatus
     })
   }, [memberList, query, status])
-  const pagination = usePagination(filteredMembers)
+  const pagination = usePagination(filteredMembers, 5, `${query}\n${status}`)
 
   function openDialog(type, member) {
     setDialog({ type, memberId: member.id })
