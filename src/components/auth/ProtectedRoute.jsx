@@ -1,8 +1,14 @@
 import { useEffect } from 'react'
+import { isAdminAuthenticated } from '../../services/adminAuth'
 import { isCustomerAuthenticated } from '../../services/customerAuth'
 
-function ProtectedRoute({ children }) {
-  const isAuthenticated = isCustomerAuthenticated()
+const authChecks = {
+  admin: isAdminAuthenticated,
+  customer: isCustomerAuthenticated,
+}
+
+function ProtectedRoute({ children, role = 'customer' }) {
+  const isAuthenticated = authChecks[role]()
 
   useEffect(() => {
     if (isAuthenticated) return
