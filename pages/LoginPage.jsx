@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Brand from '../src/components/common/Brand'
+import { signInAdmin } from '../src/services/adminAuth'
 import { signInCustomer } from '../src/services/customerAuth'
 
 function PasswordVisibilityIcon({ visible }) {
@@ -23,13 +24,16 @@ function LoginPage() {
     const password = String(formData.get('password') ?? '')
     const rememberMe = formData.get('remember') === 'on'
 
-    if (username.toLowerCase() === 'admin@trackers.com' && password === 'admin123') {
-      window.location.assign('/admin')
+    const requestedPath = new URLSearchParams(window.location.search).get('redirect')
+
+    if (signInAdmin(username, password, rememberMe)) {
+      const isAdminPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
+        && !requestedPath.startsWith('/customer') && !requestedPath.startsWith('/login')
+      window.location.assign(isAdminPath ? requestedPath : '/admin')
       return
     }
 
     if (signInCustomer(username, password, rememberMe)) {
-      const requestedPath = new URLSearchParams(window.location.search).get('redirect')
       const destination = requestedPath === '/customer' || requestedPath?.startsWith('/customer/')
         ? requestedPath
         : '/customer'
