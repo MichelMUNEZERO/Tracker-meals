@@ -27,11 +27,31 @@ const customerPages = {
   '/customer/settings': CustomerSettingsDashboard,
 }
 
+const adminPages = {
+  '/admin': AdminDashboard,
+  '/imports': MemberImportDashboard,
+  '/activity': MealActivityDashboard,
+  '/members': MembersDashboard,
+  '/notifications': NotificationsDashboard,
+  '/programs': ProgramsDashboard,
+  '/reports': ReportsDashboard,
+  '/scanner': ScannerDashboard,
+  '/settings': SettingsDashboard,
+  '/users': UsersDashboard,
+}
+
 function App() {
   const path = window.location.pathname
+  const AdminPage = adminPages[path]
   const CustomerPage = customerPages[path]
 
-  if (path === '/admin') return <AdminDashboard />
+  if (AdminPage) {
+    return (
+      <ProtectedRoute role="admin">
+        <AdminPage />
+      </ProtectedRoute>
+    )
+  }
   if (CustomerPage) {
     return (
       <ProtectedRoute>
@@ -41,15 +61,6 @@ function App() {
       </ProtectedRoute>
     )
   }
-  if (path === '/imports') return <MemberImportDashboard />
-  if (path === '/activity') return <MealActivityDashboard />
-  if (path === '/members') return <MembersDashboard />
-  if (path === '/notifications') return <NotificationsDashboard />
-  if (path === '/programs') return <ProgramsDashboard />
-  if (path === '/reports') return <ReportsDashboard />
-  if (path === '/scanner') return <ScannerDashboard />
-  if (path === '/settings') return <SettingsDashboard />
-  if (path === '/users') return <UsersDashboard />
   if (path === '/login') return <LoginPage />
   if (path === '/forgot-password') return <ForgotPassword />
   return <LandingPage />
