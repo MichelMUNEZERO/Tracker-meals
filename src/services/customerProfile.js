@@ -1,3 +1,5 @@
+import { isPlainObject, readStoredJson } from './storage'
+
 const profileStorageKey = 'kamuta.customer.profile'
 
 const defaultProfile = {
@@ -7,8 +9,8 @@ const defaultProfile = {
 }
 
 export function getCustomerProfile() {
-  const savedProfile = localStorage.getItem(profileStorageKey)
-  return savedProfile ? { ...defaultProfile, ...JSON.parse(savedProfile) } : defaultProfile
+  const savedProfile = readStoredJson(profileStorageKey, isPlainObject)
+  return savedProfile ? { ...defaultProfile, ...savedProfile } : defaultProfile
 }
 
 export function saveCustomerProfile(profile) {
