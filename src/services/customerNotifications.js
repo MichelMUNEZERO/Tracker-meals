@@ -1,3 +1,5 @@
+import { isStringArray, readStoredJson } from './storage'
+
 const notificationReadStorageKey = 'kamuta.customer.notifications.read'
 
 const customerNotifications = [
@@ -22,15 +24,7 @@ const customerNotifications = [
 ]
 
 export function getCustomerNotifications() {
-  const savedReadIds = localStorage.getItem(notificationReadStorageKey)
-  let readIds = []
-
-  if (savedReadIds) {
-    readIds = JSON.parse(savedReadIds)
-    if (!Array.isArray(readIds) || !readIds.every((id) => typeof id === 'string')) {
-      throw new Error('Saved customer notification state is invalid.')
-    }
-  }
+  const readIds = readStoredJson(notificationReadStorageKey, isStringArray) ?? []
 
   return customerNotifications.map((notification) => ({
     ...notification,

@@ -1,21 +1,9 @@
+import { isPlainObject, readStoredJson } from './storage'
+
 const storageKey = 'mytrack.programServiceDays'
 
 export function getProgramServiceDays() {
-  const saved = localStorage.getItem(storageKey)
-  if (!saved) return {}
-
-  let programDays
-  try {
-    programDays = JSON.parse(saved)
-  } catch {
-    throw new Error('Saved program service-day data is invalid.')
-  }
-
-  if (!programDays || typeof programDays !== 'object' || Array.isArray(programDays)) {
-    throw new Error('Saved program service-day data is invalid.')
-  }
-
-  return programDays
+  return readStoredJson(storageKey, isPlainObject) ?? {}
 }
 
 export function addProgramServiceDays(programName, daysToAdd) {

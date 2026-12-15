@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Brand from '../src/components/common/Brand'
 import { getAdminProfile, getProfileInitials } from '../src/services/adminProfile'
+import { isStringArray, readStoredJson } from '../src/services/storage'
 import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
 import SidebarCollapseToggle from '../src/components/layout/SidebarCollapseToggle'
 
@@ -65,13 +66,8 @@ const initialNotifications = [
 const readNotificationsStorageKey = 'mytrack.notifications.read'
 
 function getInitialNotifications() {
-  const savedReadIds = localStorage.getItem(readNotificationsStorageKey)
-  if (!savedReadIds) return initialNotifications
-
-  const readIds = JSON.parse(savedReadIds)
-  if (!Array.isArray(readIds) || !readIds.every((id) => typeof id === 'string')) {
-    throw new Error('Saved notification read state is invalid.')
-  }
+  const readIds = readStoredJson(readNotificationsStorageKey, isStringArray)
+  if (!readIds) return initialNotifications
 
   return initialNotifications.map((notification) => ({
     ...notification,
