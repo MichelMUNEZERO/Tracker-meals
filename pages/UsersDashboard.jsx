@@ -52,7 +52,7 @@ function UsersDashboard() {
       return matchesSearch && matchesRole
     })
   }, [query, roleFilter, users])
-  const pagination = usePagination(filteredUsers)
+  const pagination = usePagination(filteredUsers, 5, `${query}\n${roleFilter}`)
 
   function openEditor(user) {
     setDraft({ ...user, events: [...user.events], mealTypes: [...user.mealTypes] })
