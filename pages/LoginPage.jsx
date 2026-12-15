@@ -27,9 +27,10 @@ function LoginPage() {
     const requestedPath = new URLSearchParams(window.location.search).get('redirect')
 
     if (signInAdmin(username, password, rememberMe)) {
-      const isAdminPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
-        && !requestedPath.startsWith('/customer') && !requestedPath.startsWith('/login')
-      window.location.assign(isAdminPath ? requestedPath : '/admin')
+      const target = requestedPath ? new URL(requestedPath, window.location.origin) : null
+      const isAdminPath = target?.origin === window.location.origin
+        && !target.pathname.startsWith('/customer') && target.pathname !== '/login'
+      window.location.assign(isAdminPath ? `${target.pathname}${target.search}${target.hash}` : '/admin')
       return
     }
 
