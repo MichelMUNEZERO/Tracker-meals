@@ -34,6 +34,10 @@ function Icon({ name, size = 20 }) {
   )
 }
 
+function getInitials(name) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+}
+
 function CustomerDashboard() {
   const [member] = useState(() => ({ ...defaultMember, ...getCustomerProfile() }))
   const [qrImage, setQrImage] = useState('')
@@ -132,15 +136,15 @@ function CustomerDashboard() {
                 <div className="flex items-center justify-between gap-3 py-3 text-[10px]"><dt className="text-[#666666]">Eligible meal</dt><dd className="m-0 font-semibold text-[#333333]">{member.mealType}</dd></div>
                 <div className="flex items-center justify-between gap-3 py-3 text-[10px]"><dt className="text-[#666666]">Pass status</dt><dd className="m-0 inline-flex items-center gap-1.5 font-semibold text-[#2c3e50]"><Icon name="check" size={13} />Active</dd></div>
               </dl>
-              <a className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="#profile">View profile <Icon name="chevron" size={14} /></a>
+              <a className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="/customer/meal-pass">Open full meal pass <Icon name="chevron" size={14} /></a>
             </article>
           </section>
 
           <section aria-label="Account summary" className="mt-4 grid gap-3 sm:grid-cols-3">
             {[
               { label: 'Meals recorded', value: member.mealsRecorded, icon: 'meal', iconClass: 'bg-[#f8f9fa] text-forest' },
-              { label: 'Active program', value: '1', icon: 'overview', iconClass: 'bg-[#f8f9fa] text-[#2c3e50]' },
-              { label: 'Eligible meal type', value: '1', icon: 'pass', iconClass: 'bg-[#fdecea] text-[#b42318]' },
+              { label: 'Last check-in', value: member.lastCheckIn, icon: 'activity', iconClass: 'bg-[#f8f9fa] text-[#2c3e50]' },
+              { label: 'Eligible meal', value: member.mealType, icon: 'pass', iconClass: 'bg-[#fdecea] text-[#b42318]' },
             ].map((stat) => (
               <article className="flex items-center gap-3 rounded-lg border border-[#dee2e6] bg-white p-4" key={stat.label}>
                 <span className={`grid size-10 shrink-0 place-items-center rounded-md ${stat.iconClass}`}><Icon name={stat.icon} size={18} /></span>
@@ -161,7 +165,10 @@ function CustomerDashboard() {
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f8f9fa] px-2.5 py-1 text-[9px] font-medium text-[#2c3e50]"><span className="size-1.5 rounded-full bg-[#2c3e50]" />Verified</span>
             </div>
-            <div className="border-t border-[#dee2e6] px-5 py-3 text-[9px] text-[#666666]">Activity shown here is sample data and is not synced to a live account.</div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#dee2e6] px-5 py-3 text-[9px] text-[#666666]">
+              <span>Activity shown here is sample data and is not synced to a live account.</span>
+              <a className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="/customer/activity">View all activity <Icon name="chevron" size={14} /></a>
+            </div>
           </section>
 
           <section className="mt-5 scroll-mt-20 rounded-lg border border-[#dee2e6] bg-white p-5 md:p-6" id="profile">
@@ -173,8 +180,8 @@ function CustomerDashboard() {
               <div className="flex items-center gap-3">
                 {member.avatar
                   ? <img alt={`${member.name}'s profile`} className="size-11 rounded-full border border-[#dee2e6] object-cover" src={member.avatar} />
-                  : <span className="grid size-11 place-items-center rounded-full bg-[#f8f9fa] text-[12px] font-bold text-forest">AN</span>}
-                <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="/customer/settings#customer-photo">Edit photo</a>
+                  : <span className="grid size-11 place-items-center rounded-full bg-[#f8f9fa] text-[12px] font-bold text-forest">{getInitials(member.name)}</span>}
+                <a className="text-[10px] font-semibold text-forest no-underline hover:text-forest-dark" href="/customer/settings">Edit profile</a>
               </div>
             </div>
             <dl className="mb-0 mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">

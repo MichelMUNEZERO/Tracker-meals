@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Brand from '../src/components/common/Brand'
 import { getAdminProfile, getProfileInitials, saveAdminProfile } from '../src/services/adminProfile'
+import { signOutAdmin } from '../src/services/adminAuth'
 import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
 import SidebarCollapseToggle from '../src/components/layout/SidebarCollapseToggle'
 
@@ -206,7 +207,7 @@ function SettingsDashboard() {
                 <h2 className="m-0 text-[14px] font-semibold">Sign out</h2>
                 <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Return to the sign-in page. Authentication is not connected in this preview.</p>
               </div>
-              <button className="inline-flex h-9 items-center rounded-md border border-[#f5c6cb] px-4 text-[10px] font-semibold text-[#b42318] transition hover:bg-[#f8f9fa]" onClick={() => window.location.assign('/login')} type="button">Log out</button>
+              <button className="inline-flex h-9 items-center rounded-md border border-[#f5c6cb] px-4 text-[10px] font-semibold text-[#b42318] transition hover:bg-[#f8f9fa]" onClick={() => { signOutAdmin(); window.location.assign('/login') }} type="button">Log out</button>
             </div>
           </section>
 
