@@ -1,32 +1,8 @@
 import { useState } from 'react'
-import Brand from '../src/components/common/Brand'
+import AdminLayout from '../src/components/layout/AdminLayout'
+import Icon from '../src/components/common/Icon'
 import { getAdminProfile, getProfileInitials, saveAdminProfile } from '../src/services/adminProfile'
 import { signOutAdmin } from '../src/services/adminAuth'
-import WorkspaceMobileMenu from '../src/components/layout/WorkspaceMobileMenu'
-import SidebarCollapseToggle from '../src/components/layout/SidebarCollapseToggle'
-
-function Icon({ name, size = 20 }) {
-  const paths = {
-    meal: <><path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z" /><path d="M8.5 12h7" /></>,
-    overview: <><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /></>,
-    scanner: <><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3" /><path d="M8 8h8v8H8zM4 12h2m12 0h2M12 4v2m0 12v2" /></>,
-    activity: <><path d="M3 12h4l3-8 4 16 3-8h4" /></>,
-    members: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-    bulkImport: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>,
-    programs: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6M7 16h3" /></>,
-    reports: <><path d="M4 19V5m0 14h16" /><path d="m7 15 4-4 3 2 6-7" /></>,
-    notifications: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
-    chevron: <path d="m9 18 6-6-6-6" />,
-    upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5M12 3v12" /></>,
-  }
-
-  return (
-    <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
-      {paths[name]}
-    </svg>
-  )
-}
 
 function SettingsDashboard() {
   const [profile, setProfile] = useState(getAdminProfile)
@@ -96,125 +72,85 @@ function SettingsDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] text-ink">
-      <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#dee2e6] bg-white px-5 py-6 lg:flex">
-        <Brand />
-        <SidebarCollapseToggle />
-        <div className="mb-3 mt-10 px-3 text-[9px] font-bold tracking-[1.4px] text-[#666666]">WORKSPACE</div>
-        <nav aria-label="Admin navigation" className="space-y-1">
-          {[
-            { label: 'Overview', icon: 'overview', href: '/admin' },
-            { label: 'Scanner', icon: 'scanner', href: '/scanner' },
-            { label: 'Meal activity', icon: 'activity', href: '/activity' },
-            { label: 'Members', icon: 'members', href: '/members' },
-            { label: 'Users', icon: 'members', href: '/users' },
-            { label: 'Import members', icon: 'bulkImport', href: '/imports' },
-            { label: 'Programs', icon: 'programs', href: '/programs' },
-            { label: 'Reports', icon: 'reports', href: '/reports' },
-            { label: 'Notifications', icon: 'notifications', href: '/notifications' },
-            { label: 'Settings', icon: 'settings', href: '/settings', selected: true },
-          ].map((item) => (
-            <a key={item.label} aria-current={item.selected ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-[12px] font-medium no-underline transition ${item.selected ? 'bg-[#f8f9fa] text-forest' : 'text-[#666666] hover:bg-[#f8f9fa] hover:text-forest'}`} href={item.href}>
-              <Icon name={item.icon} size={18} />{item.label}
-              {item.selected && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
-            </a>
-          ))}
-        </nav>
-        <a className="mt-auto flex items-center gap-3 border-t border-[#dee2e6] pt-5 text-left no-underline" href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-[#f8f9fa] text-[10px] font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span className="min-w-0"><strong className="block truncate text-[11px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-[9px] text-[#666666]">@{profile.username}</small></span>
-        </a>
-      </aside>
+    <AdminLayout title="Settings" profile={profile}>
+      <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10">
+        <div>
+          <span className="text-xs font-bold tracking-[1.5px] text-forest">YOUR ACCOUNT</span>
+          <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Settings</h1>
+          <p className="m-0 text-[12px] text-muted">Manage your profile details and account security.</p>
+        </div>
 
-      <div className="workspace-content lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#dee2e6] bg-white/95 px-5 backdrop-blur md:px-8">
-          <div className="flex items-center gap-3 lg:hidden"><Brand /><WorkspaceMobileMenu /></div>
-          <div className="hidden items-center gap-2 text-[11px] text-[#666666] lg:flex">
-            <a className="text-[#666666] no-underline hover:text-forest" href="/admin">Workspace</a>
-            <Icon name="chevron" size={14} /><span className="font-semibold text-[#333333]">Settings</span>
+        <section className="mt-6 settings-section rounded-lg border border-border bg-white p-5 md:p-6">
+          <div className="border-b border-border pb-4">
+            <h2 className="m-0 text-[14px] font-semibold">Profile information</h2>
+            <p className="mb-0 mt-1.5 text-xs text-muted">Update the name and photo shown in your admin workspace.</p>
           </div>
-          <a aria-label="Profile settings" className="ml-auto grid size-9 place-items-center rounded-md border border-[#dee2e6] text-forest lg:hidden" href="/settings"><Icon name="settings" size={17} /></a>
-        </header>
+          <form className="mt-5" onSubmit={handleProfileSave}>
+            <div className="mb-6 flex flex-wrap items-center gap-4">
+              {profile.avatar ? <img alt="Profile preview" className="size-[68px] rounded-full border border-border object-cover" src={profile.avatar} /> : <span className="grid size-[68px] place-items-center rounded-full bg-background text-lg font-semibold text-forest">{getProfileInitials(profile.displayName || 'Jordan Mutesi')}</span>}
+              <div>
+                <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-white px-3 text-xs font-semibold text-forest transition hover:bg-background">
+                  <Icon name="upload" size={14} /> Upload profile photo
+                  <input accept="image/*" className="sr-only" onChange={handleImageChange} type="file" />
+                </label>
+                <p className="mb-0 mt-2 text-xs text-muted">Image file, up to 1 MB.</p>
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="display-name">Display name</label>
+                <input autoComplete="name" className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="display-name" onChange={(event) => setProfile((currentProfile) => ({ ...currentProfile, displayName: event.target.value }))} required value={profile.displayName} />
+              </div>
+              <div>
+                <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="username">Username</label>
+                <input autoComplete="username" className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="username" maxLength={30} minLength={3} onChange={(event) => setProfile((currentProfile) => ({ ...currentProfile, username: event.target.value }))} pattern="[A-Za-z0-9._]+" required value={profile.username} />
+              </div>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className={`m-0 text-xs ${messageIsError ? 'text-danger' : 'text-primary'}`} role={messageIsError ? 'alert' : 'status'}>{profileMessage || 'Profile changes are saved in this browser only.'}</p>
+              <button className="inline-flex h-9 items-center rounded-md bg-forest px-4 text-xs font-semibold text-white transition hover:bg-forest-dark" type="submit">Save profile</button>
+            </div>
+          </form>
+        </section>
 
-        <main className="mx-auto max-w-[1050px] px-5 pb-10 pt-7 md:px-8 md:pt-9">
-          <div>
-            <span className="text-[9px] font-bold tracking-[1.5px] text-forest">YOUR ACCOUNT</span>
-            <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Settings</h1>
-            <p className="m-0 text-[12px] text-[#666666]">Manage your profile details and account security.</p>
+        <section className="mt-5 settings-section rounded-lg border border-border bg-white p-5 md:p-6">
+          <div className="border-b border-border pb-4">
+            <h2 className="m-0 text-[14px] font-semibold">Change password</h2>
+            <p className="mb-0 mt-1.5 text-xs text-muted">Password updates require a secure authentication service.</p>
           </div>
-
-          <section className="mt-6 rounded-lg border border-[#dee2e6] bg-white p-5 md:p-6">
-            <div className="border-b border-[#dee2e6] pb-4">
-              <h2 className="m-0 text-[14px] font-semibold">Profile information</h2>
-              <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Update the name and photo shown in your admin workspace.</p>
+          <div className="mt-4 rounded-md border border-danger-border bg-danger-soft px-3.5 py-3 text-xs leading-[1.7] text-danger" role="note">
+            Password changes are unavailable in this preview because sign-in is not connected. Don’t enter your current password here. Connect an authentication service to enable secure password updates.
+          </div>
+          <fieldset className="mt-5 grid gap-4 sm:grid-cols-2" disabled>
+            <legend className="sr-only">Password change fields</legend>
+            <div>
+              <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="current-password">Current password</label>
+              <input autoComplete="current-password" className="h-10 w-full rounded-md border border-border bg-background px-3 text-[13px] text-muted" id="current-password" type="password" />
             </div>
-            <form className="mt-5" onSubmit={handleProfileSave}>
-              <div className="mb-6 flex flex-wrap items-center gap-4">
-                {profile.avatar ? <img alt="Profile preview" className="size-[68px] rounded-full border border-[#dee2e6] object-cover" src={profile.avatar} /> : <span className="grid size-[68px] place-items-center rounded-full bg-[#f8f9fa] text-lg font-semibold text-forest">{getProfileInitials(profile.displayName || 'Jordan Mutesi')}</span>}
-                <div>
-                  <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[#dee2e6] bg-white px-3 text-[10px] font-semibold text-forest transition hover:bg-[#f8f9fa]">
-                    <Icon name="upload" size={14} /> Upload profile photo
-                    <input accept="image/*" className="sr-only" onChange={handleImageChange} type="file" />
-                  </label>
-                  <p className="mb-0 mt-2 text-[9px] text-[#666666]">Image file, up to 1 MB.</p>
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="display-name">Display name</label>
-                  <input autoComplete="name" className="h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="display-name" onChange={(event) => setProfile((currentProfile) => ({ ...currentProfile, displayName: event.target.value }))} required value={profile.displayName} />
-                </div>
-                <div>
-                  <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="username">Username</label>
-                  <input autoComplete="username" className="h-10 w-full rounded-md border border-[#dee2e6] bg-white px-3 text-[11px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="username" maxLength={30} minLength={3} onChange={(event) => setProfile((currentProfile) => ({ ...currentProfile, username: event.target.value }))} pattern="[A-Za-z0-9._]+" required value={profile.username} />
-                </div>
-              </div>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <p className={`m-0 text-[10px] ${messageIsError ? 'text-[#b42318]' : 'text-[#2c3e50]'}`} role={messageIsError ? 'alert' : 'status'}>{profileMessage || 'Profile changes are saved in this browser only.'}</p>
-                <button className="inline-flex h-9 items-center rounded-md bg-forest px-4 text-[10px] font-semibold text-white transition hover:bg-forest-dark" type="submit">Save profile</button>
-              </div>
-            </form>
-          </section>
-
-          <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white p-5 md:p-6">
-            <div className="border-b border-[#dee2e6] pb-4">
-              <h2 className="m-0 text-[14px] font-semibold">Change password</h2>
-              <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Password updates require a secure authentication service.</p>
+            <div>
+              <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="new-password">New password</label>
+              <input autoComplete="new-password" className="h-10 w-full rounded-md border border-border bg-background px-3 text-[13px] text-muted" id="new-password" type="password" />
             </div>
-            <div className="mt-4 rounded-md border border-[#f5c6cb] bg-[#fdecea] px-3.5 py-3 text-[10px] leading-[1.7] text-[#b42318]" role="note">
-              Password changes are unavailable in this preview because sign-in is not connected. Don’t enter your current password here. Connect an authentication service to enable secure password updates.
+            <div>
+              <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="confirm-password">Confirm new password</label>
+              <input autoComplete="new-password" className="h-10 w-full rounded-md border border-border bg-background px-3 text-[13px] text-muted" id="confirm-password" type="password" />
             </div>
-            <fieldset className="mt-5 grid gap-4 sm:grid-cols-2" disabled>
-              <legend className="sr-only">Password change fields</legend>
-              <div>
-                <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="current-password">Current password</label>
-                <input autoComplete="current-password" className="h-10 w-full rounded-md border border-[#dee2e6] bg-[#f8f9fa] px-3 text-[11px] text-[#666666]" id="current-password" type="password" />
-              </div>
-              <div>
-                <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="new-password">New password</label>
-                <input autoComplete="new-password" className="h-10 w-full rounded-md border border-[#dee2e6] bg-[#f8f9fa] px-3 text-[11px] text-[#666666]" id="new-password" type="password" />
-              </div>
-              <div>
-                <label className="mb-2 block text-[10px] font-semibold text-[#2c3e50]" htmlFor="confirm-password">Confirm new password</label>
-                <input autoComplete="new-password" className="h-10 w-full rounded-md border border-[#dee2e6] bg-[#f8f9fa] px-3 text-[11px] text-[#666666]" id="confirm-password" type="password" />
-              </div>
-            </fieldset>
-          </section>
+          </fieldset>
+        </section>
 
-          <section className="mt-5 rounded-lg border border-[#dee2e6] bg-white p-5 md:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="m-0 text-[14px] font-semibold">Sign out</h2>
-                <p className="mb-0 mt-1.5 text-[10px] text-[#666666]">Return to the sign-in page. Authentication is not connected in this preview.</p>
-              </div>
-              <button className="inline-flex h-9 items-center rounded-md border border-[#f5c6cb] px-4 text-[10px] font-semibold text-[#b42318] transition hover:bg-[#f8f9fa]" onClick={() => { signOutAdmin(); window.location.assign('/login') }} type="button">Log out</button>
+        <section className="mt-5 rounded-lg border border-border bg-white p-5 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="m-0 text-[14px] font-semibold">Sign out</h2>
+              <p className="mb-0 mt-1.5 text-xs text-muted">Return to the sign-in page. Authentication is not connected in this preview.</p>
             </div>
-          </section>
+            <button className="inline-flex h-9 items-center rounded-md border border-danger-border px-4 text-xs font-semibold text-danger transition hover:bg-background" onClick={() => { signOutAdmin(); window.location.assign('/login') }} type="button">Log out</button>
+          </div>
+        </section>
 
-          <footer className="py-5 text-[9px] text-[#666666]">© 2026 Kamuta Ltd · Account settings</footer>
-        </main>
-      </div>
-    </div>
+        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Account settings</footer>
+      </main>
+    </AdminLayout>
   )
 }
 
