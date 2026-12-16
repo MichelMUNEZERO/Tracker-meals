@@ -14,6 +14,13 @@
   --color-forest-dark: #243447;
   --color-mint: #f8f9fa;
   --color-peach: #e74c3c;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-danger-border: #f5c6cb;
+  --color-success: #1e7b4f;
+  --color-success-soft: #e7f6ee;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fff4e0;
 }
 
 @layer base {
@@ -262,5 +269,30 @@ body:has(.workspace-sidebar > .sidebar-collapse-toggle[aria-pressed="true"]) .wo
   .workspace-content,
   .sidebar-collapse-toggle {
     transition-duration: 0.01ms;
+  }
+}
+
+/* Settings cards: on wide screens the section title sits on the left and the
+   form on the right, so fields keep a comfortable width instead of stretching. */
+@media (min-width: 1280px) {
+  .settings-section {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+  }
+
+  .settings-section > :first-child {
+    grid-row: 1 / span 20;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .settings-section > :not(:first-child) {
+    grid-column: 2;
+  }
+
+  .settings-section > :nth-child(2) {
+    margin-top: 0;
   }
 }

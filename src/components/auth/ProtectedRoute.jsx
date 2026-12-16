@@ -18,7 +18,7 @@ function ProtectedRoute({ children, role = 'customer' }) {
   }, [isAuthenticated])
 
   if (!isAuthenticated) {
-    return <main className="grid min-h-screen place-items-center bg-[#f8f9fa] text-sm text-[#666666]">Redirecting to sign in…</main>
+    return <main className="grid min-h-screen place-items-center bg-background text-sm text-muted">Redirecting to sign in…</main>
   }
 
   return children

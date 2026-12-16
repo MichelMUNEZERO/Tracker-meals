@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import discoveryLogo from '../src/assets/Photo/Discovery School logo.jpg'
-import pamLogo from '../src/assets/Photo/LOGO-PAM-300x151.jpg'
-import regLogo from '../src/assets/Photo/REG LOGO.png'
-import undpLogo from '../src/assets/Photo/UNDP LOGO.png'
-import faoLogo from '../src/assets/Photo/logo FAO.png'
-import universityLogo from '../src/assets/Photo/portrait_ur_logo.jpg'
+import discoveryLogo from '../src/assets/Photo/discovery-school-logo.webp'
+import pamLogo from '../src/assets/Photo/pam-logo.webp'
+import regLogo from '../src/assets/Photo/reg-logo.webp'
+import undpLogo from '../src/assets/Photo/undp-logo.webp'
+import faoLogo from '../src/assets/Photo/fao-logo.webp'
+import universityLogo from '../src/assets/Photo/university-of-rwanda-logo.webp'
 import '../src/components/landing/KamutaLandingPage.css'
 
 const photos = {
@@ -165,6 +165,31 @@ function Icon({ name, size = 18 }) {
   )
 }
 
+const socialLinks = [
+  { id: 'facebook', name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61568564767283' },
+  { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/kamuta_ltd?igsh=eGFlYnAzY3hneXVl' },
+  { id: 'x', name: 'X', href: 'https://x.com/KamutaLtd?t=mEMRo0_6QsFNGqRvOC84Rw&s=09' },
+  { id: 'whatsapp', name: 'WhatsApp', href: 'https://wa.me/qr/CUQINPFSCEHSN1' },
+  { id: 'tiktok', name: 'TikTok', href: 'https://www.tiktok.com/@kamuta_ltd?_t=ZM-8sZ9j8wkRmq&_r=1' },
+]
+
+// Simple filled social media glyphs, drawn in the current text colour.
+function SocialIcon({ name }) {
+  const glyphs = {
+    facebook: <path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3.1Z" />,
+    instagram: <path d="M12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1.1-.1-1.4-.1-4.1s0-3 .1-4.1c.1-2.7 1.4-4 4.1-4.1 1.1-.1 1.4-.1 4.1-.1Zm0-1.6c-2.7 0-3.1 0-4.2.1-3.6.2-5.6 2.2-5.8 5.8C2 8.9 2 9.3 2 12s0 3.1.1 4.2c.2 3.6 2.2 5.6 5.8 5.8 1.1.1 1.5.1 4.1.1s3.1 0 4.2-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1.1.1-1.5.1-4.2s0-3.1-.1-4.2c-.2-3.6-2.2-5.6-5.8-5.8C15.1 2 14.7 2 12 2Zm0 4.9a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2Zm0 8.5a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8Zm5.3-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z" />,
+    x: <path d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.2-8.3L1.9 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" />,
+    whatsapp: <path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4ZM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6Zm8.4-18.2A11.8 11.8 0 0 0 1.7 17.8L0 24l6.3-1.7a11.8 11.8 0 0 0 5.7 1.4A11.8 11.8 0 0 0 20.4 3.6Z" />,
+    tiktok: <path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.2l-.8-.1a6.3 6.3 0 1 0 6.3 6.3V8.6a7.9 7.9 0 0 0 4.6 1.5V6.7A4.6 4.6 0 0 1 16.6 2Z" />,
+  }
+
+  return (
+    <svg aria-hidden="true" fill="currentColor" height="20" viewBox="0 0 24 24" width="20">
+      {glyphs[name]}
+    </svg>
+  )
+}
+
 function SectionTitle({ title, children }) {
   return (
     <div className="kamuta-section-title">
@@ -263,7 +288,7 @@ function LandingPage() {
           <div className="kamuta-services-grid">
             {services.map((service) => (
               <article className="kamuta-service-card" key={service.name}>
-                <img src={service.image} alt={service.name} />
+                <img loading="lazy" decoding="async" src={service.image} alt={service.name} />
                 <div className="kamuta-service-copy">
                   <h2>{service.name}</h2>
                   <p>{service.description}</p>
@@ -280,7 +305,7 @@ function LandingPage() {
           <div className="kamuta-team-grid">
             {team.map((member) => (
               <article className="kamuta-team-card" key={member.name}>
-                <img src={member.image} alt={member.name} />
+                <img loading="lazy" decoding="async" src={member.image} alt={member.name} />
                 <div>
                   <h3>{member.name}</h3>
                   <p>{member.role}</p>
@@ -295,7 +320,7 @@ function LandingPage() {
             Learn more about our story and commitment to excellence
           </SectionTitle>
           <div className="kamuta-about-content">
-            <img src={photos.hero} alt="Our team preparing a meal" />
+            <img loading="lazy" decoding="async" src={photos.hero} alt="Our team preparing a meal" />
             <div className="kamuta-about-copy">
               <h3>Our Story</h3>
               <p>
@@ -336,7 +361,7 @@ function LandingPage() {
                 >
                   {clients.map((client) => (
                     <div className="kamuta-client-tile" key={`${repeat}-${client.name}`}>
-                      <img src={client.image} alt={repeat === 0 ? client.name : ''} />
+                      <img loading="lazy" decoding="async" src={client.image} alt={repeat === 0 ? client.name : ''} />
                     </div>
                   ))}
                 </div>
@@ -431,13 +456,15 @@ function LandingPage() {
           </div>
           <div className="kamuta-footer-section">
             <h4>Follow Us</h4>
-            <div className="kamuta-social-links">
-              <a aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61568564767283" rel="noreferrer" target="_blank">f</a>
-              <a aria-label="Instagram" href="https://www.instagram.com/kamuta_ltd?igsh=eGFlYnAzY3hneXVl" rel="noreferrer" target="_blank"><Icon name="instagram" size={20} /></a>
-              <a aria-label="X" href="https://x.com/KamutaLtd?t=mEMRo0_6QsFNGqRvOC84Rw&s=09" rel="noreferrer" target="_blank"><Icon name="x" size={18} /></a>
-              <a aria-label="WhatsApp" href="https://wa.me/qr/CUQINPFSCEHSN1" rel="noreferrer" target="_blank"><Icon name="whatsapp" size={19} /></a>
-              <a aria-label="TikTok" href="https://www.tiktok.com/@kamuta_ltd?_t=ZM-8sZ9j8wkRmq&_r=1" rel="noreferrer" target="_blank">♪</a>
-            </div>
+            <ul className="kamuta-social-links">
+              {socialLinks.map((link) => (
+                <li key={link.name}>
+                  <a aria-label={`Kamuta Ltd on ${link.name} (opens in a new tab)`} className={`kamuta-social-link is-${link.id}`} href={link.href} rel="noreferrer" target="_blank" title={link.name}>
+                    <SocialIcon name={link.id} />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="kamuta-footer-section">
             <h4>Business Hours</h4>
