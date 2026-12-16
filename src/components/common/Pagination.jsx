@@ -12,15 +12,15 @@ function Pagination({ currentPage, onPageChange, pageSize, totalItems }) {
   const lastItem = Math.min(currentPage * pageSize, totalItems)
 
   return (
-    <nav aria-label="Table pagination" className="flex flex-col gap-3 border-t border-[#dee2e6] px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-5">
-      <p aria-live="polite" className="m-0 text-center text-[10px] text-[#666666] sm:text-left">
-        Page {currentPage} of {totalPages}<span className="mx-1.5 text-[#666666]">·</span>
+    <nav aria-label="Table pagination" className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-5">
+      <p aria-live="polite" className="m-0 text-center text-xs text-muted sm:text-left">
+        Page {currentPage} of {totalPages}<span className="mx-1.5 text-muted">·</span>
         Showing {firstItem}-{lastItem} of {totalItems} records
       </p>
       <div className="flex w-full gap-2 sm:w-auto">
         <button
           aria-label="Previous page"
-          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-[#dee2e6] bg-white px-3 text-[10px] font-semibold text-[#2c3e50] transition hover:bg-[#f8f9fa] disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
+          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-white px-3 text-xs font-semibold text-primary transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
@@ -29,7 +29,7 @@ function Pagination({ currentPage, onPageChange, pageSize, totalItems }) {
         </button>
         <button
           aria-label="Next page"
-          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-[#dee2e6] bg-white px-3 text-[10px] font-semibold text-[#2c3e50] transition hover:bg-[#f8f9fa] disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
+          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-white px-3 text-xs font-semibold text-primary transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
