@@ -14,7 +14,7 @@ Each member gets a **QR meal pass**. Staff scan the pass at check-in, and the ap
 | Page | Route | What it's for |
 |---|---|---|
 | Dashboard | `/admin` | Today's activity across all meal programs, with charts and key numbers |
-| Meal scanner | `/scanner` | Scan members' QR meal passes to check them in |
+| Meal scanner | `/scanner` | Scan members' QR meal passes with the device camera (or type the member ID) to check them in. Each pass can be used once a day |
 | Meal activity | `/activity` | Log of every recorded meal |
 | Members | `/members` | Find members, update details, manage meal balances |
 | Import members | `/imports` | Upload an Excel (`.xlsx`) list, set the event duration and preview the member accounts it creates |
@@ -47,8 +47,10 @@ Sign in at `/login`.
 - [React 19](https://react.dev) + [Vite](https://vite.dev)
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [`qrcode`](https://www.npmjs.com/package/qrcode) to generate meal-pass QR codes
+- [`jsqr`](https://www.npmjs.com/package/jsqr) to read QR codes from the camera
 - [`read-excel-file`](https://www.npmjs.com/package/read-excel-file) to import member lists
 - [Oxlint](https://oxc.rs) for linting
+- [Vitest](https://vitest.dev) for tests
 
 ## Run it locally
 
@@ -67,6 +69,7 @@ Then open http://localhost:5173.
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Check the code with Oxlint |
+| `npm test` | Run the tests with Vitest |
 
 ## Project structure
 
@@ -74,14 +77,15 @@ Then open http://localhost:5173.
 pages/              One file per screen (admin and customer dashboards, login, landing page)
 src/
   App.jsx           Routes each URL to its page
-  components/       Reusable pieces: admin, auth, customer, landing, layout, scanner, common UI
-  services/         Sign-in, profile, notification and program helpers
+  components/       Reusable pieces: auth, customer, landing, layout, scanner, common UI
+  services/         API helper, sign-in, members, meal scans, profile, notification and program helpers
+  services/__tests__/  Tests for the services
   hooks/            Shared React hooks
 public/             Static files
 ```
 
 ## Roadmap
 
-- Connect to a backend API for real members, programs and meal records
-- Protect admin pages behind sign-in (today only member pages are protected)
-- Replace the demo accounts with real authentication
+- Connect to a backend API for real members, programs and meal records (`src/services/api.js` is ready; set `VITE_API_URL`)
+- Replace the demo accounts with real authentication on the backend (sign-in is only checked in the browser today)
+- Save meal scans on the backend instead of on each device
