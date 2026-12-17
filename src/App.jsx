@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import ErrorBoundary from './components/common/ErrorBoundary'
@@ -26,14 +26,22 @@ const adminPages = {
   '/notifications': lazy(() => import('../pages/NotificationsDashboard')),
   '/programs': lazy(() => import('../pages/ProgramsDashboard')),
   '/reports': lazy(() => import('../pages/ReportsDashboard')),
-  '/scanner': lazy(() => import('../pages/ScannerDashboard')),
   '/settings': lazy(() => import('../pages/SettingsDashboard')),
   '/users': lazy(() => import('../pages/UsersDashboard')),
 }
 
-function Page({ path }) {
+// Scanner staff can open the meal scanner and nothing else; admins can too.
+const ScannerDashboard = lazy(() => import('../pages/ScannerDashboard'))
+const TodaysScansDashboard = lazy(() => import('../pages/TodaysScansDashboard'))
+
+function Page({ path, hash }) {
   const AdminPage = adminPages[path]
   if (AdminPage) return <ProtectedRoute role="admin"><AdminPage /></ProtectedRoute>
+
+  if (path === '/scanner') {
+    const ScannerPage = hash === '#todays-scans' ? TodaysScansDashboard : ScannerDashboard
+    return <ProtectedRoute role={['admin', 'scanner']}><ScannerPage /></ProtectedRoute>
+  }
 
   const CustomerPage = customerPages[path]
   if (CustomerPage) return <ProtectedRoute><CustomerPage /></ProtectedRoute>
@@ -48,10 +56,22 @@ function App() {
   // Treat "/members/" the same as "/members".
   const path = window.location.pathname.replace(/(.)\/+$/, '$1')
 
+  // /scanner#todays-scans is its own page. Going from /scanner to it only
+  // changes the #part, which does not reload the page, so watch for that.
+  const [hash, setHash] = useState(window.location.hash)
+  useEffect(() => {
+    const updateHash = () => {
+      setHash(window.location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', updateHash)
+    return () => window.removeEventListener('hashchange', updateHash)
+  }, [])
+
   return (
     <ErrorBoundary>
       <Suspense fallback={<Loader label="Loading page…" />}>
-        <Page path={path} />
+        <Page hash={hash} path={path} />
       </Suspense>
     </ErrorBoundary>
   )
