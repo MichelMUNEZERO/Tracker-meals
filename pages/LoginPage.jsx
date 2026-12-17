@@ -3,6 +3,7 @@ import Brand from '../src/components/common/Brand'
 import Icon from '../src/components/common/Icon'
 import { signInAdmin } from '../src/services/adminAuth'
 import { signInCustomer } from '../src/services/customerAuth'
+import { signInScanner } from '../src/services/scannerAuth'
 
 const highlights = [
   { icon: 'pass', title: 'QR meal passes', text: 'Every member gets a pass they can show at check-in.' },
@@ -12,6 +13,7 @@ const highlights = [
 
 const demoAccounts = [
   { role: 'Admin', username: 'admin@trackers.com', password: 'admin123' },
+  { role: 'Scanner', username: 'scanner.demo@kamuta.example', password: 'scanner123' },
   { role: 'Member', username: 'amara.n', password: 'customer123' },
 ]
 
@@ -56,6 +58,13 @@ function LoginPage() {
       const isAdminPath = target?.origin === window.location.origin
         && !target.pathname.startsWith('/customer') && target.pathname !== '/login'
       window.location.assign(isAdminPath ? `${target.pathname}${target.search}${target.hash}` : '/admin')
+      return
+    }
+
+    // Scanner staff can only use the meal scanner, so always send them there.
+    if (signInScanner(username, password, rememberMe)) {
+      setIsSigningIn(true)
+      window.location.assign('/scanner')
       return
     }
 
