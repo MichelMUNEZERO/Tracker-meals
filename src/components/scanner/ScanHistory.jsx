@@ -3,9 +3,9 @@ import { scanResults } from '../../services/mealScans'
 const dotClasses = { success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }
 
 // Today's scans on this device, newest first.
-function ScanHistory({ scans }) {
+function ScanHistory({ scans, emptyMessage = 'No passes scanned on this device today.' }) {
   if (scans.length === 0) {
-    return <p className="m-0 px-5 py-8 text-center text-sm text-muted">No passes scanned on this device today.</p>
+    return <p className="m-0 px-5 py-8 text-center text-sm text-muted">{emptyMessage}</p>
   }
 
   return (

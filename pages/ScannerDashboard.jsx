@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import AdminLayout from '../src/components/layout/AdminLayout'
+import ScannerLayout from '../src/components/layout/ScannerLayout'
 import QRScanner from '../src/components/scanner/QRScanner'
 import ScanHistory from '../src/components/scanner/ScanHistory'
 import ScannerResult from '../src/components/scanner/ScannerResult'
 import { sampleMembers } from '../src/services/members'
+import { isAdminAuthenticated } from '../src/services/adminAuth'
 import { checkMealPass, createScanEntry, getScanLog, localDateKey, saveScanLog } from '../src/services/mealScans'
 
 function ScannerDashboard() {
+  // Admins see the scanner inside their workspace; scanner staff get a
+  // simpler frame without the admin menu.
+  const [Layout] = useState(() => (isAdminAuthenticated() ? AdminLayout : ScannerLayout))
   const [scanLog, setScanLog] = useState(getScanLog)
   const [lastCheck, setLastCheck] = useState(null)
   const [manualCode, setManualCode] = useState('')
@@ -43,7 +48,7 @@ function ScannerDashboard() {
   }
 
   return (
-    <AdminLayout title="Scanner" note={{ title: 'HOW IT WORKS', text: 'Each pass can be used once a day. Scans are saved on this device until the backend is connected.' }}>
+    <Layout title="Scanner" note={{ title: 'HOW IT WORKS', text: 'Each pass can be used once a day. Scans are saved on this device until the backend is connected.' }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10">
         <div>
           <span className="text-xs font-bold tracking-[1.5px] text-forest">MEAL SERVICE TOOLS</span>
@@ -86,13 +91,16 @@ function ScannerDashboard() {
               <h2 className="m-0 text-base font-semibold">Today’s scans on this device</h2>
               <p className="mb-0 mt-1 text-xs text-muted">Newest first</p>
             </div>
-            <strong className="text-sm font-semibold text-ink">{servedToday} {servedToday === 1 ? 'meal' : 'meals'} served</strong>
+            <div className="flex items-center gap-4">
+              <strong className="text-sm font-semibold text-ink">{servedToday} {servedToday === 1 ? 'meal' : 'meals'} served</strong>
+              <a className="text-xs font-semibold text-forest no-underline hover:text-forest-dark hover:underline" href="/scanner#todays-scans">See all →</a>
+            </div>
           </div>
           <ScanHistory scans={todaysScans} />
         </section>
         <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Scanner workspace</footer>
       </main>
-    </AdminLayout>
+    </Layout>
   )
 }
 

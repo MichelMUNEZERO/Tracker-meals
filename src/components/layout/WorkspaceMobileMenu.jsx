@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import Icon from '../common/Icon'
 import { adminNavigation } from './adminNavigation'
+import { isCurrentLink } from './isCurrentLink'
 
 
-function WorkspaceMobileMenu() {
+// `links` defaults to the admin menu; the scanner layout passes its own.
+function WorkspaceMobileMenu({ links = adminNavigation }) {
   const [isOpen, setIsOpen] = useState(false)
   const [isCollapsed, setIsCollapsed] = useState(false)
-  const currentPath = window.location.pathname
 
   return (
     <div className="relative lg:hidden">
@@ -37,8 +38,8 @@ function WorkspaceMobileMenu() {
               {isCollapsed ? 'Show section names' : 'Hide section names'}
             </button>
             <div className={`grid gap-1 ${isCollapsed ? 'grid-cols-5 sm:grid-cols-10' : 'sm:grid-cols-2'}`}>
-              {adminNavigation.map((link) => {
-                const isCurrent = currentPath === link.href
+              {links.map((link) => {
+                const isCurrent = isCurrentLink(link.href, links)
                 return (
                   <a
                     aria-current={isCurrent ? 'page' : undefined}

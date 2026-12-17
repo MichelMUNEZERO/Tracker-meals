@@ -1,14 +1,18 @@
 import { useEffect } from 'react'
 import { isAdminAuthenticated } from '../../services/adminAuth'
 import { isCustomerAuthenticated } from '../../services/customerAuth'
+import { isScannerAuthenticated } from '../../services/scannerAuth'
 
 const authChecks = {
   admin: isAdminAuthenticated,
   customer: isCustomerAuthenticated,
+  scanner: isScannerAuthenticated,
 }
 
+// `role` is one role or a list of roles that may open the page.
 function ProtectedRoute({ children, role = 'customer' }) {
-  const isAuthenticated = authChecks[role]()
+  const roles = Array.isArray(role) ? role : [role]
+  const isAuthenticated = roles.some((name) => authChecks[name]())
 
   useEffect(() => {
     if (isAuthenticated) return
