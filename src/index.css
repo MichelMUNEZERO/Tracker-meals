@@ -250,6 +250,15 @@
   display: none;
 }
 
+.workspace-sidebar:has(> .sidebar-collapse-toggle[aria-pressed="true"]) > footer {
+  flex-direction: column;
+  width: 100%;
+}
+
+.workspace-sidebar:has(> .sidebar-collapse-toggle[aria-pressed="true"]) > footer .sidebar-footer-text {
+  display: none;
+}
+
 .workspace-content {
   transition: padding-left 200ms ease;
 }
