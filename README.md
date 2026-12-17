@@ -22,6 +22,9 @@ Each member gets a **QR meal pass**. Staff scan the pass at check-in, and the ap
 | Reports | `/reports` | Meal activity and program performance at a glance |
 | Users, Notifications, Settings | `/users`, `/notifications`, `/settings` | Manage staff accounts, alerts and app settings |
 
+### For scanner staff
+Scanner staff work at the serving point. When they sign in they go straight to the **meal scanner** (`/scanner`). There they scan a member's QR meal pass, or type the member ID, to record that the member has eaten. **Today's scans** (`/scanner#todays-scans`) lists every pass scanned on that device today. It shows totals for served, already served and refused scans, and the list can be searched and filtered by result. They can't open any other admin page. Their sidebar links only to the scanner and today's scans, with their name and a **Sign out** button at the bottom.
+
 ### For members (customers)
 Members sign in to their own area:
 
@@ -38,6 +41,7 @@ Members sign in to their own area:
 | Role | Username / email | Password |
 |---|---|---|
 | Admin | `admin@trackers.com` | `admin123` |
+| Scanner staff | `scanner.demo@kamuta.example` | `scanner123` |
 | Member | `amara.n` | `customer123` |
 
 Sign in at `/login`.
