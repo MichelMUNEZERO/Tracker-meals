@@ -1,121 +1,122 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AdminLayout from '../src/components/layout/AdminLayout'
 import Icon from '../src/components/common/Icon'
 import Pagination from '../src/components/common/Pagination'
+import StatCard from '../src/components/common/StatCard'
+import StatusBadge from '../src/components/common/StatusBadge'
 import usePagination from '../src/hooks/usePagination'
+import { downloadExcel } from '../src/services/excelExport'
+import { formatDate, localDateKey, mealTypes } from '../src/services/mealAccess'
+import { getScanLog, scanResults } from '../src/services/mealScans'
 
-const activityRecords = [
-  { id: 'MT-2048', name: 'Amara Niyonzima', email: 'amara.n@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:42 PM', status: 'Verified', initials: 'AN', color: 'bg-background text-primary' },
-  { id: 'MT-1932', name: 'Jean Claude Mugenzi', email: 'jc.mugenzi@example.org', meal: 'Lunch', location: 'Kigali Centre', time: '12:36 PM', status: 'Verified', initials: 'JM', color: 'bg-danger-soft text-danger' },
-  { id: 'MT-2175', name: 'Aline Uwase', email: 'aline.uwase@example.org', meal: 'Lunch', location: 'Nyamirambo Hub', time: '12:21 PM', status: 'Verified', initials: 'AU', color: 'bg-background text-primary' },
-  { id: 'MT-1851', name: 'Eric Habimana', email: 'eric.h@example.org', meal: 'Breakfast', location: 'Kigali Centre', time: '11:58 AM', status: 'Reviewed', initials: 'EH', color: 'bg-background text-primary' },
-  { id: 'MT-2260', name: 'Mireille Kayitesi', email: 'mireille.k@example.org', meal: 'Lunch', location: 'Remera Kitchen', time: '11:43 AM', status: 'Verified', initials: 'MK', color: 'bg-background text-primary' },
-  { id: 'MT-1764', name: 'Patrick Ndayisaba', email: 'patrick.n@example.org', meal: 'Breakfast', location: 'Nyamirambo Hub', time: '10:16 AM', status: 'Reviewed', initials: 'PN', color: 'bg-danger-soft text-danger' },
-]
+const selectClassName = 'h-full appearance-none bg-transparent pl-3 pr-8 text-xs text-muted outline-none'
+const dateClassName = 'h-9 rounded-md border border-border bg-white px-2.5 text-xs text-ink outline-none focus:border-forest'
 
+// Every scan: approved scans are the attendance records, rejected ones show why.
 function MealActivityDashboard() {
+  const [scanLog, setScanLog] = useState(getScanLog)
+  const [fromDate, setFromDate] = useState(() => localDateKey(new Date()))
+  const [toDate, setToDate] = useState(() => localDateKey(new Date()))
   const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('All status')
-  const [mealType, setMealType] = useState('All meals')
+  const [mealFilter, setMealFilter] = useState('All meals')
+  const [resultFilter, setResultFilter] = useState('all')
 
-  const filteredRecords = useMemo(() => {
+  // Show scans made in another tab (for example the scanner) without reloading.
+  useEffect(() => {
+    const reload = () => setScanLog(getScanLog())
+    window.addEventListener('storage', reload)
+    return () => window.removeEventListener('storage', reload)
+  }, [])
+
+  const inRange = useMemo(() => scanLog.filter((scan) => scan.date >= fromDate && scan.date <= toDate), [scanLog, fromDate, toDate])
+  const filtered = useMemo(() => {
     const searchTerm = query.trim().toLowerCase()
-    return activityRecords.filter((record) => {
-      const matchesSearch = !searchTerm || [record.name, record.email, record.id, record.location].some((value) => value.toLowerCase().includes(searchTerm))
-      const matchesStatus = status === 'All status' || record.status === status
-      const matchesMealType = mealType === 'All meals' || record.meal === mealType
-      return matchesSearch && matchesStatus && matchesMealType
-    })
-  }, [mealType, query, status])
-  const pagination = usePagination(filteredRecords)
+    return inRange.filter((scan) => {
+      const matchesSearch = !searchTerm || [scan.name, scan.memberId, scan.regNumber ?? ''].some((value) => value.toLowerCase().includes(searchTerm))
+      const matchesMeal = mealFilter === 'All meals' || scan.meal === mealFilter
+      const matchesResult = resultFilter === 'all' || (resultFilter === 'approved' ? scan.result === 'served' : resultFilter === 'rejected' ? scan.result !== 'served' : scan.result === resultFilter)
+      return matchesSearch && matchesMeal && matchesResult
+    }).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))
+  }, [inRange, query, mealFilter, resultFilter])
+  const pagination = usePagination(filtered, 10, `${fromDate}\n${toDate}\n${query}\n${mealFilter}\n${resultFilter}`)
+
+  const approved = inRange.filter((scan) => scan.result === 'served')
+  const mealCount = (meal) => approved.filter((scan) => scan.meal === meal).length
+  const rangeLabel = fromDate === toDate ? formatDate(fromDate) : `${formatDate(fromDate)} – ${formatDate(toDate)}`
 
   function exportRecords() {
-    const header = ['Member', 'Member ID', 'Meal', 'Location', 'Time', 'Status']
-    const rows = filteredRecords.map((record) => [record.name, record.id, record.meal, record.location, record.time, record.status])
-    const csv = [header, ...rows].map((row) => row.map((value) => `"${value.replaceAll('"', '""')}"`).join(',')).join('\n')
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'kamuta-ltd-meal-activity.csv'
-    link.click()
-    URL.revokeObjectURL(url)
+    const header = ['Member ID', 'Full name', 'Registration number', 'Date', 'Time', 'Meal', 'Result']
+    const rows = filtered.map((scan) => [scan.memberId, scan.name, scan.regNumber ?? '', scan.date, scan.time, scan.meal ?? '', scanResults[scan.result].title])
+    downloadExcel(`meal-attendance-${fromDate}${fromDate === toDate ? '' : `-to-${toDate}`}.xlsx`, [{ sheet: 'Attendance', data: [header, ...rows], columns: [{ width: 12 }, { width: 26 }, { width: 20 }, { width: 12 }, { width: 10 }, { width: 11 }, { width: 24 }] }])
   }
 
   return (
-    <AdminLayout title="Meal activity" note={{ title: 'MEAL ACTIVITY', text: 'Review recent check-ins and export the records matching your filters.' }}>
+    <AdminLayout title="Meal activity" note={{ title: 'ATTENDANCE', text: 'Every approved scan is an attendance record with the exact time and meal.' }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10">
-        <div>
-          <span className="text-xs font-bold tracking-[1.5px] text-forest">SERVICE CHECK-INS</span>
-          <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Meal activity</h1>
-          <p className="m-0 text-[12px] text-muted">Review meal check-ins across all of your serving locations.</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold tracking-[1.5px] text-forest">MEAL ATTENDANCE</span>
+            <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Meal activity</h1>
+            <p className="m-0 text-[12px] text-muted">Approved and rejected scans, with the exact time and the meal recorded.</p>
+          </div>
+          <button className="inline-flex h-10 items-center gap-2 rounded-md bg-forest px-3.5 text-[13px] font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50" disabled={!filtered.length} onClick={exportRecords} type="button"><Icon name="download" size={15} />Export to Excel</button>
         </div>
 
-        <section aria-label="Meal activity statistics" className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { label: 'Meals served today', value: '1,284', detail: 'Across all locations', color: 'bg-background text-forest', icon: 'meal' },
-            { label: 'Verified check-ins', value: '1,242', detail: '96.7% of today’s meals', color: 'bg-background text-primary', icon: 'activity' },
-            { label: 'Locations serving', value: '3', detail: 'Currently open', color: 'bg-background text-primary', icon: 'programs' },
-            { label: 'Needs review', value: '42', detail: 'Check-ins to follow up', color: 'bg-danger-soft text-danger', icon: 'reports' },
-          ].map((stat) => (
-            <article className="rounded-lg border border-border bg-white p-4 md:p-[18px]" key={stat.label}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">{stat.label}</span>
-                <span className={`grid size-8 place-items-center rounded-md ${stat.color}`}><Icon name={stat.icon} size={17} /></span>
-              </div>
-              <strong className="mt-3 block text-[25px] font-semibold tracking-[-1px]">{stat.value}</strong>
-              <span className="mt-1.5 block text-xs text-muted">{stat.detail}</span>
-            </article>
-          ))}
+        <section aria-label={`Totals for ${rangeLabel}`} className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <StatCard detail={rangeLabel} icon="meal" label="Meals approved" value={approved.length} />
+          {mealTypes.map((meal) => <StatCard detail="Approved" key={meal} label={meal} value={mealCount(meal)} />)}
+          <StatCard detail="Not served" icon="info" iconClass="bg-danger-soft text-danger" label="Rejected scans" value={inRange.length - approved.length} />
         </section>
 
         <section className="mt-5 rounded-lg border border-border bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
-            <div><h2 className="m-0 text-[14px] font-semibold">Check-in records</h2><p className="mb-0 mt-1 text-xs text-muted">Recent meal activity from your service locations</p></div>
-            <button className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-primary transition hover:bg-background" onClick={exportRecords} type="button"><Icon name="download" size={14} /> Export filtered records</button>
+          <div className="border-b border-border px-4 py-4 md:px-5">
+            <h2 className="m-0 text-[14px] font-semibold">Scan records</h2>
+            <p className="mb-0 mt-1 text-xs text-muted">{filtered.length} of {inRange.length} scans · {rangeLabel}</p>
           </div>
-          <div className="flex flex-wrap gap-2.5 px-4 py-3 md:px-5">
-            <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-border px-3 text-muted sm:max-w-[360px]">
+          <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:px-5">
+            <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-border px-3 text-muted sm:max-w-[320px]">
               <Icon name="search" size={15} />
-              <input aria-label="Search meal activity" className="w-full border-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" onChange={(event) => setQuery(event.target.value)} placeholder="Search member, ID, or location..." value={query} />
+              <input aria-label="Search scans" className="w-full border-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, member ID, reg. number…" value={query} />
+            </label>
+            <label className="flex items-center gap-1.5 text-xs text-muted">From<input className={dateClassName} max={toDate} onChange={(event) => setFromDate(event.target.value || toDate)} type="date" value={fromDate} /></label>
+            <label className="flex items-center gap-1.5 text-xs text-muted">To<input className={dateClassName} min={fromDate} onChange={(event) => setToDate(event.target.value || fromDate)} type="date" value={toDate} /></label>
+            <label className="relative flex h-9 items-center rounded-md border border-border">
+              <span className="sr-only">Filter by meal</span>
+              <select className={selectClassName} onChange={(event) => setMealFilter(event.target.value)} value={mealFilter}>
+                <option>All meals</option>{mealTypes.map((meal) => <option key={meal}>{meal}</option>)}
+              </select>
+              <span className="pointer-events-none absolute right-2.5 text-muted"><Icon name="down" size={13} /></span>
             </label>
             <label className="relative flex h-9 items-center rounded-md border border-border">
               <span className="sr-only">Filter by result</span>
-              <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-xs text-muted outline-none" onChange={(event) => setStatus(event.target.value)} value={status}>
-                <option>All status</option><option>Verified</option><option>Reviewed</option>
-              </select>
-              <span className="pointer-events-none absolute right-2.5 text-muted"><Icon name="down" size={13} /></span>
-            </label>
-            <label className="relative flex h-9 items-center rounded-md border border-border">
-              <span className="sr-only">Filter by meal</span>
-              <select className="h-full appearance-none bg-transparent pl-3 pr-8 text-xs text-muted outline-none" onChange={(event) => setMealType(event.target.value)} value={mealType}>
-                <option>All meals</option><option>Breakfast</option><option>Lunch</option>
+              <select className={selectClassName} onChange={(event) => setResultFilter(event.target.value)} value={resultFilter}>
+                <option value="all">All results</option><option value="approved">Approved</option><option value="rejected">All rejected</option>
+                {Object.entries(scanResults).filter(([key]) => key !== 'served').map(([key, { title }]) => <option key={key} value={key}>— {title}</option>)}
               </select>
               <span className="pointer-events-none absolute right-2.5 text-muted"><Icon name="down" size={13} /></span>
             </label>
           </div>
-          <div aria-label="Meal activity records table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
-            <table className="w-full min-w-[760px] border-collapse text-left">
+          <div aria-label="Scan records table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+            <table className="responsive-table w-full min-w-[760px] border-collapse text-left">
               <thead><tr className="bg-background text-xs font-semibold text-muted">
-                <th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">LOCATION</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">RESULT</th>
+                <th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">DATE</th><th className="px-4 py-3 font-medium">TIME</th><th className="px-4 py-3 font-medium">MEAL</th><th className="px-4 py-3 font-medium">RESULT</th>
               </tr></thead>
               <tbody>
-                {pagination.pageItems.map((record) => (
-                  <tr className="border-t border-border text-xs transition hover:bg-background" key={record.id}>
-                    <td className="px-5 py-3.5" data-label="Member"><div className="flex items-center gap-2.5"><span className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold ${record.color}`}>{record.initials}</span><span><strong className="block font-semibold text-ink">{record.name}</strong><small className="mt-1 block text-xs text-muted">{record.id} · {record.email}</small></span></div></td>
-                    <td className="px-4 py-3.5 text-muted" data-label="Meal">{record.meal}</td>
-                    <td className="px-4 py-3.5 text-muted" data-label="Location">{record.location}</td>
-                    <td className="px-4 py-3.5 text-muted" data-label="Time">{record.time}</td>
-                    <td className="px-4 py-3.5" data-label="Result"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${record.status === 'Verified' ? 'bg-background text-primary' : 'bg-danger-soft text-danger'}`}><span className={`size-1.5 rounded-full ${record.status === 'Verified' ? 'bg-primary' : 'bg-accent-dark'}`} />{record.status}</span></td>
+                {pagination.pageItems.map((scan) => (
+                  <tr className="border-t border-border text-xs transition hover:bg-background" key={scan.id}>
+                    <td className="px-5 py-3.5" data-label="Member"><strong className="block font-semibold text-ink">{scan.name}</strong><small className="mt-1 block text-xs text-muted">{[scan.memberId, scan.regNumber].filter(Boolean).join(' · ')}</small></td>
+                    <td className="px-4 py-3.5 text-muted" data-label="Date">{formatDate(scan.date)}</td>
+                    <td className="px-4 py-3.5 tabular-nums text-ink" data-label="Time">{scan.time}</td>
+                    <td className="px-4 py-3.5 text-ink" data-label="Meal">{scan.meal ?? '—'}</td>
+                    <td className="px-4 py-3.5" data-label="Result"><StatusBadge label={scanResults[scan.result].title} tone={scanResults[scan.result].tone} /></td>
                   </tr>
                 ))}
-                {filteredRecords.length === 0 && <tr><td className="px-5 py-10 text-center text-[13px] text-muted" colSpan="5">No meal records match your filters.</td></tr>}
+                {filtered.length === 0 && <tr><td className="px-5 py-10 text-center text-[13px] text-muted" colSpan="5">No scans match these filters.</td></tr>}
               </tbody>
             </table>
           </div>
           <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
-          <div className="border-t border-border px-5 py-3 text-right text-xs text-muted">
-            Activity data is sample content
-          </div>
+          <div className="border-t border-border px-5 py-3 text-xs text-muted">Frontend preview: scans are saved in this browser until the backend is connected.</div>
         </section>
         <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Meal activity</footer>
       </main>
