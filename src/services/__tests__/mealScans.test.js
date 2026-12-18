@@ -1,48 +1,69 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { checkMealPass, createScanEntry, getScanLog, localDateKey, saveScanLog } from '../mealScans'
+import { defaultMealTimes } from '../mealAccess'
+import { checkMealPass, createSampleAttendance, createScanEntry, getScanLog, localDateKey, saveScanLog } from '../mealScans'
 import { installLocalStorage } from './localStorageStub'
 
+const member = (fields) => ({ name: 'Member', email: 'm@example.org', regNumber: '', accessStart: '2026-12-10', accessDays: 14, accountStatus: 'Active', ...fields })
 const members = [
-  { id: 'MT-1', name: 'Active Member', program: 'Lunch', meals: 2, status: 'Active' },
-  { id: 'MT-2', name: 'Paused Member', program: 'Lunch', meals: 5, status: 'Paused' },
-  { id: 'MT-3', name: 'Empty Member', program: 'Lunch', meals: 0, status: 'Active' },
+  member({ id: 'MT-1', packageId: 'fullBoard', regNumber: 'REG-1' }),
+  member({ id: 'MT-2', packageId: 'lunch' }),
+  member({ id: 'MT-3', packageId: 'lunch', accountStatus: 'Suspended' }),
+  member({ id: 'MT-4', packageId: 'lunch', accountStatus: 'Pending activation' }),
+  member({ id: 'MT-5', packageId: 'lunch', accessStart: '2026-11-01', accessDays: 7 }),
+  member({ id: 'MT-6', packageId: 'lunch', accessStart: '2026-12-20' }),
 ]
-const today = new Date(2026, 11, 15, 12, 0)
-const yesterday = new Date(2026, 11, 14, 12, 0)
+const at = (hours, minutes = 0, day = 15) => new Date(2026, 11, day, hours, minutes)
+const check = (code, log, now) => checkMealPass(code, members, log, now, defaultMealTimes)
 
 describe('checkMealPass', () => {
-  it('serves an active member with meals left and counts down', () => {
-    const check = checkMealPass('MT-1', members, [], today)
-    expect(check.result).toBe('served')
-    expect(check.mealsLeft).toBe(1)
+  it('approves the meal being served and records which one', () => {
+    expect(check('MT-1', [], at(7, 30))).toMatchObject({ result: 'served', meal: 'Breakfast' })
+    expect(check('MT-1', [], at(12))).toMatchObject({ result: 'served', meal: 'Lunch' })
+    expect(check('MT-1', [], at(20, 59))).toMatchObject({ result: 'served', meal: 'Dinner' })
   })
 
   it('accepts IDs with spaces or lower case', () => {
-    expect(checkMealPass('  mt-1 ', members, [], today).result).toBe('served')
+    expect(check('  mt-1 ', [], at(12)).result).toBe('served')
   })
 
-  it('refuses a second meal on the same day', () => {
-    const log = [createScanEntry(checkMealPass('MT-1', members, [], today), today)]
-    expect(checkMealPass('MT-1', members, log, today).result).toBe('alreadyServed')
+  it('allows each meal once a day, and every meal in the package', () => {
+    const log = [createScanEntry(check('MT-1', [], at(12)), at(12))]
+    expect(check('MT-1', log, at(13)).result).toBe('alreadyServed')
+    expect(check('MT-1', log, at(18)).result).toBe('served')
+    expect(check('MT-1', log, at(12, 0, 16)).result).toBe('served')
   })
 
-  it('serves again on a new day, until the meals run out', () => {
-    const first = [createScanEntry(checkMealPass('MT-1', members, [], yesterday), yesterday)]
-    expect(checkMealPass('MT-1', members, first, today).result).toBe('served')
-    const twoDaysAgo = new Date(2026, 11, 13, 12, 0)
-    const used = [...first, createScanEntry(checkMealPass('MT-1', members, first, twoDaysAgo), twoDaysAgo)]
-    expect(checkMealPass('MT-1', members, used, today).result).toBe('noMealsLeft')
+  it('rejects a meal that is not in the package', () => {
+    expect(check('MT-2', [], at(8))).toMatchObject({ result: 'notInPackage', meal: 'Breakfast' })
   })
 
-  it('rejects inactive members, empty balances and unknown codes', () => {
-    expect(checkMealPass('MT-2', members, [], today).result).toBe('inactive')
-    expect(checkMealPass('MT-3', members, [], today).result).toBe('noMealsLeft')
-    expect(checkMealPass('NOT-A-MEMBER', members, [], today)).toEqual({ result: 'unknown', code: 'NOT-A-MEMBER' })
+  it('rejects scans between meal times; the end minute is not included', () => {
+    expect(check('MT-1', [], at(10)).result).toBe('outsideMealTime')
+    expect(check('MT-1', [], at(16)).result).toBe('outsideMealTime')
   })
 
-  it('does not count failed scans as meals', () => {
-    const failed = { ...createScanEntry({ result: 'alreadyServed', member: members[0] }, yesterday) }
-    expect(checkMealPass('MT-1', members, [failed], today).mealsLeft).toBe(1)
+  it('checks the account and the access period before the meal', () => {
+    expect(check('MT-3', [], at(12)).result).toBe('inactive')
+    expect(check('MT-4', [], at(12)).result).toBe('notActivated')
+    expect(check('MT-5', [], at(12)).result).toBe('expired')
+    expect(check('MT-6', [], at(12)).result).toBe('notStarted')
+    expect(check('MT-5', [], at(3)).result).toBe('expired')
+  })
+
+  it('rejects unknown codes', () => {
+    expect(check('NOT-A-MEMBER', [], at(12))).toEqual({ result: 'unknown', code: 'NOT-A-MEMBER' })
+  })
+
+  it('does not count a rejected scan as a meal', () => {
+    const rejected = createScanEntry({ result: 'alreadyServed', member: members[0], meal: 'Lunch' }, at(12))
+    expect(check('MT-1', [rejected], at(13)).result).toBe('served')
+  })
+})
+
+describe('createScanEntry', () => {
+  it('records the meal, registration number and exact time', () => {
+    const entry = createScanEntry(check('MT-1', [], at(12, 15)), new Date(2026, 11, 15, 12, 15, 42))
+    expect(entry).toMatchObject({ memberId: 'MT-1', regNumber: 'REG-1', meal: 'Lunch', result: 'served', date: '2026-12-15', time: '12:15:42' })
   })
 })
 
@@ -50,7 +71,7 @@ describe('scan log storage', () => {
   beforeEach(() => installLocalStorage())
 
   it('saves and reads the log', () => {
-    const entry = createScanEntry(checkMealPass('MT-1', members, [], today), today)
+    const entry = createScanEntry(check('MT-1', [], at(12)), at(12))
     saveScanLog([entry])
     expect(getScanLog()).toEqual([entry])
   })
@@ -59,6 +80,23 @@ describe('scan log storage', () => {
     expect(getScanLog()).toEqual([])
     localStorage.setItem('kamuta.scanner.log', '{not json')
     expect(getScanLog()).toEqual([])
+  })
+
+  it('leaves out entries from the old meal-balance version', () => {
+    saveScanLog([{ id: '1', memberId: 'MT-1', name: 'Old', result: 'noMealsLeft', date: '2026-12-01', time: '12:00' }])
+    expect(getScanLog()).toEqual([])
+  })
+})
+
+describe('createSampleAttendance', () => {
+  it('only creates meals in the package, inside the access period, before today', () => {
+    const records = createSampleAttendance(members, '2026-12-15', 7, defaultMealTimes)
+    expect(records.length).toBeGreaterThan(0)
+    expect(records.every((record) => record.date < '2026-12-15' && record.date >= '2026-12-10')).toBe(true)
+    expect(records.filter((record) => record.memberId === 'MT-2').every((record) => record.meal === 'Lunch')).toBe(true)
+    expect(records.some((record) => ['MT-3', 'MT-4', 'MT-5', 'MT-6'].includes(record.memberId))).toBe(false)
+    const lunch = records.find((record) => record.meal === 'Lunch')
+    expect(lunch.time >= '11:00' && lunch.time < '15:00').toBe(true)
   })
 })
 

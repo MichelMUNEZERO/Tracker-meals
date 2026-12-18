@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AdminLayout from '../src/components/layout/AdminLayout'
 import ScannerLayout from '../src/components/layout/ScannerLayout'
 import QRScanner from '../src/components/scanner/QRScanner'
 import ScanHistory from '../src/components/scanner/ScanHistory'
 import ScannerResult from '../src/components/scanner/ScannerResult'
-import { sampleMembers } from '../src/services/members'
+import Icon from '../src/components/common/Icon'
+import { getMembers } from '../src/services/members'
+import { formatMealWindow, getMealTimes, mealAt } from '../src/services/mealAccess'
 import { isAdminAuthenticated } from '../src/services/adminAuth'
 import { checkMealPass, createScanEntry, getScanLog, localDateKey, saveScanLog } from '../src/services/mealScans'
 
@@ -17,6 +19,15 @@ function ScannerDashboard() {
   const [manualCode, setManualCode] = useState('')
   const [saveError, setSaveError] = useState('')
   const [today, setToday] = useState(() => localDateKey(new Date()))
+  const [now, setNow] = useState(() => new Date())
+
+  // Keep "now serving" current while the scanner stays open.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
+  const mealTimes = getMealTimes()
+  const currentMeal = mealAt(now, mealTimes)
 
   const todaysScans = scanLog.filter((scan) => scan.date === today).slice().reverse()
   const servedToday = todaysScans.filter((scan) => scan.result === 'served').length
@@ -25,7 +36,8 @@ function ScannerDashboard() {
     const now = new Date()
     // Read the saved log again so two open tabs do not serve the same pass twice.
     const currentLog = getScanLog()
-    const check = checkMealPass(code, sampleMembers, currentLog, now)
+    // Read members again too, so changes made on the Members page apply at once.
+    const check = checkMealPass(code, getMembers(), currentLog, now, getMealTimes())
     const nextLog = [...currentLog, createScanEntry(check, now)]
 
     try {
@@ -36,6 +48,7 @@ function ScannerDashboard() {
     }
     setScanLog(nextLog)
     setToday(localDateKey(now))
+    setNow(now)
     setLastCheck(check)
     navigator.vibrate?.(check.result === 'served' ? 120 : [80, 60, 80])
   }
@@ -48,7 +61,7 @@ function ScannerDashboard() {
   }
 
   return (
-    <Layout title="Scanner" note={{ title: 'HOW IT WORKS', text: 'Each pass can be used once a day. Scans are saved on this device until the backend is connected.' }}>
+    <Layout title="Scanner" note={{ title: 'HOW IT WORKS', text: 'The meal is chosen from the time of the scan. Each meal in a member’s package can be received once a day.' }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10">
         <div>
           <span className="text-xs font-bold tracking-[1.5px] text-forest">MEAL SERVICE TOOLS</span>
@@ -56,7 +69,15 @@ function ScannerDashboard() {
           <p className="m-0 text-sm text-muted">Scan a member’s QR meal pass, or type their member ID, to check them in.</p>
         </div>
 
-        <section className="mt-7 grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,1fr)]">
+        <div className={`mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-sm ${currentMeal ? 'border-border bg-white' : 'border-warning-soft bg-warning-soft text-warning'}`} role="status">
+          <span className={`grid size-9 place-items-center rounded-md ${currentMeal ? 'bg-background text-forest' : 'bg-white/70'}`}><Icon name="clock" size={18} /></span>
+          {currentMeal
+            ? <span><strong className="font-semibold text-ink">Now serving: {currentMeal}</strong> <span className="text-muted">· {formatMealWindow(mealTimes[currentMeal])}</span></span>
+            : <span><strong className="font-semibold">No meal is being served now.</strong> Scans will be rejected until the next meal time.</span>}
+          <span className="ml-auto text-xs text-muted">{['Breakfast', 'Lunch', 'Dinner'].map((meal) => `${meal} ${formatMealWindow(mealTimes[meal])}`).join(' · ')}</span>
+        </div>
+
+        <section className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,1fr)]">
           <article className="rounded-lg border border-border bg-white p-4 md:p-6">
             <h2 className="m-0 text-base font-semibold">Scan a meal pass</h2>
             <p className="mb-4 mt-1 text-sm text-muted">Hold the pass inside the frame. It is read automatically.</p>

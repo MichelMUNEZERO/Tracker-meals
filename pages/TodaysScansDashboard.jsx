@@ -6,14 +6,14 @@ import Pagination from '../src/components/common/Pagination'
 import ScanHistory from '../src/components/scanner/ScanHistory'
 import usePagination from '../src/hooks/usePagination'
 import { isAdminAuthenticated } from '../src/services/adminAuth'
-import { getScanLog, localDateKey, scanResults } from '../src/services/mealScans'
+import { getScanLog, localDateKey, rejectedResults, scanResults } from '../src/services/mealScans'
 
-const refusedResults = ['noMealsLeft', 'inactive', 'unknown']
+const refusedResults = rejectedResults.filter((result) => result !== 'alreadyServed')
 
 const statCards = [
-  { label: 'Meals served', tone: 'text-success', count: (scans) => scans.filter((scan) => scan.result === 'served').length },
-  { label: 'Already served', tone: 'text-warning', count: (scans) => scans.filter((scan) => scan.result === 'alreadyServed').length },
-  { label: 'Refused', tone: 'text-danger', count: (scans) => scans.filter((scan) => refusedResults.includes(scan.result)).length },
+  { label: 'Meals approved', tone: 'text-success', count: (scans) => scans.filter((scan) => scan.result === 'served').length },
+  { label: 'Already received', tone: 'text-warning', count: (scans) => scans.filter((scan) => scan.result === 'alreadyServed').length },
+  { label: 'Rejected', tone: 'text-danger', count: (scans) => scans.filter((scan) => refusedResults.includes(scan.result)).length },
   { label: 'Total scans', tone: 'text-ink', count: (scans) => scans.length },
 ]
 
@@ -39,7 +39,7 @@ function TodaysScansDashboard() {
   const filteredScans = useMemo(() => {
     const searchTerm = query.trim().toLowerCase()
     return todaysScans.filter((scan) => {
-      const matchesSearch = !searchTerm || [scan.name, scan.memberId].some((value) => value.toLowerCase().includes(searchTerm))
+      const matchesSearch = !searchTerm || [scan.name, scan.memberId, scan.regNumber ?? ''].some((value) => value.toLowerCase().includes(searchTerm))
       const matchesResult = resultFilter === 'all' || scan.result === resultFilter
       return matchesSearch && matchesResult
     })
@@ -81,7 +81,7 @@ function TodaysScansDashboard() {
           <div className="flex flex-wrap gap-2.5 border-b border-border px-4 py-3 md:px-5">
             <label className="flex h-9 min-w-[210px] flex-1 items-center gap-2 rounded-md border border-border px-3 text-muted sm:max-w-[360px]">
               <Icon name="search" size={15} />
-              <input aria-label="Search today’s scans" className="w-full border-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" onChange={(event) => setQuery(event.target.value)} placeholder="Search name or member ID..." value={query} />
+              <input aria-label="Search today’s scans" className="w-full border-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, member ID or reg. number..." value={query} />
             </label>
             <label className="relative flex h-9 items-center rounded-md border border-border">
               <span className="sr-only">Filter scans by result</span>

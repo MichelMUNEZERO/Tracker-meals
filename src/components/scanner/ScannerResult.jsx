@@ -1,4 +1,5 @@
 import Icon from '../common/Icon'
+import { accessEndDate, formatDate, getMealTimes, formatMealWindow, packageLabel, packageMeals } from '../../services/mealAccess'
 import { scanResults } from '../../services/mealScans'
 
 const toneClasses = {
@@ -7,12 +8,21 @@ const toneClasses = {
   danger: 'border-danger bg-danger-soft text-danger',
 }
 
+// What staff should do, in one sentence, for each result.
 function resultDetail(check) {
+  const { member, meal } = check
   switch (check.result) {
-    case 'served': return `${check.mealsLeft} ${check.mealsLeft === 1 ? 'meal' : 'meals'} left · ${check.member.program}`
-    case 'alreadyServed': return 'This pass was already used today. Do not serve another meal.'
-    case 'noMealsLeft': return 'This member has used all their meals. Ask an admin to top up the balance.'
-    case 'inactive': return `This member’s status is “${check.member.status}”. Ask an admin to review it.`
+    case 'served': return `Serve ${meal.toLowerCase()}. Package: ${packageLabel(member.packageId)}.`
+    case 'alreadyServed': return `Already received ${meal.toLowerCase()} today. Do not serve another.`
+    case 'outsideMealTime': {
+      const times = getMealTimes()
+      return `Meals are served at: ${packageMeals(member.packageId).map((item) => `${item} ${formatMealWindow(times[item])}`).join(', ')}.`
+    }
+    case 'notInPackage': return `${packageLabel(member.packageId)} does not include ${meal.toLowerCase()}.`
+    case 'expired': return `Access ended on ${formatDate(accessEndDate(member.accessStart, member.accessDays))}. Ask an admin to extend it.`
+    case 'notStarted': return `Access starts on ${formatDate(member.accessStart)}.`
+    case 'notActivated': return 'The member has not set their password yet. They must sign in once to activate the account.'
+    case 'inactive': return 'This account is suspended. Ask an admin to review it.'
     default: return `No member has the ID “${check.code}”. Check the pass or type the ID again.`
   }
 }
@@ -34,8 +44,8 @@ function ScannerResult({ check }) {
         <Icon name={tone === 'success' ? 'check' : 'info'} size={30} />
       </span>
       <div className="min-w-0">
-        <strong className="block text-2xl font-semibold">{title}</strong>
-        {check.member && <span className="mt-1 block text-base font-semibold text-ink">{check.member.name} · {check.member.id}</span>}
+        <strong className="block text-2xl font-semibold">{check.result === 'served' ? `${check.meal} approved` : title}</strong>
+        {check.member && <span className="mt-1 block text-base font-semibold text-ink">{check.member.name} · {check.member.id}{check.member.regNumber ? ` · ${check.member.regNumber}` : ''}</span>}
         <span className="mt-1 block text-sm text-ink">{resultDetail(check)}</span>
       </div>
     </div>
