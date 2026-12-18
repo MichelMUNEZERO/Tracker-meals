@@ -8,13 +8,14 @@ import { signInScanner } from '../src/services/scannerAuth'
 const highlights = [
   { icon: 'pass', title: 'QR meal passes', text: 'Every member gets a pass they can show at check-in.' },
   { icon: 'activity', title: 'Live check-ins', text: 'See who has been served across all your locations.' },
-  { icon: 'reports', title: 'Clear reports', text: 'Track meal balances and program progress at a glance.' },
+  { icon: 'reports', title: 'Clear reports', text: 'Track meal packages, attendance and access periods at a glance.' },
 ]
 
 const demoAccounts = [
   { role: 'Admin', username: 'admin@trackers.com', password: 'admin123' },
   { role: 'Scanner', username: 'scanner.demo@kamuta.example', password: 'scanner123' },
-  { role: 'Member', username: 'amara.n', password: 'customer123' },
+  { role: 'Member', username: 'amara.n@example.org', password: 'customer123' },
+  { role: 'New member', username: 'eric.h@example.org', password: 'Welcome123' },
 ]
 
 const inputClassName = 'h-12 w-full rounded-lg border border-border bg-white pl-11 text-sm text-ink shadow-[0_1px_2px_rgb(16_24_40/5%)] outline-none transition placeholder:text-muted/70 hover:border-[#c1c7ce] focus:border-forest focus:ring-4 focus:ring-forest/10'
@@ -43,7 +44,7 @@ function LoginPage() {
     return () => window.removeEventListener('pageshow', resetOnReturn)
   }, [])
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     const username = String(formData.get('username') ?? '').trim()
@@ -68,8 +69,14 @@ function LoginPage() {
       return
     }
 
-    if (signInCustomer(username, password, rememberMe)) {
-      setIsSigningIn(true)
+    setIsSigningIn(true)
+    const customer = await signInCustomer(username, password, rememberMe)
+    if (customer.ok) {
+      // A new member must replace their temporary password before anything else.
+      if (customer.mustChangePassword) {
+        window.location.assign('/set-password')
+        return
+      }
       const destination = requestedPath === '/customer' || requestedPath?.startsWith('/customer/')
         ? requestedPath
         : '/customer'
@@ -77,7 +84,8 @@ function LoginPage() {
       return
     }
 
-    setMessage('Incorrect username or password. Use the demo credentials shown below.')
+    setIsSigningIn(false)
+    setMessage(customer.message ?? 'Incorrect username or password. Use the demo credentials shown below.')
   }
 
   function fillDemoAccount(account) {
