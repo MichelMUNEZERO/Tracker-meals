@@ -7,6 +7,7 @@ export const adminNavigation = [
   { label: 'Users', icon: 'profile', href: '/users' },
   { label: 'Import members', icon: 'bulkImport', href: '/imports' },
   { label: 'Programs', icon: 'programs', href: '/programs' },
+  { label: 'Meal times', icon: 'clock', href: '/meal-settings' },
   { label: 'Reports', icon: 'reports', href: '/reports' },
   { label: 'Notifications', icon: 'notifications', href: '/notifications' },
   { label: 'Settings', icon: 'settings', href: '/settings' },
