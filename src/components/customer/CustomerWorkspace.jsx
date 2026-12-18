@@ -1,6 +1,7 @@
 import Brand from '../common/Brand'
 import Icon from '../common/Icon'
 import { getCustomerProfile } from '../../services/customerProfile'
+import { signOutCustomer } from '../../services/customerAuth'
 import { getCustomerUnreadNotificationCount } from '../../services/customerNotifications'
 import SidebarCollapseToggle from '../layout/SidebarCollapseToggle'
 
@@ -49,6 +50,7 @@ function CustomerWorkspace({ currentPage, children }) {
             : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getInitials(profile.name)}</span>}
           <span className="min-w-0"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.name}</strong><small className="mt-1 block truncate text-xs text-muted">{profile.email}</small></span>
         </div>
+        <button className="mt-3 inline-flex h-9 items-center gap-2 rounded-md px-3 text-xs font-semibold text-muted transition hover:bg-background hover:text-danger" onClick={() => { signOutCustomer(); window.location.assign('/login') }} type="button"><Icon name="logout" size={16} />Sign out</button>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
@@ -72,7 +74,7 @@ function CustomerWorkspace({ currentPage, children }) {
             })}
           </nav>
           {children}
-          <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Customer dashboard preview</footer>
+          <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Member dashboard</footer>
         </main>
       </div>
     </div>

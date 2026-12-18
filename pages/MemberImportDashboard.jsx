@@ -1,122 +1,66 @@
 import { useMemo, useState } from 'react'
+import { readSheet } from 'read-excel-file/browser'
 import AdminLayout from '../src/components/layout/AdminLayout'
 import Icon from '../src/components/common/Icon'
-import { readSheet } from 'read-excel-file/browser'
 import Pagination from '../src/components/common/Pagination'
+import StatusBadge from '../src/components/common/StatusBadge'
 import usePagination from '../src/hooks/usePagination'
+import { downloadExcel } from '../src/services/excelExport'
+import { accessEndDate, formatDate, localDateKey, mealPackages, packageLabel, temporaryPasswordDays } from '../src/services/mealAccess'
+import { createAccounts, importFields, parseMemberRows } from '../src/services/memberImport'
+import { getMembers, saveMembers } from '../src/services/members'
 
-const nameHeaders = new Set(['name', 'fullname', 'membername'])
-const emailHeaders = new Set(['email', 'emailaddress', 'memberemail'])
-const mealTypes = ['Breakfast', 'Lunch', 'Dinner']
-
-function normalizeHeader(value) {
-  return String(value ?? '').trim().toLowerCase().replace(/[^a-z0-9]/g, '')
-}
-
-function getDurationEndDate(startDate, duration) {
-  if (!startDate || duration === 'custom') return ''
-  const date = new Date(`${startDate}T00:00:00`)
-  date.setDate(date.getDate() + Number(duration) - 1)
-  const offset = date.getTimezoneOffset()
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10)
-}
-
-function formatDate(dateString) {
-  if (!dateString) return 'Select an end date'
-  return new Date(`${dateString}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-}
+const inputClassName = 'h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10'
+const durationPresets = [7, 14, 30, 60]
 
 function MemberImportDashboard() {
-  const [programName, setProgramName] = useState('')
-  const [selectedMealTypes, setSelectedMealTypes] = useState(mealTypes)
-  const [startDate, setStartDate] = useState(() => {
-    const now = new Date()
-    const offset = now.getTimezoneOffset()
-    return new Date(now.getTime() - offset * 60_000).toISOString().slice(0, 10)
-  })
-  const [duration, setDuration] = useState('30')
-  const [customEndDate, setCustomEndDate] = useState('')
+  const [packageId, setPackageId] = useState('breakfastLunch')
+  const [accessStart, setAccessStart] = useState(() => localDateKey(new Date()))
+  const [accessDays, setAccessDays] = useState('14')
   const [fileName, setFileName] = useState('')
-  const [members, setMembers] = useState([])
+  const [parsed, setParsed] = useState(null)
+  const [rowFilter, setRowFilter] = useState('All')
   const [isReading, setIsReading] = useState(false)
   const [importError, setImportError] = useState('')
-  const [createdAccounts, setCreatedAccounts] = useState(null)
-  const memberPagination = usePagination(members, 10)
-  const accountPagination = usePagination(createdAccounts?.accounts ?? [], 10)
+  const [result, setResult] = useState(null)
 
-  const endDate = duration === 'custom' ? customEndDate : getDurationEndDate(startDate, duration)
-  const validEventDates = Boolean(startDate && endDate && endDate >= startDate)
-  const readyMembers = useMemo(() => members.filter((member) => member.status === 'Ready'), [members])
-  const invalidCount = members.length - readyMembers.length
+  const days = Number(accessDays)
+  const validDays = Number.isSafeInteger(days) && days >= 1 && days <= 366
+  const accessEnd = validDays ? accessEndDate(accessStart, days) : ''
+  const rows = useMemo(() => parsed?.rows ?? [], [parsed])
+  const readyRows = useMemo(() => rows.filter((row) => row.status === 'Ready'), [rows])
+  const rejectedRows = useMemo(() => rows.filter((row) => row.status === 'Rejected'), [rows])
+  const visibleRows = rowFilter === 'Ready' ? readyRows : rowFilter === 'Rejected' ? rejectedRows : rows
+  const rowPagination = usePagination(visibleRows, 10, `${fileName}\n${rowFilter}`)
+  const accountPagination = usePagination(result?.accounts ?? [], 10)
+  const canCreate = readyRows.length > 0 && validDays && Boolean(accessStart) && !isReading
 
   async function handleFileChange(event) {
-    const file = event.target.files?.[0]
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    input.value = ''
     if (!file) return
 
     setFileName(file.name)
-    setMembers([])
-    setCreatedAccounts(null)
+    setParsed(null)
+    setResult(null)
+    setRowFilter('All')
     setImportError('')
 
     if (!file.name.toLowerCase().endsWith('.xlsx')) {
-      setImportError('Please choose an .xlsx Excel file. Other formats are not supported in this preview.')
+      setImportError('Choose an Excel .xlsx file.')
       return
     }
-
     if (file.size > 5 * 1024 * 1024) {
-      setImportError('The selected file is larger than 5 MB. Choose a smaller spreadsheet.')
+      setImportError('The file is larger than 5 MB. Choose a smaller spreadsheet.')
       return
     }
 
     setIsReading(true)
     try {
-      const sheetRows = await readSheet(file)
-      if (!sheetRows.length || !sheetRows[0]?.length) {
-        setImportError('The first worksheet is empty. Add a header row and member records, then try again.')
-        return
-      }
-
-      const headers = sheetRows[0].map(normalizeHeader)
-      const nameIndex = headers.findIndex((header) => nameHeaders.has(header))
-      const emailIndex = headers.findIndex((header) => emailHeaders.has(header))
-      if (nameIndex === -1 || emailIndex === -1) {
-        setImportError('The first row must include a Name and Email column. Accepted headers include Full Name and Email Address.')
-        return
-      }
-
-      const importedMembers = sheetRows.slice(1).map((row, index) => {
-        const name = String(row[nameIndex] ?? '').trim()
-        const email = String(row[emailIndex] ?? '').trim()
-        if (!name && !email) return null
-
-        const errors = []
-        if (!name) errors.push('Name is missing')
-        if (!email) errors.push('Email is missing')
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Email is invalid')
-
-        return { row: index + 2, name, email, errors, status: errors.length ? 'Invalid' : 'Ready' }
-      }).filter(Boolean)
-
-      if (!importedMembers.length) {
-        setImportError('No member rows were found beneath the header row.')
-        return
-      }
-
-      const emailCounts = new Map()
-      importedMembers.forEach((member) => {
-        if (member.email) {
-          const normalizedEmail = member.email.toLowerCase()
-          emailCounts.set(normalizedEmail, (emailCounts.get(normalizedEmail) ?? 0) + 1)
-        }
-      })
-
-      const validatedMembers = importedMembers.map((member) => {
-        const duplicateEmail = member.email && emailCounts.get(member.email.toLowerCase()) > 1
-        const errors = duplicateEmail ? [...member.errors, 'Email is duplicated in this file'] : member.errors
-        return { ...member, errors, status: errors.length ? 'Invalid' : 'Ready' }
-      })
-
-      setMembers(validatedMembers)
+      const outcome = parseMemberRows(await readSheet(file), getMembers())
+      if (outcome.error) setImportError(outcome.error)
+      else setParsed(outcome)
     } catch {
       setImportError('The spreadsheet could not be read. Check that it is a valid .xlsx file and try again.')
     } finally {
@@ -124,153 +68,203 @@ function MemberImportDashboard() {
     }
   }
 
-  function createPreviewAccounts() {
-    if (!programName.trim() || !selectedMealTypes.length || !validEventDates || !readyMembers.length) return
+  function handleCreateAccounts() {
+    if (!canCreate) return
+    const existing = getMembers()
+    const accounts = createAccounts(readyRows, existing, { packageId, accessStart, accessDays: days })
+    try {
+      saveMembers([...existing, ...accounts])
+    } catch {
+      setImportError('The accounts could not be saved in this browser. Check the browser storage and try again.')
+      return
+    }
+    setResult({ accounts, rejected: rejectedRows, packageId, accessStart, accessEnd })
+    setParsed(null)
+  }
 
-    setCreatedAccounts({
-      count: readyMembers.length,
-      accounts: readyMembers.map((member, index) => ({
-        ...member,
-        accountId: `DEMO-${String(index + 1).padStart(4, '0')}`,
-        username: member.email.split('@')[0],
-      })),
-      programName: programName.trim(),
-      mealTypes: selectedMealTypes,
-      startDate,
-      endDate,
-    })
+  function downloadRejectedRows() {
+    const header = ['Row', 'Full name', 'Email', 'Phone number', 'Registration number', 'ID', 'Reason']
+    const data = result.rejected.map((row) => [row.row, row.name, row.email, row.phone, row.regNumber, row.externalId, row.errors.join('; ')])
+    downloadExcel('rejected-members.xlsx', [{ sheet: 'Rejected rows', data: [header, ...data], columns: [{ width: 6 }, { width: 26 }, { width: 30 }, { width: 18 }, { width: 20 }, { width: 12 }, { width: 50 }] }])
+  }
+
+  function startAgain() {
+    setResult(null)
+    setFileName('')
+    setImportError('')
   }
 
   return (
-    <AdminLayout title="Import members" note={{ title: 'FRONTEND PREVIEW', text: 'Spreadsheet files are read locally. No real accounts or emails are created.' }}>
+    <AdminLayout title="Import members" note={{ title: 'FRONTEND PREVIEW', text: 'Accounts are saved in this browser. Login emails are sent once the backend is connected.' }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10">
         <div>
-          <span className="text-xs font-bold tracking-[1.5px] text-forest">MEMBER ONBOARDING</span>
+          <span className="text-xs font-bold tracking-[1.5px] text-forest">MEMBER REGISTRATION</span>
           <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Import members</h1>
-          <p className="m-0 text-[12px] text-muted">Upload an Excel list, choose the event duration, and preview member accounts.</p>
+          <p className="m-0 text-[12px] text-muted">Choose a meal package and access period, upload an Excel list, and create an account for every valid row.</p>
         </div>
 
-        <div className="mt-6 rounded-lg border border-danger-border bg-danger-soft px-4 py-3 text-xs leading-[1.7] text-danger" role="note">
-          Frontend demo only. Spreadsheet data stays in this browser session; creating accounts here does not save to a server, set passwords, or send invitations.
-        </div>
-
-        <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-          <section className="self-start rounded-lg border border-border bg-white p-4 md:p-5">
-            <div className="border-b border-border pb-4">
-              <span className="text-xs font-bold tracking-[1.2px] text-forest">STEP 1</span>
-              <h2 className="mb-0 mt-1.5 text-[14px] font-semibold">Event details</h2>
-              <p className="mb-0 mt-1 text-xs text-muted">Set which event the imported members will join.</p>
-            </div>
-            <div className="mt-4">
-              <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="event-name">Event or program name</label>
-              <input className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-name" onChange={(event) => { setProgramName(event.target.value); setCreatedAccounts(null) }} placeholder="e.g. Community Meal Program" required value={programName} />
-            </div>
-            <div className="mt-4">
-              <fieldset className="border-0 p-0">
-                <legend className="mb-2 text-xs font-semibold text-primary">Meal types</legend>
-                <div className="flex flex-wrap gap-3">
-                  {mealTypes.map((mealType) => (
-                    <label className="inline-flex items-center gap-1.5 text-xs text-primary" key={mealType}>
-                      <input checked={selectedMealTypes.includes(mealType)} className="accent-forest" onChange={() => {
-                        setSelectedMealTypes((current) => current.includes(mealType)
-                          ? current.filter((selected) => selected !== mealType)
-                          : [...current, mealType])
-                        setCreatedAccounts(null)
-                      }} type="checkbox" />
-                      {mealType}
+        {!result && (
+          <div className="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <section className="self-start rounded-lg border border-border bg-white p-4 md:p-5">
+              <div className="border-b border-border pb-4">
+                <span className="text-xs font-bold tracking-[1.2px] text-forest">STEP 1</span>
+                <h2 className="mb-0 mt-1.5 text-[14px] font-semibold">Meal package and access period</h2>
+                <p className="mb-0 mt-1 text-xs text-muted">Every account created from this file gets the same package and dates. You can change a member later.</p>
+              </div>
+              <fieldset className="mt-4 border-0 p-0">
+                <legend className="mb-2 text-xs font-semibold text-primary">Meal package</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(mealPackages).map(([id, item]) => (
+                    <label className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-xs transition ${packageId === id ? 'border-forest bg-background' : 'border-border hover:bg-background'}`} key={id}>
+                      <input checked={packageId === id} className="mt-0.5 accent-forest" name="meal-package" onChange={() => setPackageId(id)} type="radio" value={id} />
+                      <span><strong className="block font-semibold text-ink">{item.label}</strong><span className="mt-0.5 block text-muted">{item.meals.length} {item.meals.length === 1 ? 'meal' : 'meals'} a day</span></span>
                     </label>
                   ))}
                 </div>
               </fieldset>
-            </div>
-            <div className="mt-4">
-              <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="event-start">Start date</label>
-              <input className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-start" onChange={(event) => { setStartDate(event.target.value); setCreatedAccounts(null) }} required type="date" value={startDate} />
-            </div>
-            <div className="mt-4">
-              <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="event-duration">How long will the event last?</label>
-              <select className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-duration" onChange={(event) => { setDuration(event.target.value); setCreatedAccounts(null) }} value={duration}>
-                <option value="7">1 week</option><option value="14">2 weeks</option><option value="30">1 month</option><option value="90">3 months</option><option value="custom">Choose end date</option>
-              </select>
-            </div>
-            {duration === 'custom' && (
-              <div className="mt-4">
-                <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="event-end">End date</label>
-                <input className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="event-end" min={startDate} onChange={(event) => { setCustomEndDate(event.target.value); setCreatedAccounts(null) }} required type="date" value={customEndDate} />
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="block text-xs font-semibold text-primary">Access starts
+                  <input className={`${inputClassName} mt-2`} onChange={(event) => setAccessStart(event.target.value)} required type="date" value={accessStart} />
+                </label>
+                <label className="block text-xs font-semibold text-primary">Number of days
+                  <input className={`${inputClassName} mt-2`} max="366" min="1" onChange={(event) => setAccessDays(event.target.value)} required step="1" type="number" value={accessDays} />
+                </label>
               </div>
-            )}
-            <p className="mb-0 mt-4 rounded-md bg-background px-3 py-2.5 text-xs text-muted">
-              Meal types: <strong className="font-semibold text-ink">{selectedMealTypes.join(', ') || 'Select at least one'}</strong> · Member access: <strong className="font-semibold text-ink">{formatDate(startDate)}</strong> to <strong className="font-semibold text-ink">{formatDate(endDate)}</strong>
-            </p>
-          </section>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {durationPresets.map((preset) => (
+                  <button aria-pressed={days === preset} className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${days === preset ? 'border-forest bg-forest text-white' : 'border-border text-muted hover:text-forest'}`} key={preset} onClick={() => setAccessDays(String(preset))} type="button">{preset} days</button>
+                ))}
+              </div>
+              <p className="mb-0 mt-4 rounded-md bg-background px-3 py-2.5 text-xs leading-[1.7] text-muted">
+                {validDays && accessStart
+                  ? <><strong className="font-semibold text-ink">{packageLabel(packageId)}</strong> for <strong className="font-semibold text-ink">{days} {days === 1 ? 'day' : 'days'}</strong>: from {formatDate(accessStart)} to <strong className="font-semibold text-ink">{formatDate(accessEnd)}</strong> (calculated).</>
+                  : <span className="text-danger">Enter a start date and between 1 and 366 days.</span>}
+              </p>
+            </section>
 
-          <section className="flex flex-col rounded-lg border border-border bg-white p-4 md:p-5">
-            <div className="border-b border-border pb-4">
-              <span className="text-xs font-bold tracking-[1.2px] text-forest">STEP 2</span>
-              <h2 className="mb-0 mt-1.5 text-[14px] font-semibold">Upload Excel file</h2>
-              <p className="mb-0 mt-1 text-xs text-muted">Use an .xlsx file with Name and Email columns in the first worksheet.</p>
-            </div>
-            <label className="mt-4 flex min-h-[145px] flex-1 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background px-5 py-6 text-center transition hover:border-border hover:bg-background">
-              <span className="grid size-11 place-items-center rounded-xl bg-background text-forest"><Icon name="import" size={21} /></span>
-              <strong className="mt-3 text-[13px] font-semibold text-ink">{fileName || 'Choose a spreadsheet to upload'}</strong>
-              <span className="mt-1.5 text-xs text-muted">{isReading ? 'Reading spreadsheet locally…' : 'Excel .xlsx · Maximum file size 5 MB'}</span>
-              <input accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" disabled={isReading} onChange={handleFileChange} type="file" />
-            </label>
-            <div className="mt-3 rounded-md bg-background px-3 py-2.5 text-xs leading-[1.7] text-muted">
-              Required columns: <strong className="font-semibold text-primary">Name</strong> and <strong className="font-semibold text-primary">Email</strong>. “Full Name” and “Email Address” are also recognized. Each member needs a valid, unique email address.
-            </div>
-            {importError && <p className="mb-0 mt-3 rounded-md border border-danger-border bg-danger-soft px-3 py-2.5 text-xs text-danger" role="alert">{importError}</p>}
-            {members.length > 0 && <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-background px-2.5 py-1 font-medium text-primary">{readyMembers.length} ready</span><span className="rounded-full bg-danger-soft px-2.5 py-1 font-medium text-danger">{invalidCount} need review</span><span className="self-center text-muted">Rows are validated before account creation.</span></div>}
-          </section>
-        </div>
+            <section className="flex flex-col rounded-lg border border-border bg-white p-4 md:p-5">
+              <div className="border-b border-border pb-4">
+                <span className="text-xs font-bold tracking-[1.2px] text-forest">STEP 2</span>
+                <h2 className="mb-0 mt-1.5 text-[14px] font-semibold">Upload Excel file</h2>
+                <p className="mb-0 mt-1 text-xs text-muted">The first worksheet is read. Columns can be in any order.</p>
+              </div>
+              <label className="mt-4 flex min-h-[145px] flex-1 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background px-5 py-6 text-center transition hover:border-forest/40">
+                <span className="grid size-11 place-items-center rounded-xl bg-white text-forest"><Icon name="import" size={21} /></span>
+                <strong className="mt-3 text-[13px] font-semibold text-ink">{fileName || 'Choose a spreadsheet to upload'}</strong>
+                <span className="mt-1.5 text-xs text-muted">{isReading ? 'Reading the spreadsheet…' : 'Excel .xlsx · up to 5 MB'}</span>
+                <input accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" disabled={isReading} onChange={handleFileChange} type="file" />
+              </label>
+              <div className="mt-3 rounded-md bg-background px-3 py-2.5 text-xs leading-[1.7] text-muted">
+                <strong className="font-semibold text-primary">Required:</strong> Full name and Email. <strong className="font-semibold text-primary">Also read:</strong> Phone number, Registration number and ID. Different names are recognised, for example “Email Address” or “E-mail”, “Tel” or “Mobile”, “Reg No”.
+              </div>
+              {parsed && (
+                <ul aria-label="Columns found" className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
+                  {Object.entries(importFields).map(([field, { label }]) => {
+                    const foundColumn = parsed.columns[field] !== undefined
+                    return <li key={field}><StatusBadge label={`${label}${foundColumn ? '' : ' · not in file'}`} tone={foundColumn ? 'success' : 'neutral'} /></li>
+                  })}
+                </ul>
+              )}
+              {importError && <p className="mb-0 mt-3 rounded-md border border-danger-border bg-danger-soft px-3 py-2.5 text-xs text-danger" role="alert">{importError}</p>}
+            </section>
+          </div>
+        )}
 
-        {members.length > 0 && (
+        {parsed && (
           <section className="mt-5 rounded-lg border border-border bg-white">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
-              <div><h2 className="m-0 text-[14px] font-semibold">Member preview</h2><p className="mb-0 mt-1 text-xs text-muted">{members.length} spreadsheet rows found · {readyMembers.length} eligible for demo creation</p></div>
-              <button className="inline-flex h-9 items-center gap-2 rounded-md bg-forest px-3.5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50" disabled={!readyMembers.length || !programName.trim() || !selectedMealTypes.length || !validEventDates || isReading} onClick={createPreviewAccounts} type="button">
-                Create {readyMembers.length} demo accounts
+              <div>
+                <h2 className="m-0 text-[14px] font-semibold">Check the rows</h2>
+                <p className="mb-0 mt-1 text-xs text-muted">{rows.length} rows read · <span className="text-success">{readyRows.length} ready</span> · <span className="text-danger">{rejectedRows.length} rejected</span>. Empty rows were skipped. Rejected rows are not imported.</p>
+              </div>
+              <button className="inline-flex h-9 items-center gap-2 rounded-md bg-forest px-3.5 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50" disabled={!canCreate} onClick={handleCreateAccounts} type="button">
+                Create {readyRows.length} {readyRows.length === 1 ? 'account' : 'accounts'}
               </button>
             </div>
-            <div aria-label="Member preview table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
-              <table className="w-full min-w-[640px] border-collapse text-left">
-                <thead><tr className="bg-background text-xs font-semibold text-muted"><th className="px-5 py-3 font-medium">ROW</th><th className="px-4 py-3 font-medium">FULL NAME</th><th className="px-4 py-3 font-medium">EMAIL</th><th className="px-4 py-3 font-medium">VALIDATION</th></tr></thead>
+            <div aria-label="Show rows" className="flex gap-1.5 px-4 py-3 md:px-5" role="group">
+              {['All', 'Ready', 'Rejected'].map((option) => (
+                <button aria-pressed={rowFilter === option} className={`rounded-full border px-3 py-1 text-xs font-medium transition ${rowFilter === option ? 'border-forest bg-forest text-white' : 'border-border text-muted hover:text-forest'}`} key={option} onClick={() => setRowFilter(option)} type="button">{option}</button>
+              ))}
+            </div>
+            <div aria-label="Spreadsheet rows" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+              <table className="responsive-table w-full min-w-[820px] border-collapse text-left">
+                <thead><tr className="bg-background text-xs font-semibold text-muted"><th className="px-5 py-3 font-medium">ROW</th><th className="px-4 py-3 font-medium">FULL NAME</th><th className="px-4 py-3 font-medium">EMAIL</th><th className="px-4 py-3 font-medium">PHONE</th><th className="px-4 py-3 font-medium">REG. NUMBER</th><th className="px-4 py-3 font-medium">RESULT</th></tr></thead>
                 <tbody>
-                  {memberPagination.pageItems.map((member) => (
-                    <tr className="border-t border-border text-xs" key={`${member.row}-${member.email}`}>
-                      <td className="px-5 py-3.5 text-muted" data-label="Row">{member.row}</td>
-                      <td className="px-4 py-3.5 font-medium text-ink" data-label="Full name">{member.name || '—'}</td>
-                      <td className="px-4 py-3.5 text-muted" data-label="Email">{member.email || '—'}</td>
-                      <td className="px-4 py-3.5" data-label="Validation"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${member.status === 'Ready' ? 'bg-background text-primary' : 'bg-danger-soft text-danger'}`}><span className={`size-1.5 rounded-full ${member.status === 'Ready' ? 'bg-primary' : 'bg-accent-dark'}`} />{member.status === 'Ready' ? 'Ready' : member.errors.join(', ')}</span></td>
+                  {rowPagination.pageItems.map((row) => (
+                    <tr className="border-t border-border text-xs" key={row.row}>
+                      <td className="px-5 py-3.5 text-muted" data-label="Row">{row.row}</td>
+                      <td className="px-4 py-3.5 font-medium text-ink" data-label="Full name">{row.name || '—'}</td>
+                      <td className="px-4 py-3.5 text-muted" data-label="Email">{row.email || '—'}</td>
+                      <td className="px-4 py-3.5 text-muted" data-label="Phone">{row.phone || '—'}</td>
+                      <td className="px-4 py-3.5 text-muted" data-label="Reg. number">{row.regNumber || '—'}</td>
+                      <td className="px-4 py-3.5" data-label="Result">{row.status === 'Ready' ? <StatusBadge label="Ready" tone="success" /> : <span className="text-danger">{row.errors.join(' · ')}</span>}</td>
                     </tr>
                   ))}
+                  {visibleRows.length === 0 && <tr><td className="px-5 py-8 text-center text-[13px] text-muted" colSpan="6">No {rowFilter.toLowerCase()} rows.</td></tr>}
                 </tbody>
               </table>
             </div>
-            <Pagination currentPage={memberPagination.currentPage} onPageChange={memberPagination.setCurrentPage} pageSize={memberPagination.pageSize} totalItems={memberPagination.totalItems} />
-            <p className="mb-0 border-t border-border px-5 py-3 text-xs text-muted">All valid rows are included in the demo account count.</p>
+            <Pagination currentPage={rowPagination.currentPage} onPageChange={rowPagination.setCurrentPage} pageSize={rowPagination.pageSize} totalItems={rowPagination.totalItems} />
           </section>
         )}
 
-        {createdAccounts && (
-          <section className="mt-5 rounded-lg border border-border bg-background p-4 md:p-5" role="status">
-            <h2 className="m-0 text-[13px] font-semibold text-primary">Demo accounts prepared</h2>
-            <p className="mb-0 mt-2 text-xs leading-[1.7] text-primary">
-              {createdAccounts.count} accounts are ready for <strong>{createdAccounts.programName}</strong> ({createdAccounts.mealTypes.join(', ')}), from {formatDate(createdAccounts.startDate)} through {formatDate(createdAccounts.endDate)}. This preview does not save accounts to a server or send login details.
-            </p>
-            <div className="mt-4 rounded-md border border-border bg-white">
-              <div aria-label="Demo account preview table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
-                <table className="w-full min-w-[560px] border-collapse text-left">
-                  <thead><tr className="bg-background text-xs font-semibold text-muted"><th className="px-4 py-2.5 font-medium">DEMO ACCOUNT</th><th className="px-4 py-2.5 font-medium">EMAIL</th><th className="px-4 py-2.5 font-medium">PREVIEW USERNAME</th><th className="px-4 py-2.5 font-medium">ACCESS THROUGH</th></tr></thead>
-                  <tbody>{accountPagination.pageItems.map((account) => <tr className="border-t border-border text-xs" key={account.accountId}><td className="px-4 py-2.5 font-medium text-ink" data-label="Demo account">{account.accountId} · {account.name}</td><td className="px-4 py-2.5 text-muted" data-label="Email">{account.email}</td><td className="px-4 py-2.5 text-muted" data-label="Preview username">{account.username}</td><td className="px-4 py-2.5 text-muted" data-label="Access through">{formatDate(createdAccounts.endDate)}</td></tr>)}</tbody>
+        {result && (
+          <>
+            <section aria-label="Import summary" className="mt-6 grid gap-3 sm:grid-cols-3" role="status">
+              <article className="rounded-lg border border-border bg-white p-4"><span className="text-xs font-medium text-muted">Accounts created</span><strong className="mt-2 block text-[26px] font-semibold text-success">{result.accounts.length}</strong></article>
+              <article className="rounded-lg border border-border bg-white p-4"><span className="text-xs font-medium text-muted">Rows rejected</span><strong className="mt-2 block text-[26px] font-semibold text-danger">{result.rejected.length}</strong></article>
+              <article className="rounded-lg border border-border bg-white p-4"><span className="text-xs font-medium text-muted">Access</span><strong className="mt-2 block text-[15px] font-semibold text-ink">{packageLabel(result.packageId)}</strong><span className="mt-1 block text-xs text-muted">{formatDate(result.accessStart)} – {formatDate(result.accessEnd)}</span></article>
+            </section>
+
+            <div className="mt-4 rounded-lg border border-warning-soft bg-warning-soft px-4 py-3 text-xs leading-[1.7] text-warning" role="note">
+              Each new member gets an email with the login link, their email address as username, and a temporary password valid for {temporaryPasswordDays} days. <strong>Frontend preview:</strong> the emails are sent once the backend is connected, so these accounts show “Waiting for server”.
+            </div>
+
+            <section className="mt-5 rounded-lg border border-border bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
+                <div><h2 className="m-0 text-[14px] font-semibold">New accounts</h2><p className="mb-0 mt-1 text-xs text-muted">Each account has its own member ID and QR pass. Members must set a new password at their first sign-in.</p></div>
+                <div className="flex flex-wrap gap-2">
+                  {result.rejected.length > 0 && <button className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-primary transition hover:bg-background" onClick={downloadRejectedRows} type="button"><Icon name="download" size={14} />Rejected rows (.xlsx)</button>}
+                  <a className="inline-flex h-9 items-center rounded-md border border-border px-3 text-xs font-semibold text-forest no-underline transition hover:bg-background" href="/members">Open members</a>
+                  <button className="inline-flex h-9 items-center rounded-md bg-forest px-3 text-xs font-semibold text-white transition hover:bg-forest-dark" onClick={startAgain} type="button">Import another file</button>
+                </div>
+              </div>
+              <div aria-label="New accounts" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+                <table className="responsive-table w-full min-w-[760px] border-collapse text-left">
+                  <thead><tr className="bg-background text-xs font-semibold text-muted"><th className="px-5 py-3 font-medium">MEMBER ID</th><th className="px-4 py-3 font-medium">NAME</th><th className="px-4 py-3 font-medium">USERNAME</th><th className="px-4 py-3 font-medium">TEMP. PASSWORD EXPIRES</th><th className="px-4 py-3 font-medium">LOGIN EMAIL</th></tr></thead>
+                  <tbody>
+                    {accountPagination.pageItems.map((account) => (
+                      <tr className="border-t border-border text-xs" key={account.id}>
+                        <td className="px-5 py-3 font-semibold text-forest" data-label="Member ID">{account.id}</td>
+                        <td className="px-4 py-3 text-ink" data-label="Name">{account.name}</td>
+                        <td className="px-4 py-3 text-muted" data-label="Username">{account.email}</td>
+                        <td className="px-4 py-3 text-muted" data-label="Temp. password expires">{formatDate(account.temporaryPasswordExpires.slice(0, 10))}</td>
+                        <td className="px-4 py-3" data-label="Login email"><StatusBadge label={account.invitation} tone="warning" /></td>
+                      </tr>
+                    ))}
+                  </tbody>
                 </table>
               </div>
               <Pagination currentPage={accountPagination.currentPage} onPageChange={accountPagination.setCurrentPage} pageSize={accountPagination.pageSize} totalItems={accountPagination.totalItems} />
-            </div>
-          </section>
+            </section>
+
+            {result.rejected.length > 0 && (
+              <section className="mt-5 rounded-lg border border-border bg-white">
+                <div className="border-b border-border px-4 py-4 md:px-5"><h2 className="m-0 text-[14px] font-semibold">Rejected rows</h2><p className="mb-0 mt-1 text-xs text-muted">Fix these in the spreadsheet and import them again.</p></div>
+                <ul className="m-0 list-none divide-y divide-border p-0">
+                  {result.rejected.map((row) => (
+                    <li className="flex flex-wrap justify-between gap-2 px-5 py-3 text-xs" key={row.row}>
+                      <span><strong className="font-semibold text-ink">Row {row.row}</strong> <span className="text-muted">· {row.name || 'No name'} · {row.email || 'No email'}</span></span>
+                      <span className="text-danger">{row.errors.join(' · ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
         )}
 
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Member import preview</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Member import</footer>
       </main>
     </AdminLayout>
   )

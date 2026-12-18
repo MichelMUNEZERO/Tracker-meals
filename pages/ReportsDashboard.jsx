@@ -3,371 +3,223 @@ import AdminLayout from '../src/components/layout/AdminLayout'
 import Icon from '../src/components/common/Icon'
 import Pagination from '../src/components/common/Pagination'
 import usePagination from '../src/hooks/usePagination'
+import { buildAttendanceReport, isAttendedTime, memberHistory, notAttended } from '../src/services/attendanceReport'
+import { downloadExcel } from '../src/services/excelExport'
+import { accessEndDate, addDays, datesBetween, formatDate, localDateKey, mealTypes, packageLabel } from '../src/services/mealAccess'
+import { getScanLog } from '../src/services/mealScans'
+import { getMembers } from '../src/services/members'
 
-const weeklyReport = [
-  { label: 'Mon', meals: 590, verified: 542 },
-  { label: 'Tue', meals: 720, verified: 674 },
-  { label: 'Wed', meals: 650, verified: 612 },
-  { label: 'Thu', meals: 850, verified: 802 },
-  { label: 'Fri', meals: 760, verified: 711 },
-  { label: 'Sat', meals: 930, verified: 887 },
-  { label: 'Sun', meals: 810, verified: 776 },
-]
+const dateClassName = 'h-9 rounded-md border border-border bg-white px-2.5 text-xs text-ink outline-none focus:border-forest'
+const pillClassName = (active) => `rounded-full border px-3 py-1 text-xs font-medium transition ${active ? 'border-forest bg-forest text-white' : 'border-border text-muted hover:text-forest'}`
 
-const monthlyReport = [
-  { label: '1–5', meals: 2140, verified: 2011 },
-  { label: '6–10', meals: 2680, verified: 2490 },
-  { label: '11–15', meals: 2390, verified: 2218 },
-  { label: '16–20', meals: 3010, verified: 2816 },
-  { label: '21–25', meals: 2840, verified: 2650 },
-  { label: '26–30', meals: 3160, verified: 2957 },
-]
-
-const locationReports = [
-  { name: 'Kigali Centre', meals: 8246, percent: 100 },
-  { name: 'Nyamirambo Hub', meals: 5682, percent: 69 },
-  { name: 'Remera Kitchen', meals: 3430, percent: 42 },
-]
-
-const programReports = [
-  { id: 'PR-001', name: 'Community Lunch', allocated: 12000, served: 8460, status: 'Active' },
-  { id: 'PR-002', name: 'Family Support', allocated: 6800, served: 4620, status: 'Active' },
-  { id: 'PR-003', name: 'School Meals', allocated: 4800, served: 3420, status: 'Ending soon' },
-  { id: 'PR-004', name: 'Emergency Meal Support', allocated: 2400, served: 858, status: 'Paused' },
-]
-
-const registerMealTypes = ['Breakfast', 'Lunch', 'Dinner']
-const attendanceRegisterBeneficiaries = []
-const attendanceRegisterRecords = []
-
-function getRegisterDates(startDate, endDate) {
-  const dates = []
-  const currentDate = new Date(`${startDate}T00:00:00`)
-  const finalDate = new Date(`${endDate}T00:00:00`)
-
-  while (currentDate <= finalDate) {
-    const offset = currentDate.getTimezoneOffset()
-    dates.push(new Date(currentDate.getTime() - offset * 60_000).toISOString().slice(0, 10))
-    currentDate.setDate(currentDate.getDate() + 1)
-  }
-
-  return dates
+function MealCell({ value }) {
+  if (value === null) return <span className="text-muted">—</span>
+  if (value === notAttended) return <span className="font-medium text-danger">Not attended</span>
+  if (!isAttendedTime(value)) return <span className="text-muted">{value}</span>
+  return <span className="font-medium tabular-nums text-ink">{value.slice(0, 5)}</span>
 }
 
-function formatRegisterDate(date) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
-function getRegisterDateGroups(dates, datesPerPage = 4) {
-  const groups = []
-  for (let index = 0; index < dates.length; index += datesPerPage) {
-    groups.push(dates.slice(index, index + datesPerPage))
-  }
-  return groups
-}
-
-function ReportChart({ period, data }) {
-  const maxMeals = Math.max(...data.map((item) => item.meals))
-  const chartHeight = 145
-  const baseline = 180
-  const step = period === '7 days' ? 82 : 94
-  const start = period === '7 days' ? 48 : 65
-
-  return (
-    <div className="mt-5">
-      <svg aria-label={`${period} meal and verified check-in report`} className="h-[225px] w-full" preserveAspectRatio="none" role="img" viewBox="0 0 640 220">
-        {[35, 83, 131, 180].map((y) => <line key={y} stroke="#dee2e6" strokeDasharray="3 5" x1="20" x2="625" y1={y} y2={y} />)}
-        {data.map((item, index) => {
-          const x = start + index * step
-          const mealsHeight = (item.meals / maxMeals) * chartHeight
-          const verifiedHeight = (item.verified / maxMeals) * chartHeight
-          return (
-            <g key={item.label}>
-              <rect fill="#dee2e6" height={mealsHeight} rx="4" width="22" x={x} y={baseline - mealsHeight} />
-              <rect fill="#2c3e50" height={verifiedHeight} rx="4" width="22" x={x + 26} y={baseline - verifiedHeight} />
-              <text fill="#666666" fontSize="10" textAnchor="middle" x={x + 24} y="203">{item.label}</text>
-            </g>
-          )
-        })}
-      </svg>
-      <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
-        <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm bg-background" />Meals served</span>
-        <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm bg-forest" />Verified check-ins</span>
-        <span className="ml-auto text-muted">Sample report data</span>
-      </div>
-    </div>
-  )
+function initialMemberId(members) {
+  const wanted = new URLSearchParams(window.location.search).get('member')
+  return members.some((member) => member.id === wanted) ? wanted : members[0]?.id ?? ''
 }
 
 function ReportsDashboard() {
-  const [period, setPeriod] = useState('7 days')
-  const [registerProgramId, setRegisterProgramId] = useState('')
-  const [registerStartDate, setRegisterStartDate] = useState('')
-  const [registerEndDate, setRegisterEndDate] = useState('')
-  const [generatedRegister, setGeneratedRegister] = useState(null)
-  const reportData = period === '7 days' ? weeklyReport : monthlyReport
+  const [members] = useState(getMembers)
+  const [scanLog] = useState(getScanLog)
+  const [today] = useState(() => localDateKey(new Date()))
+  const [fromDate, setFromDate] = useState(today)
+  const [toDate, setToDate] = useState(today)
+  const [mealView, setMealView] = useState('All meals')
+  const [query, setQuery] = useState('')
+  const [onlyMissed, setOnlyMissed] = useState(false)
+  const [historyMemberId, setHistoryMemberId] = useState(() => initialMemberId(members))
 
-  const selectedRegisterProgram = programReports.find((program) => program.id === generatedRegister?.programId)
-  const registerBeneficiaries = useMemo(() => (
-    selectedRegisterProgram
-      ? attendanceRegisterBeneficiaries.filter((beneficiary) => beneficiary.programId === selectedRegisterProgram.id)
-      : []
-  ), [selectedRegisterProgram])
-  const attendancePagination = usePagination(registerBeneficiaries, 10)
-  const programPagination = usePagination(programReports)
-  const registerAttendanceRecords = selectedRegisterProgram
-    ? attendanceRegisterRecords.filter((record) => (
-      record.programId === selectedRegisterProgram.id
-      && record.date >= generatedRegister.startDate
-      && record.date <= generatedRegister.endDate
-    ))
-    : []
-  const registerDates = generatedRegister ? getRegisterDates(generatedRegister.startDate, generatedRegister.endDate) : []
-  const registerDateGroups = getRegisterDateGroups(registerDates)
-  const hasRegisterAttendance = registerBeneficiaries.length > 0
-
-  function getAttendanceMark(beneficiaryId, date, mealType) {
-    return registerAttendanceRecords.find((record) => (
-      record.beneficiaryId === beneficiaryId && record.date === date && record.mealType === mealType
-    ))?.mark ?? ''
-  }
-
-  function generateAttendanceRegister(event) {
-    event.preventDefault()
-    setGeneratedRegister({
-      programId: registerProgramId,
-      startDate: registerStartDate,
-      endDate: registerEndDate,
+  const report = useMemo(() => buildAttendanceReport(members, scanLog, fromDate, toDate), [members, scanLog, fromDate, toDate])
+  const shownMeals = useMemo(() => (mealView === 'All meals' ? mealTypes : [mealView]), [mealView])
+  const rows = useMemo(() => {
+    const searchTerm = query.trim().toLowerCase()
+    return report.rows.filter((row) => {
+      const matchesSearch = !searchTerm || [row.member.name, row.member.id, row.member.regNumber ?? ''].some((value) => value.toLowerCase().includes(searchTerm))
+      const relevant = shownMeals.some((meal) => row.meals[meal] !== null)
+      const missed = shownMeals.some((meal) => row.meals[meal] === notAttended)
+      return matchesSearch && relevant && (!onlyMissed || missed)
     })
-  }
+  }, [report, query, shownMeals, onlyMissed])
+  const pagination = usePagination(rows, 12, `${fromDate}\n${toDate}\n${mealView}\n${query}\n${onlyMissed}`)
 
-  function printAttendanceRegister() {
-    if (hasRegisterAttendance) window.print()
+  const dailyTotals = useMemo(() => datesBetween(fromDate, toDate < today ? toDate : today).reverse().map((date) => {
+    const dayRows = report.rows.filter((row) => row.date === date)
+    return { date, meals: Object.fromEntries(mealTypes.map((meal) => [meal, dayRows.filter((row) => isAttendedTime(row.meals[meal])).length])) }
+  }), [report, fromDate, toDate, today])
+
+  const historyMember = members.find((member) => member.id === historyMemberId)
+  const history = useMemo(() => (historyMember ? memberHistory(historyMember, scanLog) : null), [historyMember, scanLog])
+  const rangeLabel = fromDate === toDate ? formatDate(fromDate) : `${formatDate(fromDate)} – ${formatDate(toDate)}`
+  const preset = fromDate === today && toDate === today ? 'today' : fromDate === addDays(today, -1) && toDate === addDays(today, -1) ? 'yesterday' : fromDate === addDays(today, -6) && toDate === today ? 'week' : ''
+
+  function choosePreset(name) {
+    if (name === 'today') { setFromDate(today); setToDate(today) }
+    if (name === 'yesterday') { setFromDate(addDays(today, -1)); setToDate(addDays(today, -1)) }
+    if (name === 'week') { setFromDate(addDays(today, -6)); setToDate(today) }
   }
 
   function exportReport() {
-    const header = ['Program ID', 'Program', 'Meals allocated', 'Meals served', 'Progress', 'Status']
-    const rows = programReports.map((program) => [
-      program.id,
-      program.name,
-      program.allocated,
-      program.served,
-      `${Math.round((program.served / program.allocated) * 100)}%`,
-      program.status,
+    const cellText = (value) => value ?? '—'
+    const attendance = [
+      ['Member ID', 'Full name', 'Registration number', 'Meal package', 'Date', ...mealTypes],
+      ...report.rows.map((row) => [row.member.id, row.member.name, row.member.regNumber ?? '', packageLabel(row.member.packageId), formatDate(row.date, { day: '2-digit', month: '2-digit', year: 'numeric' }), ...mealTypes.map((meal) => cellText(row.meals[meal]))]),
+    ]
+    const summary = [
+      ['Date', ...mealTypes.map((meal) => `${meal} received`), 'Total'],
+      ...dailyTotals.map((day) => [formatDate(day.date, { day: '2-digit', month: '2-digit', year: 'numeric' }), ...mealTypes.map((meal) => day.meals[meal]), mealTypes.reduce((sum, meal) => sum + day.meals[meal], 0)]),
+      [],
+      ['Meal', 'Expected', 'Received', 'Not attended'],
+      ...mealTypes.map((meal) => [meal, report.totals[meal].expected, report.totals[meal].attended, report.totals[meal].missed]),
+    ]
+    const missed = [
+      ['Member ID', 'Full name', 'Registration number', 'Phone number', 'Date', 'Meals not attended'],
+      ...report.rows.filter((row) => mealTypes.some((meal) => row.meals[meal] === notAttended)).map((row) => [row.member.id, row.member.name, row.member.regNumber ?? '', row.member.phone ?? '', formatDate(row.date, { day: '2-digit', month: '2-digit', year: 'numeric' }), mealTypes.filter((meal) => row.meals[meal] === notAttended).join(', ')]),
+    ]
+    downloadExcel(`attendance-report-${fromDate}${fromDate === toDate ? '' : `-to-${toDate}`}.xlsx`, [
+      { sheet: 'Attendance', data: attendance, columns: [{ width: 12 }, { width: 26 }, { width: 20 }, { width: 26 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 14 }] },
+      { sheet: 'Daily totals', data: summary, columns: [{ width: 14 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 10 }] },
+      { sheet: 'Not attended', data: missed, columns: [{ width: 12 }, { width: 26 }, { width: 20 }, { width: 18 }, { width: 12 }, { width: 30 }] },
     ])
-    const csv = [header, ...rows].map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\n')
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'kamuta-ltd-program-performance.csv'
-    link.click()
-    URL.revokeObjectURL(url)
+  }
+
+  function exportHistory() {
+    const data = [['Date', 'Time', 'Meal'], ...history.records.map((record) => [formatDate(record.date, { day: '2-digit', month: '2-digit', year: 'numeric' }), record.time, record.meal])]
+    downloadExcel(`attendance-${historyMember.id}.xlsx`, [{ sheet: historyMember.id, data, columns: [{ width: 14 }, { width: 10 }, { width: 12 }] }])
   }
 
   return (
-    <AdminLayout title="Reports" note={{ title: 'PROGRAM REPORTS', text: 'Review meal service trends and download program summaries.' }}>
+    <AdminLayout title="Reports" note={{ title: 'ATTENDANCE REPORTS', text: 'Download daily or date-range attendance as an Excel file.' }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10">
-        <style>{`
-          @media print {
-            @page { size: landscape; margin: 10mm; }
-            body * { visibility: hidden; }
-            #attendance-register-print,
-            #attendance-register-print * { visibility: visible; }
-            #attendance-register-print { position: absolute; left: 0; top: 0; width: 100%; }
-            .attendance-register-print-sheet { break-after: page; page-break-after: always; }
-            .attendance-register-print-sheet:last-child { break-after: auto; page-break-after: auto; }
-            .attendance-register-desktop { display: block !important; }
-            .attendance-register-mobile { display: none !important; }
-            .attendance-register-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-            .attendance-register-table thead { display: table-header-group; }
-            .attendance-register-table tr { break-inside: avoid; page-break-inside: avoid; }
-            .attendance-register-table th,
-            .attendance-register-table td { border: 1px solid #dee2e6; padding: 5px 3px; font-size: 8pt; text-align: center; }
-            .attendance-register-table .beneficiary-name { text-align: left; }
-            .attendance-register-message { display: none; }
-          }
-        `}</style>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold tracking-[1.5px] text-forest">MEAL SERVICE INSIGHTS</span>
+            <span className="text-xs font-bold tracking-[1.5px] text-forest">ATTENDANCE REPORTS</span>
             <h1 className="mb-1 mt-2 text-[26px] font-semibold tracking-[-1.2px] md:text-[30px]">Reports</h1>
-            <p className="m-0 text-[12px] text-muted">Understand meal activity and program performance at a glance.</p>
+            <p className="m-0 text-[12px] text-muted">See who received each meal and when, and who did not attend.</p>
           </div>
-          <button className="inline-flex h-9 items-center gap-2 rounded-md bg-forest px-3 text-xs font-semibold text-white transition hover:bg-forest-dark" onClick={exportReport} type="button"><Icon name="download" size={14} /> Export report</button>
+          <button className="inline-flex h-10 items-center gap-2 rounded-md bg-forest px-3.5 text-[13px] font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50" disabled={!report.rows.length} onClick={exportReport} type="button"><Icon name="download" size={15} />Download Excel report</button>
         </div>
 
-        <section aria-labelledby="attendance-register-heading" className="mt-5 rounded-lg border border-border bg-white p-4 md:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-            <div>
-              <h2 className="m-0 text-[14px] font-semibold" id="attendance-register-heading">Meal service attendance register</h2>
-              <p className="mb-0 mt-1.5 text-xs text-muted">Prepare a per-program register grouped by date and meal service.</p>
-            </div>
-            <button className="inline-flex h-9 items-center gap-2 rounded-md bg-forest px-3 text-xs font-semibold text-white transition hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-50" disabled={!hasRegisterAttendance} onClick={printAttendanceRegister} type="button">
-              <Icon name="download" size={14} /> Print / Save as PDF
-            </button>
+        <section aria-label="Report period" className="mt-6 flex flex-wrap items-center gap-2.5 rounded-lg border border-border bg-white px-4 py-3 md:px-5">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick periods">
+            <button aria-pressed={preset === 'today'} className={pillClassName(preset === 'today')} onClick={() => choosePreset('today')} type="button">Today</button>
+            <button aria-pressed={preset === 'yesterday'} className={pillClassName(preset === 'yesterday')} onClick={() => choosePreset('yesterday')} type="button">Yesterday</button>
+            <button aria-pressed={preset === 'week'} className={pillClassName(preset === 'week')} onClick={() => choosePreset('week')} type="button">Last 7 days</button>
           </div>
-
-          <form className="grid gap-3 py-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(160px,1fr)_minmax(160px,1fr)_auto]" onSubmit={generateAttendanceRegister}>
-            <label className="block text-xs font-semibold text-primary">
-              Program or event
-              <select className="mt-1 h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest" onChange={(event) => { setRegisterProgramId(event.target.value); setGeneratedRegister(null) }} required value={registerProgramId}>
-                <option disabled value="">Select a program or event</option>
-                {programReports.map((program) => <option key={program.id} value={program.id}>{program.name}</option>)}
-              </select>
-            </label>
-            <label className="block text-xs font-semibold text-primary">
-              Start date
-              <input className="mt-1 h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest" onChange={(event) => { setRegisterStartDate(event.target.value); setGeneratedRegister(null) }} required type="date" value={registerStartDate} />
-            </label>
-            <label className="block text-xs font-semibold text-primary">
-              End date
-              <input className="mt-1 h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest" min={registerStartDate || undefined} onChange={(event) => { setRegisterEndDate(event.target.value); setGeneratedRegister(null) }} required type="date" value={registerEndDate} />
-            </label>
-            <button className="mt-auto inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-xs font-semibold text-forest transition hover:bg-background sm:col-span-2 xl:col-span-1" type="submit">Generate register</button>
-          </form>
-
-          <p className="attendance-register-message mb-0 rounded-md border border-danger-border bg-danger-soft px-3.5 py-3 text-xs leading-[1.7] text-danger" role="note">
-            Attendance and beneficiary records are not connected to a backend yet. No sample attendance is used; PDF output will be enabled when actual records are available.
-          </p>
-
-          {generatedRegister && selectedRegisterProgram && (
-            <section aria-label="Attendance register preview" className="mt-4 border-t border-border pt-4">
-              <div id="attendance-register-print">
-                <header className="mb-4 text-center">
-                  <h2 className="m-0 text-[15px] font-bold tracking-wide text-ink">{selectedRegisterProgram.name.toUpperCase()}</h2>
-                  <p className="mb-0 mt-1 text-[12px] font-semibold text-ink">Meal Service Attendance Register</p>
-                  <p className="mb-0 mt-1 text-xs text-muted">Reporting period: {formatRegisterDate(generatedRegister.startDate)} – {formatRegisterDate(generatedRegister.endDate)}</p>
-                </header>
-                <div className="attendance-register-desktop">
-                  {registerDateGroups.map((dateGroup) => (
-                    <div aria-label={`Attendance table for ${formatRegisterDate(dateGroup[0])}`} className="attendance-register-print-sheet mb-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain" key={dateGroup[0]} role="region" tabIndex={0}>
-                      <table className="attendance-register-table w-full min-w-[760px] border-collapse text-center text-xs">
-                        <thead>
-                          <tr className="bg-background text-ink">
-                            <th className="border border-border px-2 py-2" rowSpan="2">No.</th>
-                            <th className="beneficiary-name min-w-[170px] border border-border px-2 py-2 text-left" rowSpan="2">Beneficiary Name</th>
-                            {dateGroup.map((date) => <th className="border border-border px-1 py-2" colSpan="3" key={date}>{formatRegisterDate(date)}</th>)}
-                          </tr>
-                          <tr className="bg-background text-primary">
-                            {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <th className="border border-border px-1 py-2" key={`${date}-${mealType}`}>{mealType}</th>))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {attendancePagination.pageItems.map((beneficiary, index) => (
-                            <tr className="text-ink" key={beneficiary.id}>
-                              <td className="border border-border px-2 py-3">{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td>
-                              <td className="beneficiary-name border border-border px-2 py-3 text-left">{beneficiary.name}</td>
-                              {dateGroup.flatMap((date) => registerMealTypes.map((mealType) => <td className="h-10 border border-border px-1 py-2" key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>))}
-                            </tr>
-                          ))}
-                          {registerBeneficiaries.length === 0 && (
-                            <tr><td className="attendance-register-message border border-border px-3 py-5 text-center text-danger" colSpan={2 + dateGroup.length * registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  ))}
-                </div>
-                <div className="attendance-register-mobile mt-4">
-                  {registerDates.map((date) => (
-                    <section aria-label={`Attendance for ${formatRegisterDate(date)}`} className="min-w-0 overflow-hidden rounded-md border border-border" key={date}>
-                      <h3 className="m-0 bg-background px-3 py-2 text-xs font-semibold text-ink">{formatRegisterDate(date)}</h3>
-                      <div aria-label={`Attendance table for ${formatRegisterDate(date)}`} className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
-                        <table className="attendance-register-mobile-table text-center text-ink">
-                          <thead><tr className="bg-background text-primary">
-                            <th scope="col">No.</th><th className="text-left" scope="col">Beneficiary</th>
-                            {registerMealTypes.map((mealType) => <th key={mealType} scope="col">{mealType}</th>)}
-                          </tr></thead>
-                          <tbody>
-                            {attendancePagination.pageItems.map((beneficiary, index) => (
-                              <tr key={beneficiary.id}>
-                                <td>{(attendancePagination.currentPage - 1) * attendancePagination.pageSize + index + 1}</td><td className="text-left">{beneficiary.name}</td>
-                                {registerMealTypes.map((mealType) => <td key={`${beneficiary.id}-${date}-${mealType}`}>{getAttendanceMark(beneficiary.id, date, mealType)}</td>)}
-                              </tr>
-                            ))}
-                            {registerBeneficiaries.length === 0 && <tr><td className="text-danger" colSpan={2 + registerMealTypes.length}>No beneficiary or attendance data is available until the backend is connected.</td></tr>}
-                          </tbody>
-                        </table>
-                      </div>
-                    </section>
-                  ))}
-                </div>
-              </div>
-              <Pagination currentPage={attendancePagination.currentPage} onPageChange={attendancePagination.setCurrentPage} pageSize={attendancePagination.pageSize} totalItems={attendancePagination.totalItems} />
-            </section>
-          )}
+          <label className="flex items-center gap-1.5 text-xs text-muted">From<input className={dateClassName} max={toDate} onChange={(event) => setFromDate(event.target.value || toDate)} type="date" value={fromDate} /></label>
+          <label className="flex items-center gap-1.5 text-xs text-muted">To<input className={dateClassName} min={fromDate} onChange={(event) => setToDate(event.target.value || fromDate)} type="date" value={toDate} /></label>
+          <div className="ml-auto flex flex-wrap gap-1.5" role="group" aria-label="Meals shown">
+            {['All meals', ...mealTypes].map((meal) => <button aria-pressed={mealView === meal} className={pillClassName(mealView === meal)} key={meal} onClick={() => setMealView(meal)} type="button">{meal}</button>)}
+          </div>
         </section>
 
-        <section aria-label="Report summary" className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { label: 'Meals served this month', value: '17,358', detail: '66.8% of monthly allocation', color: 'bg-background text-forest', icon: 'meal' },
-            { label: 'Active members', value: '2,408', detail: 'Across all meal programs', color: 'bg-danger-soft text-danger', icon: 'members' },
-            { label: 'Verified check-ins', value: '96.7%', detail: '1,242 verified today', color: 'bg-background text-primary', icon: 'activity' },
-            { label: 'Active programs', value: '9', detail: '2 ending in 30 days', color: 'bg-background text-primary', icon: 'programs' },
-          ].map((stat) => (
-            <article className="rounded-lg border border-border bg-white p-4 md:p-[18px]" key={stat.label}>
-              <div className="flex items-center justify-between"><span className="text-xs font-medium text-muted">{stat.label}</span><span className={`grid size-8 place-items-center rounded-md ${stat.color}`}><Icon name={stat.icon} size={17} /></span></div>
-              <strong className="mt-3 block text-[25px] font-semibold tracking-[-1px]">{stat.value}</strong>
-              <span className="mt-1.5 block text-xs text-muted">{stat.detail}</span>
-            </article>
-          ))}
-        </section>
-
-        <section className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
-          <article className="rounded-lg border border-border bg-white p-4 md:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h2 className="m-0 text-[14px] font-semibold">Meals served</h2><p className="mb-0 mt-1.5 text-xs text-muted">Meal totals and completed check-ins</p></div>
-              <div aria-label="Report period" className="flex rounded-md border border-border bg-background p-[3px]">
-                {['7 days', '30 days'].map((option) => <button key={option} aria-pressed={period === option} className={`rounded px-2.5 py-1.5 text-xs font-medium transition ${period === option ? 'bg-white text-forest shadow-sm' : 'text-muted hover:text-forest'}`} onClick={() => setPeriod(option)} type="button">{option}</button>)}
-              </div>
-            </div>
-            <ReportChart data={reportData} period={period} />
-          </article>
-
-          <article className="rounded-lg border border-border bg-white p-4 md:p-5">
-            <h2 className="m-0 text-[14px] font-semibold">Meals by location</h2>
-            <p className="mb-0 mt-1.5 text-xs text-muted">Served so far this month</p>
-            <div className="mt-6 space-y-5">
-              {locationReports.map((location) => (
-                <div key={location.name}>
-                  <div className="mb-2 flex justify-between gap-2 text-xs"><span className="font-medium text-muted">{location.name}</span><strong className="font-semibold">{location.meals.toLocaleString()}</strong></div>
-                  <div aria-label={`${location.percent}% of the most active location`} className="h-1.5 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-forest" style={{ width: `${location.percent}%` }} /></div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 border-t border-border pt-4 text-xs text-muted">Total meals across locations <strong className="float-right text-ink">17,358</strong></div>
-          </article>
+        <section aria-label={`Meal totals for ${rangeLabel}`} className="mt-4 grid gap-3 md:grid-cols-3">
+          {mealTypes.map((meal) => {
+            const total = report.totals[meal]
+            const percent = total.expected ? Math.round((total.attended / total.expected) * 100) : 0
+            return (
+              <article className={`rounded-lg border bg-white p-4 md:p-[18px] ${mealView === meal ? 'border-forest' : 'border-border'}`} key={meal}>
+                <div className="flex items-center justify-between"><span className="text-xs font-medium text-muted">{meal}</span><span className="text-xs text-muted">{rangeLabel}</span></div>
+                <strong className="mt-3 block text-[25px] font-semibold tracking-[-1px]">{total.attended}<span className="text-[15px] font-medium text-muted"> / {total.expected}</span></strong>
+                <div aria-label={`${percent}% attended`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-forest" style={{ width: `${percent}%` }} /></div>
+                <span className="mt-2 block text-xs text-muted">{percent}% attended · <span className={total.missed ? 'text-danger' : ''}>{total.missed} not attended</span></span>
+              </article>
+            )
+          })}
         </section>
 
         <section className="mt-5 rounded-lg border border-border bg-white">
-          <div className="border-b border-border px-4 py-4 md:px-5">
-            <h2 className="m-0 text-[14px] font-semibold">Program performance</h2>
-            <p className="mb-0 mt-1 text-xs text-muted">Meal allocation compared with meals served this month</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
+            <div><h2 className="m-0 text-[14px] font-semibold">Attendance by member</h2><p className="mb-0 mt-1 text-xs text-muted">Time each meal was received · {rangeLabel}. “—” means the meal is not in the member’s package.</p></div>
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-primary"><input checked={onlyMissed} className="accent-forest" onChange={(event) => setOnlyMissed(event.target.checked)} type="checkbox" />Only members who did not attend</label>
           </div>
-          <div aria-label="Program performance table" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
-            <table className="w-full min-w-[700px] border-collapse text-left">
-              <thead><tr className="bg-background text-xs font-semibold text-muted"><th className="px-5 py-3 font-medium">PROGRAM</th><th className="px-4 py-3 font-medium">MEALS SERVED</th><th className="px-4 py-3 font-medium">PROGRESS</th><th className="px-4 py-3 font-medium">STATUS</th></tr></thead>
+          <div className="px-4 py-3 md:px-5">
+            <label className="flex h-9 max-w-[360px] items-center gap-2 rounded-md border border-border px-3 text-muted">
+              <Icon name="search" size={15} />
+              <input aria-label="Search the report" className="w-full border-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, member ID, reg. number…" value={query} />
+            </label>
+          </div>
+          <div aria-label="Attendance by member" className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" role="region" tabIndex={0}>
+            <table className="responsive-table w-full min-w-[720px] border-collapse text-left">
+              <thead><tr className="bg-background text-xs font-semibold text-muted">
+                <th className="px-5 py-3 font-medium">MEMBER</th><th className="px-4 py-3 font-medium">DATE</th>
+                {shownMeals.map((meal) => <th className="px-4 py-3 font-medium" key={meal}>{meal.toUpperCase()}</th>)}
+              </tr></thead>
               <tbody>
-                {programPagination.pageItems.map((program) => {
-                  const progress = Math.round((program.served / program.allocated) * 100)
-                  return <tr className="border-t border-border text-xs" key={program.id}>
-                    <td className="px-5 py-3.5" data-label="Program"><strong className="block font-semibold text-ink">{program.name}</strong><small className="mt-1 block text-xs text-muted">{program.id}</small></td>
-                    <td className="px-4 py-3.5 text-muted" data-label="Meals served">{program.served.toLocaleString()} / {program.allocated.toLocaleString()}</td>
-                    <td className="px-4 py-3.5" data-label="Progress"><div className="flex min-w-[120px] items-center gap-2"><div aria-label={`${progress}% of program allocation served`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} /></div><span className="text-xs text-muted">{progress}%</span></div></td>
-                    <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${program.status === 'Active' ? 'bg-background text-primary' : program.status === 'Ending soon' ? 'bg-danger-soft text-danger' : 'bg-background text-muted'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-primary' : program.status === 'Ending soon' ? 'bg-accent-dark' : 'bg-border'}`} />{program.status}</span></td>
+                {pagination.pageItems.map((row) => (
+                  <tr className="border-t border-border text-xs" key={`${row.member.id}-${row.date}`}>
+                    <td className="px-5 py-3" data-label="Member"><strong className="block font-semibold text-ink">{row.member.name}</strong><small className="mt-0.5 block text-muted">{[row.member.id, row.member.regNumber].filter(Boolean).join(' · ')}</small></td>
+                    <td className="px-4 py-3 text-muted" data-label="Date">{formatDate(row.date)}</td>
+                    {shownMeals.map((meal) => <td className="px-4 py-3" data-label={meal} key={meal}><MealCell value={row.meals[meal]} /></td>)}
                   </tr>
-                })}
+                ))}
+                {rows.length === 0 && <tr><td className="px-5 py-10 text-center text-[13px] text-muted" colSpan={2 + shownMeals.length}>{toDate > today && fromDate > today ? 'These dates are in the future.' : 'No members had meal access in this period.'}</td></tr>}
               </tbody>
             </table>
           </div>
-          <Pagination currentPage={programPagination.currentPage} onPageChange={programPagination.setCurrentPage} pageSize={programPagination.pageSize} totalItems={programPagination.totalItems} />
-          <div className="border-t border-border px-5 py-3 text-xs text-muted">Report values are sample data and are not connected to a live meal-service database.</div>
+          <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Reports</footer>
+
+        {dailyTotals.length > 1 && (
+          <section className="mt-5 rounded-lg border border-border bg-white">
+            <div className="border-b border-border px-4 py-4 md:px-5"><h2 className="m-0 text-[14px] font-semibold">Daily totals</h2><p className="mb-0 mt-1 text-xs text-muted">Meals received each day</p></div>
+            <div aria-label="Daily totals" className="min-w-0 max-w-full overflow-x-auto" role="region" tabIndex={0}>
+              <table className="w-full min-w-[520px] border-collapse text-left">
+                <thead><tr className="bg-background text-xs font-semibold text-muted"><th className="px-5 py-3 font-medium">DATE</th>{mealTypes.map((meal) => <th className="px-4 py-3 font-medium" key={meal}>{meal.toUpperCase()}</th>)}<th className="px-4 py-3 font-medium">TOTAL</th></tr></thead>
+                <tbody>
+                  {dailyTotals.map((day) => (
+                    <tr className="border-t border-border text-xs" key={day.date}>
+                      <td className="px-5 py-3 text-ink">{formatDate(day.date, { weekday: 'short', day: 'numeric', month: 'short' })}</td>
+                      {mealTypes.map((meal) => <td className="px-4 py-3 tabular-nums text-muted" key={meal}>{day.meals[meal]}</td>)}
+                      <td className="px-4 py-3 font-semibold tabular-nums text-ink">{mealTypes.reduce((sum, meal) => sum + day.meals[meal], 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        <section className="mt-5 scroll-mt-20 rounded-lg border border-border bg-white" id="member-history">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
+            <div><h2 className="m-0 text-[14px] font-semibold">Member attendance history</h2><p className="mb-0 mt-1 text-xs text-muted">Every meal one member received during their access period.</p></div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="relative flex h-9 items-center rounded-md border border-border">
+                <span className="sr-only">Choose a member</span>
+                <select className="h-full max-w-[280px] appearance-none bg-transparent pl-3 pr-8 text-xs text-ink outline-none" onChange={(event) => setHistoryMemberId(event.target.value)} value={historyMemberId}>
+                  {members.map((member) => <option key={member.id} value={member.id}>{member.name} · {member.id}</option>)}
+                </select>
+                <span className="pointer-events-none absolute right-2.5 text-muted"><Icon name="down" size={13} /></span>
+              </label>
+              <button className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-primary transition hover:bg-background disabled:opacity-50" disabled={!history?.records.length} onClick={exportHistory} type="button"><Icon name="download" size={14} />Excel</button>
+            </div>
+          </div>
+          {historyMember && history && (
+            <div className="grid gap-4 p-4 md:grid-cols-[260px_minmax(0,1fr)] md:p-5">
+              <dl className="m-0 space-y-2.5 rounded-md bg-background p-4 text-xs">
+                <div><dt className="text-muted">Package</dt><dd className="m-0 mt-0.5 font-semibold text-ink">{packageLabel(historyMember.packageId)}</dd></div>
+                <div><dt className="text-muted">Access</dt><dd className="m-0 mt-0.5 font-semibold text-ink">{formatDate(historyMember.accessStart)} – {formatDate(accessEndDate(historyMember.accessStart, historyMember.accessDays))}</dd></div>
+                <div><dt className="text-muted">Meals received</dt><dd className="m-0 mt-0.5 font-semibold text-ink">{history.attended} of {history.expected} expected so far</dd></div>
+              </dl>
+              {history.records.length ? (
+                <ul className="m-0 max-h-[320px] list-none divide-y divide-border overflow-y-auto rounded-md border border-border p-0">
+                  {history.records.map((record) => (
+                    <li className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs" key={record.id}>
+                      <span className="text-ink">{formatDate(record.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                      <span className="text-muted">{record.meal} · <span className="tabular-nums text-ink">{record.time}</span></span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="m-0 self-center text-center text-[13px] text-muted">No meals recorded for this member yet.</p>}
+            </div>
+          )}
+        </section>
+        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Reports · Frontend preview: data is saved in this browser until the backend is connected.</footer>
       </main>
     </AdminLayout>
   )

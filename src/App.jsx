@@ -8,6 +8,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 // Every page except the landing and login pages is loaded only when it is
 // opened, so first-time visitors download less JavaScript.
 const ForgotPassword = lazy(() => import('./components/auth/ForgotPassword'))
+const SetPasswordPage = lazy(() => import('../pages/SetPasswordPage'))
 const NotFound = lazy(() => import('../pages/NotFound'))
 
 const customerPages = {
@@ -26,6 +27,7 @@ const adminPages = {
   '/notifications': lazy(() => import('../pages/NotificationsDashboard')),
   '/programs': lazy(() => import('../pages/ProgramsDashboard')),
   '/reports': lazy(() => import('../pages/ReportsDashboard')),
+  '/meal-settings': lazy(() => import('../pages/MealSettingsDashboard')),
   '/settings': lazy(() => import('../pages/SettingsDashboard')),
   '/users': lazy(() => import('../pages/UsersDashboard')),
 }
@@ -49,6 +51,7 @@ function Page({ path, hash }) {
   if (path === '/') return <LandingPage />
   if (path === '/login') return <LoginPage />
   if (path === '/forgot-password') return <ForgotPassword />
+  if (path === '/set-password') return <ProtectedRoute><SetPasswordPage /></ProtectedRoute>
   return <NotFound />
 }
 

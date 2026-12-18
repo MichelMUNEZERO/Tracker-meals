@@ -77,7 +77,6 @@ function CustomerSettingsDashboard() {
     const updatedProfile = {
       ...profile,
       name: profile.name.trim(),
-      email: profile.email.trim(),
     }
 
     if (!updatedProfile.name) {
@@ -191,7 +190,8 @@ function CustomerSettingsDashboard() {
                 </div>
                 <div>
                   <label className="mb-2 block text-xs font-semibold text-primary" htmlFor="customer-email">Email address</label>
-                  <input autoComplete="email" className="h-10 w-full rounded-md border border-border bg-white px-3 text-[13px] text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/10" id="customer-email" maxLength={254} onChange={(event) => setProfile((current) => ({ ...current, email: event.target.value }))} required type="email" value={profile.email} />
+                  <input aria-describedby="customer-email-hint" autoComplete="email" className="h-10 w-full rounded-md border border-border bg-background px-3 text-[13px] text-muted outline-none" id="customer-email" readOnly type="email" value={profile.email} />
+                  <p className="mb-0 mt-1.5 text-xs text-muted" id="customer-email-hint">This is your username. Ask the administrator to change it.</p>
                 </div>
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
