@@ -2,11 +2,11 @@
 
 A web app for **Kamuta Ltd (Delish Kamuta Catering Services)** that tracks who gets served meals at catering programs and events.
 
-Each member gets a **QR meal pass**. Staff scan the pass at check-in, and the app records the meal against that member's program. Admins see what is happening across all programs, and members see their own pass and meal history.
+Admins register members in bulk from an Excel file and give each one a **meal package** (breakfast only, lunch only, breakfast and lunch, or all three meals) for a set number of days. Each member gets a **QR meal pass**. When staff scan it, the app works out the meal from the time of day, checks that the member may have it, and records the attendance with the exact time. Admins follow attendance and download Excel reports; members see their pass, access period and meal history.
 
 **Live demo:** https://eventmanage-green.vercel.app
 
-> **Note:** this is a front-end prototype. It uses sample data and stores sign-in and profile changes in the browser (`localStorage`). It is not connected to a backend yet.
+> **Note:** this is the front end. Until the backend exists, members, scans and settings are saved in the browser (`localStorage`), starting from sample members with a week of sample meals. Login emails are not sent yet. See [Connecting the backend](#connecting-the-backend).
 
 ## What it does
 
@@ -14,12 +14,14 @@ Each member gets a **QR meal pass**. Staff scan the pass at check-in, and the ap
 | Page | Route | What it's for |
 |---|---|---|
 | Dashboard | `/admin` | Today's activity across all meal programs, with charts and key numbers |
-| Meal scanner | `/scanner` | Scan members' QR meal passes with the device camera (or type the member ID) to check them in. Each pass can be used once a day |
-| Meal activity | `/activity` | Log of every recorded meal |
-| Members | `/members` | Find members, update details, manage meal balances |
-| Import members | `/imports` | Upload an Excel (`.xlsx`) list, set the event duration and preview the member accounts it creates |
-| Programs | `/programs` | Meal allocations and progress per program |
-| Reports | `/reports` | Meal activity and program performance at a glance |
+| Dashboard | `/admin` | Registered, active and expired members, today's meals against expected, last 7 days, packages and rejected scans |
+| Meal scanner | `/scanner` | Scan a QR meal pass (or type the member ID). The meal comes from the time of day; the scan is approved only if the account is active, the access period is running, the package includes the meal and the member has not had it today. Otherwise the reason is shown |
+| Meal activity | `/activity` | Every approved and rejected scan, filtered by dates, meal and result; export to Excel |
+| Members | `/members` | Search by name, member ID or registration number; change package, access dates and account status; extend access; resend the login email |
+| Import members | `/imports` | Choose a package, start date and number of days, then upload an `.xlsx` file. Columns can be in any order and have different names ("Email", "E-mail"…). Empty rows are skipped; invalid and duplicate rows are rejected while valid rows become accounts |
+| Meal times | `/meal-settings` | Set when breakfast, lunch and dinner are served |
+| Reports | `/reports` | Attendance for a day or date range: the time each meal was received, who did not attend, daily totals, one member's history; download as Excel |
+| Programs | `/programs` | Meal allocations per program (sample data) |
 | Users, Notifications, Settings | `/users`, `/notifications`, `/settings` | Manage staff accounts, alerts and app settings |
 
 ### For scanner staff
@@ -30,9 +32,10 @@ Members sign in to their own area:
 
 | Page | Route | What it's for |
 |---|---|---|
-| Overview | `/customer` | Welcome page with the meal pass, key stats and latest check-in |
-| My meal pass | `/customer/meal-pass` | QR code to show at check-in, downloadable as an image |
-| Meal activity | `/customer/activity` | History of the member's meals |
+| Overview | `/customer` | Personal details, meal package, access dates and status, QR pass, today's meals and recent meals |
+| Set password | `/set-password` | Shown at the first sign-in: the member must replace their temporary password |
+| My meal pass | `/customer/meal-pass` | QR code to show at the serving point, downloadable as an image, with the member's meal times |
+| Meal activity | `/customer/activity` | Every day of the access period: the time each meal was received, or not attended |
 | Notifications | `/customer/notifications` | Messages about the member's meal access |
 | Settings | `/customer/settings` | Update profile details and profile photo |
 
@@ -42,7 +45,8 @@ Members sign in to their own area:
 |---|---|---|
 | Admin | `admin@trackers.com` | `admin123` |
 | Scanner staff | `scanner.demo@kamuta.example` | `scanner123` |
-| Member | `amara.n` | `customer123` |
+| Member | `amara.n@example.org` | `customer123` |
+| New member (must set a password) | `eric.h@example.org` | `Welcome123` |
 
 Sign in at `/login`.
 
@@ -52,7 +56,7 @@ Sign in at `/login`.
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [`qrcode`](https://www.npmjs.com/package/qrcode) to generate meal-pass QR codes
 - [`jsqr`](https://www.npmjs.com/package/jsqr) to read QR codes from the camera
-- [`read-excel-file`](https://www.npmjs.com/package/read-excel-file) to import member lists
+- [`read-excel-file`](https://www.npmjs.com/package/read-excel-file) to import member lists, [`write-excel-file`](https://www.npmjs.com/package/write-excel-file) to export reports
 - [Oxlint](https://oxc.rs) for linting
 - [Vitest](https://vitest.dev) for tests
 
@@ -87,6 +91,20 @@ src/
   hooks/            Shared React hooks
 public/             Static files
 ```
+
+## Connecting the backend
+
+Pages never touch `localStorage` directly; they call the functions in `src/services/`. To connect the backend, replace these functions with API calls (`src/services/api.js` is ready; set `VITE_API_URL`):
+
+| File | What to move to the backend |
+|---|---|
+| `members.js` | Member records: `getMembers`, `saveMembers`, `updateMember`, `removeMember` |
+| `memberImport.js` | `createAccounts`: create the accounts, store hashed temporary passwords (valid 7 days) and send the login emails |
+| `customerAuth.js` | Member sign-in, temporary-password expiry and `setCustomerPassword` (the demo keeps only a salted hash in the browser) |
+| `mealScans.js` | `checkMealPass` must run on the server so two scanners cannot approve the same meal; `getScanLog` / `saveScanLog` become the attendance records |
+| `mealAccess.js` | `getMealTimes` / `saveMealTimes` |
+
+The rules themselves (`mealAccess.js`, `mealScans.js`, `memberImport.js`, `attendanceReport.js`) are pure functions with tests in `src/services/__tests__/`; they describe what the backend must do.
 
 ## Roadmap
 
