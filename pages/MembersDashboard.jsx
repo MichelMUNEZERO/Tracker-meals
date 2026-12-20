@@ -58,13 +58,17 @@ function MembersDashboard() {
   function saveMember(event) {
     event.preventDefault()
     const accessDays = Number(draft.accessDays)
+    const name = draft.name.trim().replace(/\s+/g, ' ')
     const email = draft.email.trim().toLowerCase()
+    if (!name) return setDialogError('Enter the member’s full name.')
+    if (!email) return setDialogError('Enter the member’s email address.')
+    if (!draft.accessStart) return setDialogError('Choose the date access starts.')
     if (!Number.isSafeInteger(accessDays) || accessDays < 1 || accessDays > 366) return setDialogError('Enter between 1 and 366 days of access.')
     if (members.some((member) => member.id !== draft.id && member.email.toLowerCase() === email)) return setDialogError('Another member already uses this email address.')
     const regNumber = (draft.regNumber ?? '').trim()
     if (regNumber && members.some((member) => member.id !== draft.id && (member.regNumber ?? '').toLowerCase() === regNumber.toLowerCase())) return setDialogError('Another member already has this registration number.')
 
-    const updated = { ...members.find((member) => member.id === draft.id), name: draft.name.trim().replace(/\s+/g, ' '), email, phone: (draft.phone ?? '').trim(), regNumber, packageId: draft.packageId, accessStart: draft.accessStart, accessDays, accountStatus: draft.accountStatus }
+    const updated = { ...members.find((member) => member.id === draft.id), name, email, phone: (draft.phone ?? '').trim(), regNumber, packageId: draft.packageId, accessStart: draft.accessStart, accessDays, accountStatus: draft.accountStatus }
     persist(members.map((member) => (member.id === updated.id ? updated : member)), `${updated.name}'s details were saved.`)
   }
 
