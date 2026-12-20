@@ -20,6 +20,9 @@ function QRScanner({ onScan }) {
   const frameRef = useRef(0)
   const lastCodeRef = useRef({ text: '', at: 0 })
   const onScanRef = useRef(onScan)
+  // Counts camera starts. Stopping (or leaving the page) bumps it, so a start
+  // that finishes afterwards knows it was cancelled and turns its camera off.
+  const startIdRef = useRef(0)
   const [state, setState] = useState('idle')
   const [error, setError] = useState('')
 
@@ -28,6 +31,7 @@ function QRScanner({ onScan }) {
   }, [onScan])
 
   function stopCamera() {
+    startIdRef.current += 1
     cancelAnimationFrame(frameRef.current)
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
@@ -45,15 +49,23 @@ function QRScanner({ onScan }) {
     }
 
     setState('starting')
+    const startId = startIdRef.current + 1
+    startIdRef.current = startId
+    const isCancelled = () => startIdRef.current !== startId
     try {
       const [{ default: jsQR }, stream] = await Promise.all([
         import('jsqr'),
         navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }),
       ])
+      if (isCancelled()) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
       streamRef.current = stream
       const video = videoRef.current
       video.srcObject = stream
       await video.play()
+      if (isCancelled()) return
       setState('running')
 
       const canvas = canvasRef.current
@@ -76,6 +88,7 @@ function QRScanner({ onScan }) {
       }
       frameRef.current = requestAnimationFrame(readFrame)
     } catch (cameraError) {
+      if (isCancelled()) return
       stopCamera()
       setError(cameraErrorMessage(cameraError))
       setState('error')
