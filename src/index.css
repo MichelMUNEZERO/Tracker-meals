@@ -160,6 +160,10 @@
 
 .workspace-sidebar {
   box-sizing: border-box;
+  /* On short screens the menu is taller than the window: scroll it, so the
+     profile at the bottom can still be reached. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition: width 200ms ease, padding 200ms ease;
 }
 

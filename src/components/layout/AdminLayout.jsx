@@ -43,8 +43,8 @@ function AdminLayout({ title, note, profile: profileOverride, children }) {
           </div>
         )}
         <a className={`${note ? 'mt-5' : 'mt-auto'} flex items-center gap-3 border-t border-border pt-5 text-left no-underline`} href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span className="min-w-0"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-xs text-muted">@{profile.username}</small></span>
+          {profile.avatar ? <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span className="min-w-0"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block truncate text-xs text-muted">@{profile.username}</small></span>
         </a>
       </aside>
 
