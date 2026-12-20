@@ -206,8 +206,9 @@ function CustomerSettingsDashboard() {
               <h2 className="m-0 text-[14px] font-semibold" id="customer-password-heading">Password &amp; security</h2>
               <p className="mb-0 mt-1.5 text-xs text-muted">Keep your account credentials secure.</p>
             </div>
-            <div className="mt-4 rounded-md border border-danger-border bg-danger-soft px-3.5 py-3 text-xs leading-[1.7] text-danger" role="status">
-              Password updates aren’t available in this preview because customer sign-in isn’t connected to an authentication service. No password is collected or stored here. Connect a secure authentication backend to enable password changes.
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="m-0 text-xs leading-[1.7] text-muted">Choose a new password of at least 8 characters, with letters and numbers.</p>
+              <a className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-white px-3 text-xs font-semibold text-forest no-underline transition hover:bg-background" href="/set-password"><Icon name="lock" size={14} />Change password</a>
             </div>
           </section>
 
