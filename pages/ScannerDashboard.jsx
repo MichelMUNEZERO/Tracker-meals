@@ -18,10 +18,11 @@ function ScannerDashboard() {
   const [lastCheck, setLastCheck] = useState(null)
   const [manualCode, setManualCode] = useState('')
   const [saveError, setSaveError] = useState('')
-  const [today, setToday] = useState(() => localDateKey(new Date()))
   const [now, setNow] = useState(() => new Date())
+  const today = localDateKey(now)
 
-  // Keep "now serving" current while the scanner stays open.
+  // Keep "now serving" and today's list current while the scanner stays open,
+  // also past midnight.
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000)
     return () => clearInterval(timer)
@@ -47,7 +48,6 @@ function ScannerDashboard() {
       setSaveError('This scan could not be saved on this device. Check the browser storage and try again.')
     }
     setScanLog(nextLog)
-    setToday(localDateKey(now))
     setNow(now)
     setLastCheck(check)
     navigator.vibrate?.(check.result === 'served' ? 120 : [80, 60, 80])
