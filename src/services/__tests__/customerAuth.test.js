@@ -41,6 +41,15 @@ describe('member sign-in', () => {
     expect(result.message).toMatch(/expired/)
   })
 
+  it('signs out a member who is suspended after signing in', async () => {
+    expect((await signInCustomer('amara.n@example.org', 'customer123', true)).ok).toBe(true)
+    expect(isCustomerAuthenticated()).toBe(true)
+
+    updateMember('MT-2048', { accountStatus: 'Suspended' })
+    expect(isCustomerAuthenticated()).toBe(false)
+    expect(localStorage.getItem('kamuta.customer.session')).toBeNull()
+  })
+
   it('checks new passwords', () => {
     expect(validateNewPassword('short1', 'short1')).toMatch(/8/)
     expect(validateNewPassword('lettersonly', 'lettersonly')).toMatch(/numbers/)

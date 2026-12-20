@@ -72,9 +72,13 @@ export async function signInCustomer(username, password, rememberMe) {
   return { ok: true, mustChangePassword }
 }
 
+// A member removed or suspended by an admin is signed out at their next page.
 export function isCustomerAuthenticated() {
   const session = readSession()
-  return Boolean(session && findMemberById(getMembers(), session.memberId))
+  const member = session ? findMemberById(getMembers(), session.memberId) : null
+  if (member && member.accountStatus !== 'Suspended') return true
+  if (session) signOutCustomer()
+  return false
 }
 
 export function customerMustChangePassword() {
