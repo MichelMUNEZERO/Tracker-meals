@@ -160,11 +160,34 @@
 
 .workspace-sidebar {
   box-sizing: border-box;
-  /* On short screens the menu is taller than the window: scroll it, so the
-     profile at the bottom can still be reached. */
+  /* Last resort on very short windows: scroll the whole sidebar. */
   overflow-y: auto;
   overscroll-behavior: contain;
   transition: width 200ms ease, padding 200ms ease;
+}
+
+/* Keep the profile at the bottom of the sidebar in view: when the window is
+   not tall enough, only the menu links scroll. */
+.workspace-sidebar > * {
+  flex-shrink: 0;
+}
+
+.workspace-sidebar > nav {
+  flex-shrink: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* On short screens (most laptops) the help card makes way for the menu. */
+@media (max-height: 1000px) {
+  .workspace-sidebar > .sidebar-note {
+    display: none;
+  }
+
+  .workspace-sidebar > .sidebar-note + * {
+    margin-top: auto;
+  }
 }
 
 .sidebar-collapse-toggle {
