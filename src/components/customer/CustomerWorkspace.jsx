@@ -39,7 +39,7 @@ function CustomerWorkspace({ currentPage, children }) {
             )
           })}
         </nav>
-        <div className="mt-auto rounded-lg bg-background p-4">
+        <div className="sidebar-note mt-auto rounded-lg bg-background p-4">
           <span className="text-xs font-bold tracking-[1px] text-forest">NEED A HAND?</span>
           <p className="mb-3 mt-2 text-[13px] leading-[1.6] text-muted">Have a question about your meal access?</p>
           <a className="text-xs font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
@@ -63,6 +63,10 @@ function CustomerWorkspace({ currentPage, children }) {
           <a aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative ml-auto grid size-9 place-items-center rounded-md border border-border bg-white text-muted no-underline transition hover:bg-background hover:text-forest" href="/customer/notifications">
             <Icon name="bell" size={17} />
             {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-accent-dark px-1 text-xs font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+          </a>
+          {/* The sidebar, with the profile, is hidden below large screens. */}
+          <a aria-label={`${profile.name}, open settings`} className="ml-3 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-background text-xs font-bold text-forest no-underline lg:hidden" href="/customer/settings">
+            {profile.avatar ? <img alt="" className="size-full object-cover" src={profile.avatar} /> : getInitials(profile.name)}
           </a>
         </header>
 

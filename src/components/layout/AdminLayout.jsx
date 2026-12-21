@@ -36,15 +36,15 @@ function AdminLayout({ title, note, profile: profileOverride, children }) {
           })}
         </nav>
         {note && (
-          <div className={`mt-auto rounded-lg p-4 ${isDanger ? 'bg-danger-soft' : 'bg-background'}`}>
+          <div className={`sidebar-note mt-auto rounded-lg p-4 ${isDanger ? 'bg-danger-soft' : 'bg-background'}`}>
             <span className={`text-xs font-bold tracking-[1px] ${isDanger ? 'text-danger' : 'text-forest'}`}>{note.title}</span>
             <p className={`mb-0 mt-2 text-[13px] leading-[1.6] ${isDanger ? 'text-danger' : 'text-muted'}`}>{note.text}</p>
             {note.link && <a className="mt-3 inline-block text-xs font-semibold text-forest no-underline hover:text-forest-dark" href={note.link.href}>{note.link.label}</a>}
           </div>
         )}
         <a className={`${note ? 'mt-5' : 'mt-auto'} flex items-center gap-3 border-t border-border pt-5 text-left no-underline`} href="/settings">
-          {profile.avatar ? <img alt="" className="size-9 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
-          <span className="min-w-0"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block text-xs text-muted">@{profile.username}</small></span>
+          {profile.avatar ? <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={profile.avatar} /> : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getProfileInitials(profile.displayName)}</span>}
+          <span className="min-w-0"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.displayName}</strong><small className="mt-1 block truncate text-xs text-muted">@{profile.username}</small></span>
         </a>
       </aside>
 
@@ -59,6 +59,10 @@ function AdminLayout({ title, note, profile: profileOverride, children }) {
             <span className="hidden text-xs text-muted sm:inline">{todayLabel}</span>
             <a aria-current={currentPath === '/notifications' ? 'page' : undefined} aria-label="Notifications" className="grid size-9 place-items-center rounded-md border border-border bg-white text-muted no-underline transition hover:bg-background" href="/notifications">
               <Icon name="bell" size={17} />
+            </a>
+            {/* The sidebar, with the profile, is hidden below large screens. */}
+            <a aria-label={`${profile.displayName}, open settings`} className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-background text-xs font-bold text-forest no-underline lg:hidden" href="/settings">
+              {profile.avatar ? <img alt="" className="size-full object-cover" src={profile.avatar} /> : getProfileInitials(profile.displayName)}
             </a>
           </div>
         </header>

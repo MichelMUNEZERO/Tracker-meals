@@ -63,7 +63,7 @@ function LoginPage() {
     }
 
     // Scanner staff can only use the meal scanner, so always send them there.
-    if (signInScanner(username, password, rememberMe)) {
+    if (await signInScanner(username, password, rememberMe)) {
       setIsSigningIn(true)
       window.location.assign('/scanner')
       return
