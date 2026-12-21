@@ -1,15 +1,17 @@
 import Brand from '../common/Brand'
 import Icon from '../common/Icon'
 import { getProfileInitials } from '../../services/adminProfile'
-import { scannerProfile, signOutScanner } from '../../services/scannerAuth'
+import { getScannerProfile, signOutScanner } from '../../services/scannerAuth'
 import SidebarCollapseToggle from './SidebarCollapseToggle'
 import WorkspaceMobileMenu from './WorkspaceMobileMenu'
 import { isCurrentLink } from './isCurrentLink'
 
-// Scanner staff can only use the meal scanner, so their menu has just that page.
+// Scanner staff can only use the meal scanner, so their menu has just that
+// page, today's list and their own account settings.
 const scannerNavigation = [
   { label: 'Meal scanner', icon: 'scanner', href: '/scanner' },
   { label: 'Today’s scans', icon: 'activity', href: '/scanner#todays-scans' },
+  { label: 'Settings', icon: 'settings', href: '/scanner#settings' },
 ]
 
 const todayLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
@@ -23,6 +25,8 @@ function signOut() {
 // with only the scanner in it and a way to sign out.
 // `note` is the small help card at the bottom of the sidebar: { title, text }.
 function ScannerLayout({ title, note, children }) {
+  // Read on every render so a name or photo saved on Settings shows at once.
+  const profile = getScannerProfile()
   return (
     <div className="min-h-screen bg-background text-ink">
       <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-white px-5 py-6 lg:flex">
@@ -41,15 +45,17 @@ function ScannerLayout({ title, note, children }) {
           })}
         </nav>
         {note && (
-          <div className="mt-auto rounded-lg bg-background p-4">
+          <div className="sidebar-note mt-auto rounded-lg bg-background p-4">
             <span className="text-xs font-bold tracking-[1px] text-forest">{note.title}</span>
             <p className="mb-0 mt-2 text-[13px] leading-[1.6] text-muted">{note.text}</p>
           </div>
         )}
         <footer className={`${note ? 'mt-5' : 'mt-auto'} flex items-center gap-3 border-t border-border pt-5`}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getProfileInitials(scannerProfile.name)}</span>
+          {profile.avatar
+            ? <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={profile.avatar} />
+            : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getProfileInitials(profile.name)}</span>}
           <span className="sidebar-footer-text min-w-0 flex-1">
-            <strong className="block truncate text-[13px] font-semibold text-ink">{scannerProfile.name}</strong>
+            <strong className="block truncate text-[13px] font-semibold text-ink">{profile.name}</strong>
             <small className="mt-1 block truncate text-xs text-muted">Scanner staff</small>
           </span>
           <button aria-label="Sign out" className="grid size-9 shrink-0 place-items-center rounded-md text-muted transition hover:bg-danger-soft hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger" onClick={signOut} title="Sign out" type="button">
