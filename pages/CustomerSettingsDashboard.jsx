@@ -107,7 +107,7 @@ function CustomerSettingsDashboard() {
 
   return (
     <div className="min-h-screen bg-background text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col overflow-y-auto overscroll-contain border-r border-border bg-white px-5 py-6 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-white px-5 py-6 lg:flex">
         <Brand />
         <div className="mb-3 mt-10 px-3 text-xs font-bold tracking-[1.4px] text-muted">MY ACCOUNT</div>
         <nav aria-label="Customer navigation" className="space-y-1">
