@@ -2,15 +2,17 @@ import Brand from '../common/Brand'
 import Icon from '../common/Icon'
 import { getProfileInitials } from '../../services/adminProfile'
 import { getScannerProfile, signOutScanner } from '../../services/scannerAuth'
+import { getScannerUnreadNotificationCount } from '../../services/scannerNotifications'
 import SidebarCollapseToggle from './SidebarCollapseToggle'
 import WorkspaceMobileMenu from './WorkspaceMobileMenu'
 import { isCurrentLink } from './isCurrentLink'
 
 // Scanner staff can only use the meal scanner, so their menu has just that
-// page, today's list and their own account settings.
+// page, today's list, their notifications and their own account settings.
 const scannerNavigation = [
   { label: 'Meal scanner', icon: 'scanner', href: '/scanner' },
   { label: 'Today’s scans', icon: 'activity', href: '/scanner#todays-scans' },
+  { label: 'Notifications', icon: 'notifications', href: '/scanner#notifications' },
   { label: 'Settings', icon: 'settings', href: '/scanner#settings' },
 ]
 
@@ -27,6 +29,7 @@ function signOut() {
 function ScannerLayout({ title, note, children }) {
   // Read on every render so a name or photo saved on Settings shows at once.
   const profile = getScannerProfile()
+  const unreadCount = getScannerUnreadNotificationCount()
   return (
     <div className="min-h-screen bg-background text-ink">
       <aside className="workspace-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-white px-5 py-6 lg:flex">
@@ -72,6 +75,10 @@ function ScannerLayout({ title, note, children }) {
           </div>
           <div className="ml-auto flex items-center gap-3 md:gap-5">
             <span className="hidden text-xs text-muted sm:inline">{todayLabel}</span>
+            <a aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative grid size-9 place-items-center rounded-md border border-border bg-white text-muted no-underline transition hover:bg-background hover:text-forest" href="/scanner#notifications">
+              <Icon name="bell" size={17} />
+              {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-accent-dark px-1 text-xs font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+            </a>
             {/* The sidebar has the sign-out button on large screens. */}
             <button className="inline-flex h-9 items-center gap-1.5 rounded-md border border-danger-border px-3 text-xs font-semibold text-danger transition hover:bg-danger-soft lg:hidden" onClick={signOut} type="button">
               <Icon name="logout" size={15} />Sign out
