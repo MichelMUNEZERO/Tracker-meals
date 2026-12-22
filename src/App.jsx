@@ -36,6 +36,7 @@ const adminPages = {
 const ScannerDashboard = lazy(() => import('../pages/ScannerDashboard'))
 const TodaysScansDashboard = lazy(() => import('../pages/TodaysScansDashboard'))
 const ScannerSettingsDashboard = lazy(() => import('../pages/ScannerSettingsDashboard'))
+const ScannerNotificationsDashboard = lazy(() => import('../pages/ScannerNotificationsDashboard'))
 
 function Page({ path, hash }) {
   const AdminPage = adminPages[path]
@@ -44,6 +45,8 @@ function Page({ path, hash }) {
   if (path === '/scanner') {
     // Settings edit the scanner's own account; admins use /settings instead.
     if (hash === '#settings') return <ProtectedRoute role="scanner"><ScannerSettingsDashboard /></ProtectedRoute>
+    // Scanner staff updates; admins have their own /notifications page.
+    if (hash === '#notifications') return <ProtectedRoute role="scanner"><ScannerNotificationsDashboard /></ProtectedRoute>
     const ScannerPage = hash === '#todays-scans' ? TodaysScansDashboard : ScannerDashboard
     return <ProtectedRoute role={['admin', 'scanner']}><ScannerPage /></ProtectedRoute>
   }
@@ -62,7 +65,7 @@ function App() {
   // Treat "/members/" the same as "/members".
   const path = window.location.pathname.replace(/(.)\/+$/, '$1')
 
-  // /scanner#todays-scans and /scanner#settings are their own pages. Moving
+  // /scanner#todays-scans, /scanner#notifications and /scanner#settings are their own pages. Moving
   // between them only changes the #part, which does not reload the page, so watch for that.
   const [hash, setHash] = useState(window.location.hash)
   useEffect(() => {
