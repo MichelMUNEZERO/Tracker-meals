@@ -44,13 +44,15 @@ function CustomerWorkspace({ currentPage, children }) {
           <p className="mb-3 mt-2 text-[13px] leading-[1.6] text-muted">Have a question about your meal access?</p>
           <a className="text-xs font-semibold text-forest no-underline hover:text-forest-dark" href="mailto:support@kamuta.example">Contact support →</a>
         </div>
-        <div className="mt-5 flex items-center gap-3 border-t border-border pt-5">
+        <footer className="mt-5 flex items-center gap-3 border-t border-border pt-5">
           {profile.avatar
             ? <img alt="" className="size-9 shrink-0 rounded-full object-cover" src={profile.avatar} />
             : <span className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-xs font-bold text-forest">{getInitials(profile.name)}</span>}
-          <span className="min-w-0"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.name}</strong><small className="mt-1 block truncate text-xs text-muted">{profile.email}</small></span>
-        </div>
-        <button className="mt-3 inline-flex h-9 items-center gap-2 rounded-md px-3 text-xs font-semibold text-muted transition hover:bg-background hover:text-danger" onClick={() => { signOutCustomer(); window.location.assign('/login') }} type="button"><Icon name="logout" size={16} />Sign out</button>
+          <span className="sidebar-footer-text min-w-0 flex-1"><strong className="block truncate text-[13px] font-semibold text-ink">{profile.name}</strong><small className="mt-1 block truncate text-xs text-muted">{profile.email}</small></span>
+          <button aria-label="Sign out" className="grid size-9 shrink-0 place-items-center rounded-md text-muted transition hover:bg-danger-soft hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger" onClick={() => { signOutCustomer(); window.location.assign('/login') }} title="Sign out" type="button">
+            <Icon name="logout" size={18} />
+          </button>
+        </footer>
       </aside>
 
       <div className="workspace-content lg:pl-[248px]">
