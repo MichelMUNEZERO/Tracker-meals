@@ -277,9 +277,12 @@
   display: none;
 }
 
+/* The help card (which pushed the footer down) is hidden when collapsed,
+   so pin the footer to the bottom itself. */
 .workspace-sidebar:has(> .sidebar-collapse-toggle[aria-pressed="true"]) > footer {
   flex-direction: column;
   width: 100%;
+  margin-top: auto;
 }
 
 .workspace-sidebar:has(> .sidebar-collapse-toggle[aria-pressed="true"]) > footer .sidebar-footer-text {
