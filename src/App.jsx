@@ -24,6 +24,7 @@ const adminPages = {
   '/imports': lazy(() => import('../pages/MemberImportDashboard')),
   '/activity': lazy(() => import('../pages/MealActivityDashboard')),
   '/members': lazy(() => import('../pages/MembersDashboard')),
+  '/orders': lazy(() => import('../pages/OrdersDashboard')),
   '/notifications': lazy(() => import('../pages/NotificationsDashboard')),
   '/programs': lazy(() => import('../pages/ProgramsDashboard')),
   '/reports': lazy(() => import('../pages/ReportsDashboard')),
