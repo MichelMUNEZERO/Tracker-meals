@@ -9,6 +9,7 @@ import { buildAttendanceReport } from '../src/services/attendanceReport'
 import { addDays, datesBetween, formatDate, formatMealWindow, getMealTimes, localDateKey, mealAt, mealPackages, mealTypes, memberStatus } from '../src/services/mealAccess'
 import { getScanLog, rejectedResults, scanResults } from '../src/services/mealScans'
 import { getMembers } from '../src/services/members'
+import { advanceDue, amountDueNow, formatMoney, getOrders, orderBalance, paymentNote, paymentTerms } from '../src/services/orders'
 
 function greeting(date) {
   const hour = date.getHours()
@@ -46,6 +47,7 @@ function WeekChart({ days }) {
 
 function AdminDashboard() {
   const [members] = useState(getMembers)
+  const [orders] = useState(getOrders)
   const [scanLog, setScanLog] = useState(getScanLog)
   const [now] = useState(() => new Date())
   const today = localDateKey(now)
@@ -79,6 +81,15 @@ function AdminDashboard() {
     .filter((reason) => reason.count > 0)
   const recentScans = todaysScans.slice(-6).reverse()
 
+  const liveOrders = orders.filter((order) => order.status !== 'Cancelled')
+  const upcomingOrders = liveOrders
+    .filter((order) => order.status !== 'Delivered' && order.eventDate >= today)
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+    .slice(0, 4)
+  const ordersOutstanding = liveOrders.reduce((sum, order) => sum + orderBalance(order), 0)
+  const ordersDueNow = liveOrders.reduce((sum, order) => sum + amountDueNow(order), 0)
+  const advancesWaiting = liveOrders.filter((order) => advanceDue(order) > 0).length
+
   return (
     <AdminLayout title="Overview" note={{ title: 'NEED A HAND?', text: 'Our team is here to help keep your meal service running smoothly.', link: { href: 'mailto:support@kamuta.example', label: 'Contact support →' } }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10" id="overview">
@@ -91,6 +102,7 @@ function AdminDashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <a className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-white px-3.5 text-[13px] font-semibold text-forest no-underline transition hover:bg-background" href="/orders"><Icon name="orders" size={15} />Orders</a>
             <a className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-white px-3.5 text-[13px] font-semibold text-forest no-underline transition hover:bg-background" href="/imports"><Icon name="bulkImport" size={15} />Import members</a>
             <a className="inline-flex h-10 items-center gap-2 rounded-md bg-forest px-3.5 text-[13px] font-semibold text-white no-underline transition hover:bg-forest-dark" href="/scanner"><Icon name="scanner" size={15} />Open scanner</a>
           </div>
@@ -153,6 +165,33 @@ function AdminDashboard() {
                 </ul>
               ) : <p className="mb-0 mt-2 text-xs text-muted">No scans have been rejected today.</p>}
             </article>
+          </div>
+        </section>
+
+        <section aria-label="Orders and payments" className="mt-5 rounded-lg border border-border bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
+            <div><h2 className="m-0 text-[14px] font-semibold">Business orders</h2><p className="mb-0 mt-1 text-xs text-muted">Upcoming deliveries and money still to collect</p></div>
+            <a className="inline-flex items-center gap-1 text-xs font-semibold text-forest no-underline hover:text-forest-dark" href="/orders">All orders <Icon name="chevron" size={13} /></a>
+          </div>
+          <div className="grid gap-0 md:grid-cols-[240px_minmax(0,1fr)]">
+            <div className="grid grid-cols-3 gap-3 border-b border-border p-4 md:grid-cols-1 md:border-b-0 md:border-r md:p-5">
+              <div><span className="block text-xs text-muted">Due now</span><strong className={`mt-1 block text-[17px] font-semibold tabular-nums ${ordersDueNow > 0 ? 'text-danger' : ''}`}>{formatMoney(ordersDueNow)}</strong></div>
+              <div><span className="block text-xs text-muted">Outstanding</span><strong className="mt-1 block text-[17px] font-semibold tabular-nums">{formatMoney(ordersOutstanding)}</strong></div>
+              <div><span className="block text-xs text-muted">Advances waiting</span><strong className="mt-1 block text-[17px] font-semibold">{advancesWaiting}</strong></div>
+            </div>
+            {upcomingOrders.length ? (
+              <ul className="m-0 list-none divide-y divide-border p-0">
+                {upcomingOrders.map((order) => {
+                  const note = paymentNote(order, today)
+                  return (
+                    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-xs md:px-5" key={order.id}>
+                      <span className="min-w-0"><strong className="block font-semibold text-ink">{order.client}</strong><span className="text-muted">{order.eventName} · {paymentTerms[order.paymentTerms].label}</span></span>
+                      <span className="text-right"><span className="block font-medium text-ink">{order.eventDate === today ? 'Today' : formatDate(order.eventDate, { weekday: 'short', day: 'numeric', month: 'short' })}</span><StatusBadge label={note.text} tone={note.tone} /></span>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : <p className="m-0 px-5 py-8 text-center text-xs text-muted">No upcoming orders. <a className="font-semibold text-forest no-underline" href="/orders">Add an order →</a></p>}
           </div>
         </section>
 
