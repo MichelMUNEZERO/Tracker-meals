@@ -30,7 +30,7 @@ function AdminLayout({ title, note, profile: profileOverride, children }) {
             return (
               <a key={item.href} aria-current={isCurrent ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition ${isCurrent ? 'bg-background text-forest' : 'text-muted hover:bg-background hover:text-forest'}`} href={item.href}>
                 <Icon name={item.icon} size={18} />{item.label}
-                {isCurrent && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
+                {isCurrent && <span className="ml-auto size-1.5 rounded-full bg-accent" />}
               </a>
             )
           })}
