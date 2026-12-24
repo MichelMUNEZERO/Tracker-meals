@@ -61,7 +61,7 @@ const initialNotifications = [
   },
 ]
 
-const readNotificationsStorageKey = 'mytrack.notifications.read'
+const readNotificationsStorageKey = 'gatherly.notifications.read'
 
 function getInitialNotifications() {
   const readIds = readStoredJson(readNotificationsStorageKey, isStringArray)
@@ -138,7 +138,7 @@ function NotificationsDashboard() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <h3 className="m-0 text-[13px] font-semibold text-ink">{notification.title}</h3>
-                      {notification.unread && <span aria-label="Unread" className="size-1.5 rounded-full bg-accent-dark" />}
+                      {notification.unread && <span aria-label="Unread" className="size-1.5 rounded-full bg-accent" />}
                     </div>
                     <p className="mb-0 mt-1.5 text-xs leading-[1.7] text-muted">{notification.message}</p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -165,7 +165,7 @@ function NotificationsDashboard() {
           )}
         </section>
 
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Notifications</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Notifications</footer>
       </main>
     </AdminLayout>
   )
