@@ -10,7 +10,7 @@ const events = ['Community Lunch', 'Family Support', 'School Meals', 'Emergency 
 
 const initialUsers = [
   { id: 'USR-001', name: 'Jordan Mutesi', email: 'admin@trackers.com', role: 'Admin', events, mealTypes },
-  { id: 'USR-002', name: 'Alexis Uwimana', email: 'scanner.demo@kamuta.example', role: 'Scanner', events: ['Community Lunch', 'School Meals'], mealTypes: ['Breakfast', 'Lunch'] },
+  { id: 'USR-002', name: 'Alexis Uwimana', email: 'scanner.demo@gatherly.example', role: 'Scanner', events: ['Community Lunch', 'School Meals'], mealTypes: ['Breakfast', 'Lunch'] },
   { id: 'USR-003', name: 'Amara Niyonzima', email: 'amara.n@example.org', role: 'Customer', events: ['Community Lunch'], mealTypes: ['Lunch'] },
 ]
 
@@ -126,7 +126,7 @@ function UsersDashboard() {
             Changes are not saved to a server
           </div>
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · User management</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · User management</footer>
       </main>
 
       {draft && (
