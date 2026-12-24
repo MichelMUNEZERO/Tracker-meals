@@ -104,7 +104,7 @@ function QRScanner({ onScan }) {
 
   return (
     <div>
-      <div className="relative grid aspect-[4/3] max-h-[420px] w-full place-items-center overflow-hidden rounded-lg bg-[#17212b] text-white">
+      <div className="relative grid aspect-[4/3] max-h-[420px] w-full place-items-center overflow-hidden rounded-lg bg-[#0a1733] text-white">
         <video aria-label="Camera preview" className={`size-full object-cover ${isActive ? '' : 'hidden'}`} muted playsInline ref={videoRef} />
         <canvas className="hidden" ref={canvasRef} />
         {state === 'running' && <span aria-hidden="true" className="pointer-events-none absolute inset-[18%] rounded-xl border-2 border-white/80 shadow-[0_0_0_9999px_rgb(0_0_0/35%)]" />}
