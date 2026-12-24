@@ -28,7 +28,7 @@ function WeekChart({ days }) {
             <div className="flex w-full max-w-[44px] flex-col-reverse overflow-hidden rounded-t-md" style={{ height: `${(day.total / max) * 150}px` }}>
               <span className="bg-forest" style={{ flexGrow: day.meals.Breakfast }} />
               <span className="bg-accent" style={{ flexGrow: day.meals.Lunch }} />
-              <span className="bg-primary/40" style={{ flexGrow: day.meals.Dinner }} />
+              <span className="bg-brand-blue" style={{ flexGrow: day.meals.Dinner }} />
             </div>
           </div>
         ))}
@@ -39,7 +39,7 @@ function WeekChart({ days }) {
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
         <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm bg-forest" />Breakfast</span>
         <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm bg-accent" />Lunch</span>
-        <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm bg-primary/40" />Dinner</span>
+        <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm bg-brand-blue" />Dinner</span>
       </div>
     </div>
   )
@@ -91,7 +91,7 @@ function AdminDashboard() {
   const advancesWaiting = liveOrders.filter((order) => advanceDue(order) > 0).length
 
   return (
-    <AdminLayout title="Overview" note={{ title: 'NEED A HAND?', text: 'Our team is here to help keep your meal service running smoothly.', link: { href: 'mailto:support@kamuta.example', label: 'Contact support →' } }}>
+    <AdminLayout title="Overview" note={{ title: 'NEED A HAND?', text: 'Our team is here to help keep your meal service running smoothly.', link: { href: 'mailto:support@gatherly.example', label: 'Contact support →' } }}>
       <main className="w-full px-5 pb-10 pt-7 md:px-8 md:pt-9 2xl:px-10" id="overview">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -202,7 +202,7 @@ function AdminDashboard() {
           </div>
           <ScanHistory emptyMessage="No passes have been scanned today." scans={recentScans} />
         </section>
-        <footer className="flex flex-wrap justify-between gap-2 py-5 text-xs text-muted"><span>© 2026 Kamuta Ltd · Meal service administration</span><span>Frontend preview: data is saved in this browser until the backend is connected.</span></footer>
+        <footer className="flex flex-wrap justify-between gap-2 py-5 text-xs text-muted"><span>© 2026 Gatherly Event · Meal service administration</span><span>Frontend preview: data is saved in this browser until the backend is connected.</span></footer>
       </main>
     </AdminLayout>
   )
