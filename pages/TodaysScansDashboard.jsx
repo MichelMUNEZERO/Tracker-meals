@@ -97,7 +97,7 @@ function TodaysScansDashboard() {
             <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
           )}
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Scanner workspace</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Scanner workspace</footer>
       </main>
     </Layout>
   )
