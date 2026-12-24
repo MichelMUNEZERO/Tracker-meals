@@ -3,7 +3,7 @@ import { isPlainObject, readStoredJson } from './storage'
 
 // The signed-in member's display name and photo. The email address is their
 // username, so it comes from the member record and is not changed here.
-const profileStorageKey = 'kamuta.customer.profiles'
+const profileStorageKey = 'gatherly.customer.profiles'
 
 function getSavedProfiles() {
   return readStoredJson(profileStorageKey, isPlainObject) ?? {}
