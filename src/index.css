@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #2c3e50;
-  --color-primary-dark: #243447;
-  --color-accent: #e74c3c;
-  --color-accent-dark: #c0392b;
+  /* Sampled from the Gatherly Event logo: navy wordmark, blue "G",
+     orange ticket and amber swoosh. Neutrals are tints of the navy.
+     Orange is too light for white text, so pair it with text-primary. */
+  --color-primary: #002d73;
+  --color-primary-dark: #001b60;
+  --color-brand-blue: #0273f7;
+  --color-accent: #fe8801;
+  --color-accent-dark: #e67600;
+  --color-amber: #ff9d02;
   --color-surface: #ffffff;
-  --color-background: #f8f9fa;
-  --color-border: #dee2e6;
-  --color-ink: #333333;
-  --color-muted: #666666;
-  --color-forest: #2c3e50;
-  --color-forest-dark: #243447;
-  --color-mint: #f8f9fa;
-  --color-peach: #e74c3c;
+  --color-background: #f3f7fd;
+  --color-border: #d8e2f0;
+  --color-ink: #14213d;
+  --color-muted: #55627a;
+  --color-forest: #002d73;
+  --color-forest-dark: #001b60;
+  --color-mint: #f3f7fd;
+  --color-peach: #fe8801;
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
   --color-danger-border: #f5c6cb;
@@ -35,7 +40,7 @@
   a:focus-visible,
   button:focus-visible,
   input:focus-visible {
-    @apply outline-2 outline-offset-4 outline-peach;
+    @apply outline-2 outline-offset-4 outline-brand-blue;
   }
 }
 
@@ -60,7 +65,7 @@
     display: grid;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     background: #fff;
   }
@@ -72,7 +77,7 @@
     gap: 10px;
     min-width: 0;
     border: 0;
-    border-bottom: 1px solid #dee2e6;
+    border-bottom: 1px solid var(--color-border);
     padding: 10px 12px;
     overflow-wrap: anywhere;
     text-align: left;
@@ -83,7 +88,7 @@
   }
 
   .responsive-table tbody td::before {
-    color: #666666;
+    color: var(--color-muted);
     content: attr(data-label);
     font-size: 9px;
     font-weight: 700;
@@ -131,7 +136,7 @@
   .attendance-register-mobile-table th,
   .attendance-register-mobile-table td {
     overflow-wrap: anywhere;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--color-border);
     padding: 8px 4px;
     font-size: 9px;
   }
@@ -197,10 +202,10 @@
   flex: 0 0 auto;
   align-self: flex-end;
   margin: 20px 0 0;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   background: #fff;
-  color: #2c3e50;
+  color: var(--color-primary);
   cursor: pointer;
   padding: 0;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -221,8 +226,8 @@
 }
 
 .sidebar-collapse-toggle:hover {
-  border-color: #dee2e6;
-  background: #f8f9fa;
+  border-color: var(--color-border);
+  background: var(--color-background);
 }
 
 .workspace-sidebar:has(> .sidebar-collapse-toggle[aria-pressed="true"]) {
