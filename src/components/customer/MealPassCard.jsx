@@ -13,7 +13,7 @@ function MealPassCard({ member, description = 'Show this QR code when you collec
   useEffect(() => {
     let active = true
     import('qrcode')
-      .then(({ default: QRCode }) => QRCode.toDataURL(member.id, { errorCorrectionLevel: 'H', margin: 2, width: 240, color: { dark: '#2c3e50', light: '#ffffff' } }))
+      .then(({ default: QRCode }) => QRCode.toDataURL(member.id, { errorCorrectionLevel: 'H', margin: 2, width: 240, color: { dark: '#002d73', light: '#ffffff' } }))
       .then((image) => { if (active) setQrImage(image) })
       .catch(() => { if (active) setQrError('Your QR pass could not be generated. Please refresh the page and try again.') })
     return () => { active = false }
@@ -22,7 +22,7 @@ function MealPassCard({ member, description = 'Show this QR code when you collec
   function downloadQrCode() {
     const link = document.createElement('a')
     link.href = qrImage
-    link.download = `kamuta-meal-pass-${member.id}.png`
+    link.download = `gatherly-meal-pass-${member.id}.png`
     link.click()
   }
 
