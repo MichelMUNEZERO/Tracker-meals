@@ -42,7 +42,7 @@ function ScannerLayout({ title, note, children }) {
             return (
               <a key={item.href} aria-current={isCurrent ? 'page' : undefined} title={item.label} className={`flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline transition ${isCurrent ? 'bg-background text-forest' : 'text-muted hover:bg-background hover:text-forest'}`} href={item.href}>
                 <Icon name={item.icon} size={18} />{item.label}
-                {isCurrent && <span className="ml-auto size-1.5 rounded-full bg-forest" />}
+                {isCurrent && <span className="ml-auto size-1.5 rounded-full bg-accent" />}
               </a>
             )
           })}
@@ -77,7 +77,7 @@ function ScannerLayout({ title, note, children }) {
             <span className="hidden text-xs text-muted sm:inline">{todayLabel}</span>
             <a aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative grid size-9 place-items-center rounded-md border border-border bg-white text-muted no-underline transition hover:bg-background hover:text-forest" href="/scanner#notifications">
               <Icon name="bell" size={17} />
-              {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-accent-dark px-1 text-xs font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+              {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-primary">{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </a>
             {/* The sidebar has the sign-out button on large screens. */}
             <button className="inline-flex h-9 items-center gap-1.5 rounded-md border border-danger-border px-3 text-xs font-semibold text-danger transition hover:bg-danger-soft lg:hidden" onClick={signOut} type="button">
