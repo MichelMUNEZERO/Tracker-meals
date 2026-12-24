@@ -119,7 +119,7 @@ function ScannerDashboard() {
           </div>
           <ScanHistory scans={todaysScans} />
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Scanner workspace</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Scanner workspace</footer>
       </main>
     </Layout>
   )
