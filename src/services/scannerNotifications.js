@@ -1,6 +1,6 @@
 import { isStringArray, readStoredJson } from './storage'
 
-const notificationReadStorageKey = 'kamuta.scanner.notifications.read'
+const notificationReadStorageKey = 'gatherly.scanner.notifications.read'
 
 // Updates for scanner staff. Sample messages for now: there is no live meal
 // service behind them yet.
