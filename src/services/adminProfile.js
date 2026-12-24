@@ -1,7 +1,7 @@
 const profileKeys = {
-  displayName: 'mytrack.admin.displayName',
-  username: 'mytrack.admin.username',
-  avatar: 'mytrack.admin.avatar',
+  displayName: 'gatherly.admin.displayName',
+  username: 'gatherly.admin.username',
+  avatar: 'gatherly.admin.avatar',
 }
 
 export function getAdminProfile() {
