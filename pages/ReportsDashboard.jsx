@@ -219,7 +219,7 @@ function ReportsDashboard() {
             </div>
           )}
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Reports · Frontend preview: data is saved in this browser until the backend is connected.</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Reports · Frontend preview: data is saved in this browser until the backend is connected.</footer>
       </main>
     </AdminLayout>
   )
