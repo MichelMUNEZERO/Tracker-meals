@@ -1,4 +1,4 @@
-const adminAuthStorageKey = 'kamuta.admin.authenticated'
+const adminAuthStorageKey = 'gatherly.admin.authenticated'
 const demoAdminEmail = 'admin@trackers.com'
 const demoAdminPassword = 'admin123'
 

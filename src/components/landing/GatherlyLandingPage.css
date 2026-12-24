@@ -1,34 +1,36 @@
-.kamuta-site {
-  --kamuta-navy: #2c3e50;
-  --kamuta-ink: #333;
-  --kamuta-muted: #666;
-  --kamuta-soft: #f8f9fa;
-  --kamuta-surface: #fff;
-  --kamuta-accent: #e74c3c;
-  --kamuta-accent-hover: #d94334;
-  /* Page width: content fills the screen up to --kamuta-container, with side
-     space (--kamuta-gutter) that grows with the screen. */
-  --kamuta-container: 1760px;
-  --kamuta-gutter: clamp(24px, 5vw, 80px);
+.gatherly-site {
+  --gatherly-navy: #002d73;
+  --gatherly-blue: #0273f7;
+  --gatherly-amber: #ff9d02;
+  --gatherly-ink: #14213d;
+  --gatherly-muted: #55627a;
+  --gatherly-soft: #f3f7fd;
+  --gatherly-surface: #fff;
+  --gatherly-accent: #fe8801;
+  --gatherly-accent-hover: #ff9d02;
+  /* Page width: content fills the screen up to --gatherly-container, with side
+     space (--gatherly-gutter) that grows with the screen. */
+  --gatherly-container: 1760px;
+  --gatherly-gutter: clamp(24px, 5vw, 80px);
   min-height: 100vh;
   overflow: hidden;
-  background: var(--kamuta-surface);
-  color: var(--kamuta-ink);
+  background: var(--gatherly-surface);
+  color: var(--gatherly-ink);
   font-family: inherit;
   line-height: normal;
 }
 
-.kamuta-site *,
-.kamuta-site *::before,
-.kamuta-site *::after {
+.gatherly-site *,
+.gatherly-site *::before,
+.gatherly-site *::after {
   box-sizing: border-box;
 }
 
-.kamuta-site a {
+.gatherly-site a {
   color: inherit;
 }
 
-.kamuta-header {
+.gatherly-header {
   position: fixed;
   z-index: 20;
   top: 0;
@@ -36,12 +38,12 @@
   left: 0;
   min-height: 82px;
   color: #fff;
-  background: var(--kamuta-navy);
+  background: var(--gatherly-navy);
   box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
 }
 
-.kamuta-header-inner {
-  width: min(var(--kamuta-container), calc(100% - 2 * var(--kamuta-gutter)));
+.gatherly-header-inner {
+  width: min(var(--gatherly-container), calc(100% - 2 * var(--gatherly-gutter)));
   min-height: 82px;
   margin: 0 auto;
   display: flex;
@@ -49,7 +51,7 @@
   justify-content: flex-start;
 }
 
-.kamuta-brand {
+.gatherly-brand {
   display: inline-flex;
   align-items: center;
   gap: 16px;
@@ -58,28 +60,30 @@
   white-space: nowrap;
 }
 
-.kamuta-brand img {
+.gatherly-brand img {
   width: 50px;
   height: 50px;
   border-radius: 12px;
-  object-fit: cover;
+  padding: 4px;
+  background: #fff;
+  object-fit: contain;
 }
 
-.kamuta-brand h1 {
+.gatherly-brand h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
 }
 
-.kamuta-nav {
+.gatherly-nav {
   display: flex;
   align-items: center;
   gap: 32px;
   margin-left: 132px;
 }
 
-.kamuta-nav a,
-.kamuta-mobile-nav a {
+.gatherly-nav a,
+.gatherly-mobile-nav a {
   padding: 0 16px;
   color: #f8f9fa;
   font-size: 16px;
@@ -87,20 +91,20 @@
   transition: color 160ms ease;
 }
 
-.kamuta-nav a:hover,
-.kamuta-mobile-nav a:hover {
-  color: #f3aa4d;
+.gatherly-nav a:hover,
+.gatherly-mobile-nav a:hover {
+  color: var(--gatherly-amber);
 }
 
-.kamuta-login-button {
+.gatherly-login-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-left: auto;
   padding: 10px 20px;
   border-radius: 24px;
-  background: var(--kamuta-accent);
-  color: #fff !important;
+  background: var(--gatherly-accent);
+  color: var(--gatherly-navy) !important;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -108,16 +112,16 @@
   transition: background-color 160ms ease;
 }
 
-.kamuta-login-button:hover {
-  background: var(--kamuta-accent-hover);
+.gatherly-login-button:hover {
+  background: var(--gatherly-accent-hover);
 }
 
-.kamuta-menu-toggle,
-.kamuta-mobile-nav {
+.gatherly-menu-toggle,
+.gatherly-mobile-nav {
   display: none;
 }
 
-.kamuta-hero {
+.gatherly-hero {
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -132,38 +136,38 @@
   background-size: cover;
 }
 
-.kamuta-hero-content {
+.gatherly-hero-content {
   position: relative;
   width: min(800px, 100%);
   margin-top: -82px;
   line-height: normal;
 }
 
-.kamuta-hero h1 {
+.gatherly-hero h1 {
   margin: 0 0 16px;
   font-size: 56px;
   font-weight: 700;
   text-shadow: 2px 2px 4px rgb(0 0 0 / 50%);
 }
 
-.kamuta-hero-tagline {
+.gatherly-hero-tagline {
   margin: 0;
   font-size: 16px;
 }
 
-.kamuta-hero-description {
+.gatherly-hero-description {
   margin: 0 0 32px;
   font-size: 19.2px;
 }
 
-.kamuta-hero-actions {
+.gatherly-hero-actions {
   display: flex;
   justify-content: center;
   gap: 16px;
 }
 
-.kamuta-hero-actions a,
-.kamuta-primary-button {
+.gatherly-hero-actions a,
+.gatherly-site .gatherly-primary-button {
   min-height: 53px;
   display: inline-flex;
   align-items: center;
@@ -172,8 +176,8 @@
   padding: 14px 40px;
   border: 0;
   border-radius: 28px;
-  background: var(--kamuta-accent);
-  color: #fff;
+  background: var(--gatherly-accent);
+  color: var(--gatherly-navy);
   font-family: inherit;
   font-size: 17.6px;
   font-weight: 600;
@@ -182,153 +186,153 @@
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
-.kamuta-hero-actions a:hover,
-.kamuta-primary-button:hover {
+.gatherly-hero-actions a:hover,
+.gatherly-primary-button:hover {
   transform: translateY(-2px);
-  background: var(--kamuta-accent-hover);
+  background: var(--gatherly-accent-hover);
 }
 
-.kamuta-hero-actions a:first-child {
+.gatherly-hero-actions a:first-child {
   min-width: 231px;
 }
 
-.kamuta-hero-actions a:last-child {
+.gatherly-hero-actions a:last-child {
   min-width: 269px;
 }
 
-.kamuta-section {
-  padding: 80px var(--kamuta-gutter);
+.gatherly-section {
+  padding: 80px var(--gatherly-gutter);
   scroll-margin-top: 82px;
 }
 
-.kamuta-section-title {
+.gatherly-section-title {
   margin: 0 auto 48px;
   text-align: center;
 }
 
-.kamuta-section-title h2 {
+.gatherly-section-title h2 {
   margin: 0 0 16px;
-  color: var(--kamuta-navy);
+  color: var(--gatherly-navy);
   font-size: 40px;
   font-weight: 700;
 }
 
-.kamuta-section-title p {
+.gatherly-section-title p {
   margin: 0;
-  color: var(--kamuta-muted);
+  color: var(--gatherly-muted);
   font-size: 17.6px;
 }
 
-.kamuta-services-grid,
-.kamuta-team-grid,
-.kamuta-about-content,
-.kamuta-contact-content,
-.kamuta-footer-grid {
-  width: min(var(--kamuta-container), 100%);
+.gatherly-services-grid,
+.gatherly-team-grid,
+.gatherly-about-content,
+.gatherly-contact-content,
+.gatherly-footer-grid {
+  width: min(var(--gatherly-container), 100%);
   margin: 0 auto;
 }
 
-.kamuta-services-grid {
+.gatherly-services-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
 }
 
-.kamuta-service-card {
+.gatherly-service-card {
   overflow: hidden;
   border-radius: 10px;
-  background: var(--kamuta-surface);
+  background: var(--gatherly-surface);
   box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.kamuta-service-card:hover,
-.kamuta-team-card:hover {
+.gatherly-service-card:hover,
+.gatherly-team-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 24px rgb(0 0 0 / 16%);
 }
 
-.kamuta-service-card > img {
+.gatherly-service-card > img {
   width: 100%;
   height: clamp(200px, 15vw, 300px);
   display: block;
   object-fit: cover;
 }
 
-.kamuta-service-copy {
+.gatherly-service-copy {
   padding: 24px;
 }
 
-.kamuta-service-copy h2,
-.kamuta-team-card h3 {
+.gatherly-service-copy h2,
+.gatherly-team-card h3 {
   margin: 0 0 16px;
-  color: var(--kamuta-navy);
+  color: var(--gatherly-navy);
   font-size: 24px;
 }
 
-.kamuta-service-copy p,
-.kamuta-team-card p {
+.gatherly-service-copy p,
+.gatherly-team-card p {
   margin: 0;
-  color: var(--kamuta-muted);
+  color: var(--gatherly-muted);
   font-size: 16px;
 }
 
-.kamuta-service-copy p {
+.gatherly-service-copy p {
   line-height: 1.6;
 }
 
-.kamuta-team {
-  background: var(--kamuta-soft);
+.gatherly-team {
+  background: var(--gatherly-soft);
 }
 
-.kamuta-team-grid {
+.gatherly-team-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
 }
 
-.kamuta-team-card {
+.gatherly-team-card {
   overflow: hidden;
   border-radius: 10px;
-  background: var(--kamuta-surface);
+  background: var(--gatherly-surface);
   box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.kamuta-team-card > img {
+.gatherly-team-card > img {
   width: 100%;
   height: clamp(280px, 21vw, 400px);
   display: block;
   object-fit: cover;
 }
 
-.kamuta-team-card > div {
+.gatherly-team-card > div {
   min-height: 98px;
   padding: 24px;
   text-align: center;
 }
 
-.kamuta-team-card h3 {
+.gatherly-team-card h3 {
   margin-bottom: 8px;
   font-size: 20.8px;
 }
 
-.kamuta-team-card p {
+.gatherly-team-card p {
   font-size: 16px;
 }
 
-.kamuta-about-content {
+.gatherly-about-content {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 48px;
 }
 
-.kamuta-about-copy {
+.gatherly-about-copy {
   padding-bottom: 8px;
 }
 
-.kamuta-about-content > img {
+.gatherly-about-content > img {
   width: 100%;
   height: clamp(345px, 27vw, 520px);
   display: block;
@@ -337,92 +341,92 @@
   object-fit: cover;
 }
 
-.kamuta-about-copy h3 {
+.gatherly-about-copy h3 {
   margin: 24px 0 16px;
-  color: var(--kamuta-navy);
+  color: var(--gatherly-navy);
   font-size: 24px;
 }
 
-.kamuta-about-copy p {
-  color: var(--kamuta-muted);
+.gatherly-about-copy p {
+  color: var(--gatherly-muted);
   font-size: 16px;
   line-height: 1.6;
 }
 
-.kamuta-about-copy li {
-  color: var(--kamuta-muted);
+.gatherly-about-copy li {
+  color: var(--gatherly-muted);
   font-size: 16px;
 }
 
-.kamuta-about-copy p {
+.gatherly-about-copy p {
   margin: 0 0 16px;
 }
 
-.kamuta-about-copy ul {
+.gatherly-about-copy ul {
   margin: 0;
   padding-left: 0;
 }
 
-.kamuta-about-copy li {
+.gatherly-about-copy li {
   margin-bottom: 8px;
   padding-left: 24px;
 }
 
-.kamuta-about-copy li:last-child {
+.gatherly-about-copy li:last-child {
   margin-bottom: 0;
 }
 
-.kamuta-about-copy li::marker {
-  color: var(--kamuta-accent);
+.gatherly-about-copy li::marker {
+  color: var(--gatherly-accent);
 }
 
-.kamuta-clients {
+.gatherly-clients {
   padding: 80px 20px;
   scroll-margin-top: 82px;
 }
 
-.kamuta-clients .kamuta-section-title {
+.gatherly-clients .gatherly-section-title {
   margin-bottom: 60px;
 }
 
-.kamuta-clients .kamuta-section-title h2 {
+.gatherly-clients .gatherly-section-title h2 {
   margin-bottom: 10px;
 }
 
-.kamuta-clients .kamuta-section-title p {
+.gatherly-clients .gatherly-section-title p {
   font-size: 19.2px;
 }
 
-.kamuta-client-window {
+.gatherly-client-window {
   position: relative;
-  width: min(var(--kamuta-container), 100%);
+  width: min(var(--gatherly-container), 100%);
   height: 400px;
   overflow: hidden;
   margin: 0 auto;
 }
 
-.kamuta-client-track,
-.kamuta-client-set {
+.gatherly-client-track,
+.gatherly-client-set {
   height: 100%;
   display: flex;
   align-items: stretch;
 }
 
-.kamuta-client-track {
+.gatherly-client-track {
   width: max-content;
-  animation: kamuta-client-scroll 54s linear infinite;
+  animation: gatherly-client-scroll 54s linear infinite;
 }
 
-.kamuta-client-window:hover .kamuta-client-track {
+.gatherly-client-window:hover .gatherly-client-track {
   animation-play-state: paused;
 }
 
-.kamuta-client-set {
+.gatherly-client-set {
   gap: 20px;
   padding-right: 20px;
 }
 
-.kamuta-client-tile {
+.gatherly-client-tile {
   width: 280px;
   height: 400px;
   flex: 0 0 280px;
@@ -435,42 +439,42 @@
   box-shadow: 0 10px 20px rgb(0 0 0 / 30%);
 }
 
-.kamuta-client-tile img {
+.gatherly-client-tile img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-@keyframes kamuta-client-scroll {
+@keyframes gatherly-client-scroll {
   to {
     transform: translateX(-33.333%);
   }
 }
 
 @media (max-width: 1150px) {
-  .kamuta-nav {
+  .gatherly-nav {
     gap: 12px;
     margin-left: auto;
   }
 
-  .kamuta-nav a {
+  .gatherly-nav a {
     padding: 0 6px;
     font-size: 14px;
   }
 }
 
-.kamuta-contact-content {
+.gatherly-contact-content {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px;
 }
 
-.kamuta-contact-info {
+.gatherly-contact-info {
   display: grid;
   gap: 32px;
 }
 
-.kamuta-info-item {
+.gatherly-info-item {
   min-height: 157.67px;
   display: flex;
   align-items: flex-start;
@@ -481,86 +485,86 @@
   text-decoration: none;
 }
 
-.kamuta-info-item:hover {
-  background: var(--kamuta-soft);
+.gatherly-info-item:hover {
+  background: var(--gatherly-soft);
 }
 
-.kamuta-info-icon {
+.gatherly-info-icon {
   flex: 0 0 28px;
   display: grid;
   place-items: center;
-  color: var(--kamuta-accent);
+  color: var(--gatherly-blue);
 }
 
-.kamuta-info-item > span:last-child {
+.gatherly-info-item > span:last-child {
   display: grid;
   gap: 8px;
 }
 
-.kamuta-info-item strong {
+.gatherly-info-item strong {
   margin-bottom: 4px;
-  color: var(--kamuta-navy);
+  color: var(--gatherly-navy);
   font-size: 20px;
 }
 
-.kamuta-info-item small,
-.kamuta-info-item a {
-  color: var(--kamuta-muted);
+.gatherly-info-item small,
+.gatherly-info-item a {
+  color: var(--gatherly-muted);
   font-size: 16px;
   text-decoration: none;
 }
 
-.kamuta-contact-form {
+.gatherly-contact-form {
   display: grid;
   align-content: start;
   gap: 24px;
 }
 
-.kamuta-contact-form label {
+.gatherly-contact-form label {
   display: block;
 }
 
-.kamuta-contact-form input,
-.kamuta-contact-form textarea {
+.gatherly-contact-form input,
+.gatherly-contact-form textarea {
   width: 100%;
   display: block;
   padding: 12px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid #d8e2f0;
   border-radius: 8px;
-  background: var(--kamuta-surface);
-  color: var(--kamuta-ink);
+  background: var(--gatherly-surface);
+  color: var(--gatherly-ink);
   font: inherit;
   font-size: 16px;
 }
 
-.kamuta-contact-form input {
+.gatherly-contact-form input {
   height: 46px;
 }
 
-.kamuta-contact-form textarea {
+.gatherly-contact-form textarea {
   min-height: 120px;
   resize: vertical;
 }
 
-.kamuta-contact-form input:focus,
-.kamuta-contact-form textarea:focus {
-  border-color: var(--kamuta-navy);
-  outline: 2px solid rgb(44 62 80 / 15%);
+.gatherly-contact-form input:focus,
+.gatherly-contact-form textarea:focus {
+  border-color: var(--gatherly-blue);
+  outline: 2px solid rgb(2 115 247 / 25%);
 }
 
-.kamuta-contact-actions {
+.gatherly-contact-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
 }
 
-.kamuta-contact-actions .kamuta-primary-button {
+.gatherly-contact-actions .gatherly-primary-button {
   min-height: 53px;
   padding: 14px 28px;
   font-size: 17.6px;
 }
 
-.kamuta-visually-hidden {
+.gatherly-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -570,20 +574,20 @@
   clip-path: inset(50%);
 }
 
-.kamuta-footer {
-  padding: 48px var(--kamuta-gutter) 16px;
-  background: var(--kamuta-navy);
+.gatherly-footer {
+  padding: 48px var(--gatherly-gutter) 16px;
+  background: var(--gatherly-navy);
   color: #fff;
 }
 
-.kamuta-footer-grid {
+.gatherly-footer-grid {
   min-height: 262px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
 }
 
-.kamuta-footer-section h4 {
+.gatherly-footer-section h4 {
   position: relative;
   margin: 0 0 24px;
   padding-bottom: 10px;
@@ -591,17 +595,17 @@
   font-weight: 700;
 }
 
-.kamuta-footer-section h4::after {
+.gatherly-footer-section h4::after {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 84px;
   height: 2px;
-  background: #f3aa4d;
+  background: var(--gatherly-amber);
   content: "";
 }
 
-.kamuta-footer-section ul {
+.gatherly-footer-section ul {
   display: grid;
   gap: 13px;
   margin: 0;
@@ -609,30 +613,30 @@
   list-style: none;
 }
 
-.kamuta-footer-section li,
-.kamuta-footer-section a,
-.kamuta-hours {
-  color: #e1e5e9;
+.gatherly-footer-section li,
+.gatherly-footer-section a,
+.gatherly-hours {
+  color: #dbe6f7;
   font-size: 16px;
   text-decoration: none;
 }
 
-.kamuta-footer-section a:hover {
-  color: #f3aa4d;
+.gatherly-footer-section a:hover {
+  color: var(--gatherly-amber);
 }
 
-.kamuta-footer-contact li {
+.gatherly-footer-contact li {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.kamuta-footer-contact svg {
+.gatherly-footer-contact svg {
   flex: 0 0 auto;
-  color: #f39c12;
+  color: var(--gatherly-amber);
 }
 
-.kamuta-footer-section .kamuta-social-links {
+.gatherly-footer-section .gatherly-social-links {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -642,8 +646,8 @@
 }
 
 /* Each link fills with its own brand colour on hover or keyboard focus. */
-.kamuta-social-links .kamuta-social-link {
-  --social-color: var(--kamuta-accent);
+.gatherly-social-links .gatherly-social-link {
+  --social-color: var(--gatherly-accent);
   position: relative;
   width: 42px;
   height: 42px;
@@ -660,7 +664,7 @@
     border-color 220ms ease;
 }
 
-.kamuta-social-links .kamuta-social-link::before {
+.gatherly-social-links .gatherly-social-link::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -671,94 +675,94 @@
   transition: opacity 220ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.kamuta-social-links .kamuta-social-link svg {
+.gatherly-social-links .gatherly-social-link svg {
   position: relative;
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 220ms ease;
 }
 
-.kamuta-social-links .kamuta-social-link:hover,
-.kamuta-social-links .kamuta-social-link:focus-visible {
+.gatherly-social-links .gatherly-social-link:hover,
+.gatherly-social-links .gatherly-social-link:focus-visible {
   border-color: transparent;
   color: #fff;
   transform: translateY(-3px);
   box-shadow: 0 10px 22px -8px var(--social-shadow, rgb(0 0 0 / 55%));
 }
 
-.kamuta-social-links .kamuta-social-link:hover::before,
-.kamuta-social-links .kamuta-social-link:focus-visible::before {
+.gatherly-social-links .gatherly-social-link:hover::before,
+.gatherly-social-links .gatherly-social-link:focus-visible::before {
   opacity: 1;
   transform: scale(1);
 }
 
-.kamuta-social-links .kamuta-social-link:hover svg,
-.kamuta-social-links .kamuta-social-link:focus-visible svg {
+.gatherly-social-links .gatherly-social-link:hover svg,
+.gatherly-social-links .gatherly-social-link:focus-visible svg {
   transform: scale(1.1);
 }
 
-.kamuta-social-links .kamuta-social-link:active {
+.gatherly-social-links .gatherly-social-link:active {
   transform: translateY(-1px);
 }
 
-.kamuta-social-links .kamuta-social-link:focus-visible {
+.gatherly-social-links .gatherly-social-link:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
 
-.kamuta-social-links .is-facebook {
+.gatherly-social-links .is-facebook {
   --social-color: #1877f2;
   --social-shadow: rgb(24 119 242 / 60%);
 }
 
-.kamuta-social-links .is-instagram {
+.gatherly-social-links .is-instagram {
   --social-color: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
   --social-shadow: rgb(214 36 159 / 55%);
 }
 
-.kamuta-social-links .is-x {
+.gatherly-social-links .is-x {
   --social-color: #000;
   --social-shadow: rgb(0 0 0 / 70%);
 }
 
-.kamuta-social-links .is-x:hover,
-.kamuta-social-links .is-x:focus-visible {
+.gatherly-social-links .is-x:hover,
+.gatherly-social-links .is-x:focus-visible {
   border-color: rgb(255 255 255 / 35%);
 }
 
-.kamuta-social-links .is-whatsapp {
+.gatherly-social-links .is-whatsapp {
   --social-color: #25d366;
   --social-shadow: rgb(37 211 102 / 55%);
 }
 
-.kamuta-social-links .is-tiktok {
+.gatherly-social-links .is-tiktok {
   --social-color: #010101;
   --social-shadow: rgb(254 44 85 / 55%);
 }
 
-.kamuta-social-links .is-tiktok:hover svg,
-.kamuta-social-links .is-tiktok:focus-visible svg {
+.gatherly-social-links .is-tiktok:hover svg,
+.gatherly-social-links .is-tiktok:focus-visible svg {
   filter: drop-shadow(-1.5px -1px 0 #25f4ee) drop-shadow(1.5px 1px 0 #fe2c55);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kamuta-social-links .kamuta-social-link,
-  .kamuta-social-links .kamuta-social-link::before,
-  .kamuta-social-links .kamuta-social-link svg {
+  .gatherly-social-links .gatherly-social-link,
+  .gatherly-social-links .gatherly-social-link::before,
+  .gatherly-social-links .gatherly-social-link svg {
     transition: none;
   }
 
-  .kamuta-social-links .kamuta-social-link:hover,
-  .kamuta-social-links .kamuta-social-link:focus-visible,
-  .kamuta-social-links .kamuta-social-link:hover svg,
-  .kamuta-social-links .kamuta-social-link:focus-visible svg {
+  .gatherly-social-links .gatherly-social-link:hover,
+  .gatherly-social-links .gatherly-social-link:focus-visible,
+  .gatherly-social-links .gatherly-social-link:hover svg,
+  .gatherly-social-links .gatherly-social-link:focus-visible svg {
     transform: none;
   }
 }
 
-.kamuta-hours {
+.gatherly-hours {
   gap: 10px !important;
 }
 
-.kamuta-theme-toggle {
+.gatherly-theme-toggle {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -766,140 +770,141 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #e1e5e9;
+  color: #dbe6f7;
   font: inherit;
   font-size: 16px;
   cursor: pointer;
 }
 
-.kamuta-toggle-track {
+.gatherly-toggle-track {
   width: 21px;
   height: 12px;
   display: inline-flex;
   align-items: center;
   padding: 2px;
   border-radius: 99px;
-  background: #d9e1e7;
+  background: #dbe6f7;
 }
 
-.kamuta-toggle-track > span {
+.gatherly-toggle-track > span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--kamuta-navy);
+  background: var(--gatherly-navy);
   transition: transform 160ms ease;
 }
 
-.kamuta-theme-toggle[aria-pressed="true"] .kamuta-toggle-track > span {
+.gatherly-theme-toggle[aria-pressed="true"] .gatherly-toggle-track > span {
   transform: translateX(9px);
 }
 
-.kamuta-copyright {
-  width: min(var(--kamuta-container), 100%);
+.gatherly-copyright {
+  width: min(var(--gatherly-container), 100%);
   display: flex;
   justify-content: center;
   margin: 48px auto 0;
   padding: 16px 0 0;
   border-top: 1px solid rgb(255 255 255 / 12%);
-  color: #e1e5e9;
+  color: #dbe6f7;
   font-size: 16px;
   text-align: center;
 }
 
-.kamuta-site.is-dark {
-  --kamuta-ink: #e8eaed;
-  --kamuta-muted: #c1c7ce;
-  --kamuta-soft: #202b35;
-  --kamuta-surface: #17212b;
+.gatherly-site.is-dark {
+  --gatherly-ink: #e8eefa;
+  --gatherly-muted: #b9c6dc;
+  --gatherly-soft: #10214a;
+  --gatherly-surface: #0a1733;
 }
 
-.kamuta-site.is-dark .kamuta-section-title h2,
-.kamuta-site.is-dark .kamuta-service-copy h3,
-.kamuta-site.is-dark .kamuta-team-card h3,
-.kamuta-site.is-dark .kamuta-about-copy h3,
-.kamuta-site.is-dark .kamuta-info-item strong {
-  color: #f4f6f8;
+.gatherly-site.is-dark .gatherly-section-title h2,
+.gatherly-site.is-dark .gatherly-service-copy h2,
+.gatherly-site.is-dark .gatherly-team-card h3,
+.gatherly-site.is-dark .gatherly-about-copy h3,
+.gatherly-site.is-dark .gatherly-info-item strong {
+  color: #f3f7fd;
 }
 
-.kamuta-site.is-dark .kamuta-contact-form input,
-.kamuta-site.is-dark .kamuta-contact-form textarea {
-  border-color: #44515d;
+.gatherly-site.is-dark .gatherly-contact-form input,
+.gatherly-site.is-dark .gatherly-contact-form textarea {
+  border-color: #33497a;
 }
 
 @media (max-width: 1000px) {
-  .kamuta-nav {
+  .gatherly-nav {
     gap: 12px;
     margin-left: auto;
   }
 
-  .kamuta-nav a {
+  .gatherly-nav a {
     padding: 0 6px;
     font-size: 14px;
   }
 
-  .kamuta-services-grid {
+  .gatherly-services-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .kamuta-team-grid {
+  .gatherly-team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .kamuta-contact-content {
+  .gatherly-contact-content {
     grid-template-columns: 1fr;
   }
 
-  .kamuta-contact-info {
+  .gatherly-contact-info {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
-  .kamuta-info-item {
+  .gatherly-info-item {
     min-height: 150px;
     padding: 18px 10px;
   }
 
-  .kamuta-footer-grid {
+  .gatherly-footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 40px;
   }
 }
 
 @media (max-width: 760px) {
-  .kamuta-header,
-  .kamuta-header-inner {
+  .gatherly-header,
+  .gatherly-header-inner {
     min-height: 77px;
   }
 
-  .kamuta-header-inner {
+  .gatherly-header-inner {
     width: calc(100% - 28px);
   }
 
-  .kamuta-brand {
+  .gatherly-brand {
     gap: 8px;
   }
 
-  .kamuta-brand img {
-    width: 24px;
-    height: 24px;
-    border-radius: 5px;
+  .gatherly-brand img {
+    width: 32px;
+    height: 32px;
+    padding: 2px;
+    border-radius: 7px;
   }
 
-  .kamuta-brand h1 {
-    font-size: 12px;
+  .gatherly-brand h1 {
+    font-size: 16px;
   }
 
-  .kamuta-nav {
+  .gatherly-nav {
     display: none;
   }
 
-  .kamuta-login-button {
+  .gatherly-login-button {
     margin-left: auto;
     padding: 9px 14px;
     font-size: 13px;
   }
 
-  .kamuta-menu-toggle {
+  .gatherly-menu-toggle {
     display: grid;
     place-items: center;
     width: 36px;
@@ -912,52 +917,52 @@
     cursor: pointer;
   }
 
-  .kamuta-mobile-nav {
+  .gatherly-mobile-nav {
     position: absolute;
     top: 100%;
     right: 0;
     left: 0;
     display: grid;
     padding: 8px 18px 14px;
-    background: var(--kamuta-navy);
+    background: var(--gatherly-navy);
     box-shadow: 0 5px 8px rgb(0 0 0 / 18%);
   }
 
-  .kamuta-mobile-nav a {
+  .gatherly-mobile-nav a {
     padding: 12px 4px;
     border-top: 1px solid rgb(255 255 255 / 12%);
     font-size: 15px;
   }
 
-  .kamuta-hero {
+  .gatherly-hero {
     padding: 77px 24px 0;
   }
 
-  .kamuta-hero-content {
+  .gatherly-hero-content {
     margin-top: -77px;
   }
 
-  .kamuta-hero h1 {
+  .gatherly-hero h1 {
     margin-bottom: 12px;
     font-size: 28px;
     line-height: 1.15;
   }
 
-  .kamuta-hero-tagline {
+  .gatherly-hero-tagline {
     font-size: 14px;
   }
 
-  .kamuta-hero-description {
+  .gatherly-hero-description {
     margin-bottom: 24px;
     font-size: 14px;
   }
 
-  .kamuta-hero-actions {
+  .gatherly-hero-actions {
     flex-direction: column;
     gap: 10px;
   }
 
-  .kamuta-hero-actions a {
+  .gatherly-hero-actions a {
     width: min(100%, 330px);
     min-height: 43px;
     align-self: center;
@@ -965,100 +970,100 @@
     font-size: 14px;
   }
 
-  .kamuta-section {
+  .gatherly-section {
     padding: 40px 16px;
   }
 
-  .kamuta-section-title {
+  .gatherly-section-title {
     margin-bottom: 48px;
   }
 
-  .kamuta-section-title h2 {
+  .gatherly-section-title h2 {
     margin-bottom: 16px;
     font-size: 24px;
   }
 
-  .kamuta-section-title p {
+  .gatherly-section-title p {
     font-size: 14.4px;
   }
 
-  .kamuta-services-grid,
-  .kamuta-team-grid,
-  .kamuta-about-content {
+  .gatherly-services-grid,
+  .gatherly-team-grid,
+  .gatherly-about-content {
     grid-template-columns: 1fr;
     gap: 24px;
   }
 
-  .kamuta-service-copy h2 {
+  .gatherly-service-copy h2 {
     margin-bottom: 16px;
     font-size: 20.8px;
   }
 
-  .kamuta-service-copy p {
+  .gatherly-service-copy p {
     font-size: 14.4px;
     line-height: 1.6;
   }
 
-  .kamuta-service-copy {
+  .gatherly-service-copy {
     min-height: auto;
   }
 
-  .kamuta-team-card > img {
+  .gatherly-team-card > img {
     height: 250px;
   }
 
-  .kamuta-team-card > div {
+  .gatherly-team-card > div {
     min-height: 94px;
     padding: 20px 24px;
   }
 
-  .kamuta-team-card h3 {
+  .gatherly-team-card h3 {
     font-size: 20.8px;
   }
 
-  .kamuta-team-card p {
+  .gatherly-team-card p {
     font-size: 14.4px;
   }
 
-  .kamuta-about-content > img {
+  .gatherly-about-content > img {
     height: 206px;
   }
 
-  .kamuta-about-content {
+  .gatherly-about-content {
     gap: 32px;
   }
 
-  .kamuta-about-copy h3 {
+  .gatherly-about-copy h3 {
     font-size: 20.8px;
   }
 
-  .kamuta-clients {
+  .gatherly-clients {
     padding: 50px 10px;
   }
 
-  .kamuta-clients .kamuta-section-title {
+  .gatherly-clients .gatherly-section-title {
     width: min(100%, 337px);
     margin-bottom: 40px;
   }
 
-  .kamuta-clients .kamuta-section-title h2 {
+  .gatherly-clients .gatherly-section-title h2 {
     font-size: 24px;
   }
 
-  .kamuta-clients .kamuta-section-title p {
+  .gatherly-clients .gatherly-section-title p {
     font-size: 14.4px;
   }
 
-  .kamuta-client-window {
+  .gatherly-client-window {
     height: 250px;
   }
 
-  .kamuta-client-set {
+  .gatherly-client-set {
     gap: 20px;
     padding-right: 20px;
   }
 
-  .kamuta-client-tile {
+  .gatherly-client-tile {
     width: 180px;
     height: 250px;
     flex-basis: 180px;
@@ -1066,119 +1071,119 @@
     border-radius: 15px;
   }
 
-  .kamuta-contact-info {
+  .gatherly-contact-info {
     grid-template-columns: 1fr;
     gap: 24px;
   }
 
-  .kamuta-info-item {
+  .gatherly-info-item {
     min-height: 133px;
     padding: 16px;
-    background: var(--kamuta-soft);
+    background: var(--gatherly-soft);
   }
 
-  .kamuta-contact-content {
+  .gatherly-contact-content {
     gap: 32px;
   }
 
-  .kamuta-contact-form label {
+  .gatherly-contact-form label {
     margin-bottom: 25px;
   }
 
-  .kamuta-contact-form input {
+  .gatherly-contact-form input {
     height: 45px;
   }
 
-  .kamuta-contact-form textarea {
+  .gatherly-contact-form textarea {
     min-height: 150px;
   }
 
-  .kamuta-contact-actions {
+  .gatherly-contact-actions {
     flex-direction: column;
     gap: 16px;
   }
 
-  .kamuta-contact-actions .kamuta-primary-button {
+  .gatherly-contact-actions .gatherly-primary-button {
     width: 100%;
     min-height: 47px;
     padding: 12px 16px;
     font-size: 15px;
   }
 
-  .kamuta-footer {
+  .gatherly-footer {
     padding: 48px 32px 16px;
   }
 
-  .kamuta-footer-grid {
+  .gatherly-footer-grid {
     grid-template-columns: 1fr;
     gap: 32px;
   }
 
-  .kamuta-footer-section h4 {
+  .gatherly-footer-section h4 {
     margin-bottom: 24px;
     padding-bottom: 0;
     font-size: 17.6px;
   }
 
-  .kamuta-footer-section li,
-  .kamuta-footer-section a,
-  .kamuta-hours,
-  .kamuta-theme-toggle {
+  .gatherly-footer-section li,
+  .gatherly-footer-section a,
+  .gatherly-hours,
+  .gatherly-theme-toggle {
     font-size: 14.4px;
   }
 
-  .kamuta-footer-section ul {
+  .gatherly-footer-section ul {
     gap: 0;
   }
 
-  .kamuta-footer-section:first-child li {
+  .gatherly-footer-section:first-child li {
     min-height: 44px;
     display: flex;
     align-items: center;
     margin-bottom: 12.8px;
   }
 
-  .kamuta-footer-section:first-child li:last-child {
+  .gatherly-footer-section:first-child li:last-child {
     margin-bottom: 0;
   }
 
-  .kamuta-footer-section:first-child {
+  .gatherly-footer-section:first-child {
     padding-bottom: 13px;
   }
 
-  .kamuta-footer-contact li {
+  .gatherly-footer-contact li {
     margin-bottom: 12.8px;
     line-height: 16px;
   }
 
-  .kamuta-footer-contact svg {
+  .gatherly-footer-contact svg {
     width: 16px;
     height: 16px;
   }
 
-  .kamuta-social-links .kamuta-social-link {
+  .gatherly-social-links .gatherly-social-link {
     width: 44px;
     height: 44px;
   }
 
-  .kamuta-hours li {
+  .gatherly-hours li {
     line-height: 24px;
   }
 
-  .kamuta-theme-toggle {
+  .gatherly-theme-toggle {
     margin-top: 20px;
   }
 
-  .kamuta-copyright {
+  .gatherly-copyright {
     margin-top: 48px;
     font-size: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kamuta-site *,
-  .kamuta-site *::before,
-  .kamuta-site *::after {
+  .gatherly-site *,
+  .gatherly-site *::before,
+  .gatherly-site *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

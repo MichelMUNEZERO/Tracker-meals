@@ -1,6 +1,6 @@
-# Kamuta Meal Tracker
+# Gatherly Event
 
-A web app for **Kamuta Ltd (Delish Kamuta Catering Services)** that tracks who gets served meals at catering programs and events.
+A web app for **Gatherly Event** that tracks who gets served meals at catering programs and events.
 
 Admins register members in bulk from an Excel file and give each one a **meal package** (breakfast only, lunch only, breakfast and lunch, or all three meals) for a set number of days. Each member gets a **QR meal pass**. When staff scan it, the app works out the meal from the time of day, checks that the member may have it, and records the attendance with the exact time. Admins follow attendance and download Excel reports; members see their pass, access period and meal history.
 
@@ -44,7 +44,7 @@ Members sign in to their own area:
 | Role | Username / email | Password |
 |---|---|---|
 | Admin | `admin@trackers.com` | `admin123` |
-| Scanner staff | `scanner.demo@kamuta.example` | `scanner123` |
+| Scanner staff | `scanner.demo@gatherly.example` | `scanner123` |
 | Member | `amara.n@example.org` | `customer123` |
 | New member (must set a password) | `eric.h@example.org` | `Welcome123` |
 

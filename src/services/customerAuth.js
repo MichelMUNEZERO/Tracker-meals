@@ -9,8 +9,8 @@ import { isPlainObject, readStoredJson } from './storage'
 // passwords below are accepted, and a password a member sets is kept only as a
 // salted SHA-256 hash in this browser, never as readable text.
 
-const sessionKey = 'kamuta.customer.session'
-const passwordHashesKey = 'kamuta.customer.passwordHashes'
+const sessionKey = 'gatherly.customer.session'
+const passwordHashesKey = 'gatherly.customer.passwordHashes'
 
 const demoPasswords = {
   'MT-2048': 'customer123', // Amara: an activated account

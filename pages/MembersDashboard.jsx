@@ -181,7 +181,7 @@ function MembersDashboard() {
           </div>
           <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Member administration</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Member administration</footer>
       </main>
 
       {dialog && (
@@ -243,7 +243,7 @@ function MembersDashboard() {
               <div className="mt-5">
                 <p className="mt-0 text-[13px] leading-[1.6] text-muted">Remove <strong className="text-ink">{draft.name}</strong>? Their QR pass stops working. Past attendance records are kept.</p>
                 {dialogError && <p className="m-0 text-xs text-danger" role="alert">{dialogError}</p>}
-                <div className="flex justify-end gap-2 pt-3"><button className="rounded-md border border-border px-3 py-2 text-xs font-medium text-primary" onClick={() => setDialog(null)} type="button">Cancel</button><button className="rounded-md bg-accent-dark px-3 py-2 text-xs font-semibold text-white" onClick={deleteMember} type="button">Delete member</button></div>
+                <div className="flex justify-end gap-2 pt-3"><button className="rounded-md border border-border px-3 py-2 text-xs font-medium text-primary" onClick={() => setDialog(null)} type="button">Cancel</button><button className="rounded-md bg-danger px-3 py-2 text-xs font-semibold text-white" onClick={deleteMember} type="button">Delete member</button></div>
               </div>
             )}
           </section>

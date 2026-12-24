@@ -6,10 +6,10 @@ import { isPlainObject, readStoredJson } from './storage'
 // FRONTEND DEMO: the backend will check passwords. Until then the demo
 // password below is accepted, and a password the scanner sets on the Settings
 // page is kept only as a salted SHA-256 hash in this browser.
-const scannerAuthStorageKey = 'kamuta.scanner.authenticated'
-const profileStorageKey = 'kamuta.scanner.profile'
-const passwordHashKey = 'kamuta.scanner.passwordHash'
-const demoScannerEmail = 'scanner.demo@kamuta.example'
+const scannerAuthStorageKey = 'gatherly.scanner.authenticated'
+const profileStorageKey = 'gatherly.scanner.profile'
+const passwordHashKey = 'gatherly.scanner.passwordHash'
+const demoScannerEmail = 'scanner.demo@gatherly.example'
 const demoScannerPassword = 'scanner123'
 
 // The default profile matches the Scanner user on the Users page.

@@ -1,6 +1,6 @@
 import { isPlainObject, readStoredJson } from './storage'
 
-const storageKey = 'mytrack.programServiceDays'
+const storageKey = 'gatherly.programServiceDays'
 
 export function getProgramServiceDays() {
   return readStoredJson(storageKey, isPlainObject) ?? {}

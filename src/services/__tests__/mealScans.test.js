@@ -78,7 +78,7 @@ describe('scan log storage', () => {
 
   it('returns an empty log when nothing or broken data is saved', () => {
     expect(getScanLog()).toEqual([])
-    localStorage.setItem('kamuta.scanner.log', '{not json')
+    localStorage.setItem('gatherly.scanner.log', '{not json')
     expect(getScanLog()).toEqual([])
   })
 

@@ -3,7 +3,7 @@
 // The Excel writer is loaded only when someone exports.
 export async function downloadExcel(fileName, sheets) {
   const { default: writeXlsxFile } = await import('write-excel-file/browser')
-  const headerStyle = { fontWeight: 'bold', backgroundColor: '#F8F9FA', color: '#2C3E50' }
+  const headerStyle = { fontWeight: 'bold', backgroundColor: '#F3F7FD', color: '#002D73' }
   const styled = sheets.map(({ sheet, data, columns }) => ({
     sheet,
     columns,

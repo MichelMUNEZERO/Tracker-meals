@@ -89,7 +89,7 @@ export function daysLeft(member, today = localDateKey(new Date())) {
 
 // ---- Meal times ------------------------------------------------------------------
 
-const mealTimesStorageKey = 'kamuta.settings.mealTimes'
+const mealTimesStorageKey = 'gatherly.settings.mealTimes'
 
 export const defaultMealTimes = {
   Breakfast: { start: '06:00', end: '10:00' },

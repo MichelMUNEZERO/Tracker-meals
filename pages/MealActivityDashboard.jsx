@@ -118,7 +118,7 @@ function MealActivityDashboard() {
           <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
           <div className="border-t border-border px-5 py-3 text-xs text-muted">Frontend preview: scans are saved in this browser until the backend is connected.</div>
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Meal activity</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Meal activity</footer>
       </main>
     </AdminLayout>
   )

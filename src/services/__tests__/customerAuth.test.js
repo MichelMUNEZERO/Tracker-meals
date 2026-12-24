@@ -27,7 +27,7 @@ describe('member sign-in', () => {
     await setCustomerPassword('NewPassw0rd')
     expect(customerMustChangePassword()).toBe(false)
     expect(getMembers().find((member) => member.id === 'MT-1851').accountStatus).toBe('Active')
-    expect(localStorage.getItem('kamuta.customer.passwordHashes')).not.toContain('NewPassw0rd')
+    expect(localStorage.getItem('gatherly.customer.passwordHashes')).not.toContain('NewPassw0rd')
 
     signOutCustomer()
     expect((await signInCustomer('eric.h@example.org', 'Welcome123', false)).ok).toBe(false)
@@ -47,7 +47,7 @@ describe('member sign-in', () => {
 
     updateMember('MT-2048', { accountStatus: 'Suspended' })
     expect(isCustomerAuthenticated()).toBe(false)
-    expect(localStorage.getItem('kamuta.customer.session')).toBeNull()
+    expect(localStorage.getItem('gatherly.customer.session')).toBeNull()
   })
 
   it('checks new passwords', () => {

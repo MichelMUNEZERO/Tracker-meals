@@ -5,7 +5,7 @@ export { localDateKey } from './mealAccess'
 
 // Every scan, approved or rejected, is one entry in the scan log. Approved
 // entries are the attendance records. Saved in this browser until the backend exists.
-const scanLogStorageKey = 'kamuta.scanner.log'
+const scanLogStorageKey = 'gatherly.scanner.log'
 
 // Result of a scan. `tone` drives the colour of the result panel.
 export const scanResults = {
@@ -119,7 +119,7 @@ export function createSampleAttendance(members, today = localDateKey(new Date())
   return records.sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
 }
 
-const sampleHistoryKey = 'kamuta.sampleHistoryAdded'
+const sampleHistoryKey = 'gatherly.sampleHistoryAdded'
 
 // Adds the demo history once per browser, before anything reads the log.
 export function ensureSampleHistory(members) {

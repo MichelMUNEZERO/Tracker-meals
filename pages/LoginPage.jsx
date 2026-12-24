@@ -13,12 +13,12 @@ const highlights = [
 
 const demoAccounts = [
   { role: 'Admin', username: 'admin@trackers.com', password: 'admin123' },
-  { role: 'Scanner', username: 'scanner.demo@kamuta.example', password: 'scanner123' },
+  { role: 'Scanner', username: 'scanner.demo@gatherly.example', password: 'scanner123' },
   { role: 'Member', username: 'amara.n@example.org', password: 'customer123' },
   { role: 'New member', username: 'eric.h@example.org', password: 'Welcome123' },
 ]
 
-const inputClassName = 'h-12 w-full rounded-lg border border-border bg-white pl-11 text-sm text-ink shadow-[0_1px_2px_rgb(16_24_40/5%)] outline-none transition placeholder:text-muted/70 hover:border-[#c1c7ce] focus:border-forest focus:ring-4 focus:ring-forest/10'
+const inputClassName = 'h-12 w-full rounded-lg border border-border bg-white pl-11 text-sm text-ink shadow-[0_1px_2px_rgb(0_45_115/5%)] outline-none transition placeholder:text-muted/70 hover:border-brand-blue/50 focus:border-forest focus:ring-4 focus:ring-forest/10'
 
 function PasswordVisibilityIcon({ visible }) {
   return (
@@ -97,7 +97,7 @@ function LoginPage() {
 
   return (
     <main className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-forest via-forest to-[#1b2836] px-12 py-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between xl:px-16">
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-forest via-forest to-[#001b60] px-12 py-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between xl:px-16">
         <div aria-hidden="true" className="absolute -right-40 -top-40 size-[560px] rounded-full border border-white/10" />
         <div aria-hidden="true" className="absolute -right-20 -top-20 size-[400px] rounded-full border border-white/10" />
         <div aria-hidden="true" className="absolute -bottom-48 -left-32 size-[480px] rounded-full bg-accent/10 blur-3xl" />
@@ -108,7 +108,7 @@ function LoginPage() {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold tracking-[1.2px] text-white/85">
             <span className="size-1.5 rounded-full bg-accent" />MEALS, MADE EASIER
           </span>
-          <h1 className="mb-4 mt-6 text-[40px] font-semibold leading-[1.1] tracking-[-1.6px] xl:text-[46px]">Welcome back to better meal tracking.</h1>
+          <h1 className="mb-4 mt-6 text-[40px] font-semibold leading-[1.1] tracking-[-1.6px] xl:text-[46px]">Welcome back to Gatherly Event.</h1>
           <p className="m-0 max-w-[420px] text-base leading-7 text-white/75">Sign in to manage meal access, review check-ins and keep your service running smoothly.</p>
 
           <ul className="mt-8 grid list-none gap-4 p-0">
@@ -124,7 +124,7 @@ function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative z-10 m-0 text-xs text-white/60">© Kamuta Ltd · Delish Kamuta Catering Services</p>
+        <p className="relative z-10 m-0 text-xs text-white/60">© Gatherly Event · Every Event. One Platform.</p>
       </section>
 
       <section className="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-12 xl:px-20">
@@ -136,10 +136,10 @@ function LoginPage() {
         </div>
 
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-10">
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_32px_-12px_rgb(16_24_40/14%)] sm:p-8">
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_32px_-12px_rgb(0_45_115/14%)] sm:p-8">
             <span className="grid size-11 place-items-center rounded-xl bg-background text-forest"><Icon name="lock" size={20} /></span>
             <h2 className="mb-1.5 mt-5 text-[28px] font-semibold tracking-[-1px] text-ink">Sign in</h2>
-            <p className="m-0 text-sm leading-6 text-muted">Enter your details to access your Kamuta account.</p>
+            <p className="m-0 text-sm leading-6 text-muted">Enter your details to access your Gatherly Event account.</p>
 
             <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
               <div>
@@ -205,7 +205,7 @@ function LoginPage() {
                 </p>
               )}
 
-              <button className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-forest text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgb(44_62_80/60%)] transition hover:bg-forest-dark hover:shadow-[0_10px_22px_-8px_rgb(44_62_80/70%)] active:translate-y-px disabled:cursor-wait disabled:opacity-80" disabled={isSigningIn} type="submit">
+              <button className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-forest text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgb(0_45_115/60%)] transition hover:bg-forest-dark hover:shadow-[0_10px_22px_-8px_rgb(0_45_115/70%)] active:translate-y-px disabled:cursor-wait disabled:opacity-80" disabled={isSigningIn} type="submit">
                 {isSigningIn
                   ? <><span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />Signing in…</>
                   : <>Sign in <span aria-hidden="true" className="transition group-hover:translate-x-0.5">→</span></>}
@@ -222,7 +222,7 @@ function LoginPage() {
               {demoAccounts.map((account) => (
                 <button
                   aria-label={`Fill in the ${account.role.toLowerCase()} demo account`}
-                  className="group rounded-lg border border-border bg-white p-3 text-left transition hover:-translate-y-px hover:border-forest/40 hover:shadow-[0_6px_16px_-8px_rgb(16_24_40/25%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  className="group rounded-lg border border-border bg-white p-3 text-left transition hover:-translate-y-px hover:border-forest/40 hover:shadow-[0_6px_16px_-8px_rgb(0_45_115/25%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                   key={account.role}
                   onClick={() => fillDemoAccount(account)}
                   type="button"
@@ -237,7 +237,7 @@ function LoginPage() {
           </section>
 
           <p className="mb-0 mt-6 text-center text-sm text-muted">
-            New to Kamuta Ltd? <a className="font-semibold text-forest no-underline transition hover:text-forest-dark hover:underline" href="/">Learn about the platform</a>
+            New to Gatherly Event? <a className="font-semibold text-forest no-underline transition hover:text-forest-dark hover:underline" href="/">Learn about the platform</a>
           </p>
         </div>
       </section>

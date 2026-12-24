@@ -114,7 +114,7 @@ function ProgramsDashboard() {
                       <td className="px-4 py-3.5" data-label="Meals served"><div className="min-w-[130px]"><div className="flex justify-between gap-2 text-xs"><strong className="font-semibold text-primary">{program.served.toLocaleString()} / {program.allocation.toLocaleString()}</strong><span className="text-muted">{progress}%</span></div><div aria-label={`${progress}% of allocated meals served`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} /></div></div></td>
                       <td className="px-4 py-3.5 text-muted" data-label="Members">{program.members}</td>
                       <td className="px-4 py-3.5 text-muted" data-label="Extra service days">{programServiceDays[program.name] ?? 0} days</td>
-                      <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${program.status === 'Active' ? 'bg-background text-primary' : program.status === 'Ending soon' ? 'bg-danger-soft text-danger' : 'bg-background text-muted'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-primary' : program.status === 'Ending soon' ? 'bg-accent-dark' : 'bg-border'}`} />{program.status}</span></td>
+                      <td className="px-4 py-3.5" data-label="Status"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${program.status === 'Active' ? 'bg-background text-primary' : program.status === 'Ending soon' ? 'bg-danger-soft text-danger' : 'bg-background text-muted'}`}><span className={`size-1.5 rounded-full ${program.status === 'Active' ? 'bg-primary' : program.status === 'Ending soon' ? 'bg-danger' : 'bg-border'}`} />{program.status}</span></td>
                       <td className="px-4 py-3.5" data-label="Actions"><button className="whitespace-nowrap rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-forest hover:bg-background" onClick={() => openTopUp(program)} type="button">Top up days</button></td>
                     </tr>
                   )
@@ -128,7 +128,7 @@ function ProgramsDashboard() {
             Program extensions are demo-only and saved in this browser
           </div>
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Program administration</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Program administration</footer>
       </main>
       {selectedProgram && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
