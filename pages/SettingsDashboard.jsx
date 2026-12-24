@@ -148,7 +148,7 @@ function SettingsDashboard() {
           </div>
         </section>
 
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Account settings</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Account settings</footer>
       </main>
     </AdminLayout>
   )
