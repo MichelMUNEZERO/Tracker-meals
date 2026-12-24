@@ -1,6 +1,6 @@
 import { isStringArray, readStoredJson } from './storage'
 
-const notificationReadStorageKey = 'kamuta.customer.notifications.read'
+const notificationReadStorageKey = 'gatherly.customer.notifications.read'
 
 const customerNotifications = [
   {
