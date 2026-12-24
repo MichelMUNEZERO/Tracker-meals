@@ -264,7 +264,7 @@ function MemberImportDashboard() {
           </>
         )}
 
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Member import</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Member import</footer>
       </main>
     </AdminLayout>
   )
