@@ -16,7 +16,7 @@ import { readStoredJson } from './storage'
 //   status,                               — one of `orderStatuses`
 //   notes, createdAt }
 
-const ordersStorageKey = 'kamuta.orders'
+const ordersStorageKey = 'gatherly.orders'
 
 // When the business pays for an order.
 export const paymentTerms = {
