@@ -101,7 +101,7 @@ function MealSettingsDashboard() {
             <div className="flex justify-between gap-3 py-3 text-xs"><dt className="text-muted">First sign-in</dt><dd className="m-0 font-semibold text-ink">Must set a new password</dd></div>
           </dl>
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Meal times</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Meal times</footer>
       </main>
     </AdminLayout>
   )
