@@ -1,14 +1,14 @@
 import { useState } from 'react'
+import logoUrl from '../src/assets/brand/gatherly-mark.png'
 import discoveryLogo from '../src/assets/Photo/discovery-school-logo.webp'
 import pamLogo from '../src/assets/Photo/pam-logo.webp'
 import regLogo from '../src/assets/Photo/reg-logo.webp'
 import undpLogo from '../src/assets/Photo/undp-logo.webp'
 import faoLogo from '../src/assets/Photo/fao-logo.webp'
 import universityLogo from '../src/assets/Photo/university-of-rwanda-logo.webp'
-import '../src/components/landing/KamutaLandingPage.css'
+import '../src/components/landing/GatherlyLandingPage.css'
 
 const photos = {
-  logo: 'https://kamutaltd.vercel.app/Photo/KAMUTA%20LTD%20%20LOGO.png',
   hero: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80',
   delivery: "https://kamutaltd.vercel.app/Photo/Service's%20photo/Delivery%20Services%20photo.jpg",
   wedding: "https://kamutaltd.vercel.app/Photo/Service's%20photo/Wedding%20Catering.jpg",
@@ -192,7 +192,7 @@ function SocialIcon({ name }) {
 
 function SectionTitle({ title, children }) {
   return (
-    <div className="kamuta-section-title">
+    <div className="gatherly-section-title">
       <h2>{title}</h2>
       <p>{children}</p>
     </div>
@@ -214,27 +214,27 @@ function LandingPage() {
   }
 
   return (
-    <div className={`kamuta-site${darkMode ? ' is-dark' : ''}`}>
-      <header className="kamuta-header">
-        <div className="kamuta-header-inner">
-          <a className="kamuta-brand" href="#home" aria-label="Kamuta Ltd home">
-            <img src={photos.logo} alt="Kamuta Ltd's Logo" />
-            <h1>KAMUTA LTD</h1>
+    <div className={`gatherly-site${darkMode ? ' is-dark' : ''}`}>
+      <header className="gatherly-header">
+        <div className="gatherly-header-inner">
+          <a className="gatherly-brand" href="#home" aria-label="Gatherly Event home">
+            <img src={logoUrl} alt="Gatherly Event logo" />
+            <h1>Gatherly Event</h1>
           </a>
-          <nav className="kamuta-nav" aria-label="Main navigation">
+          <nav className="gatherly-nav" aria-label="Main navigation">
             {navigation.map(([label, href]) => (
               <a href={href} key={label}>
                 {label}
               </a>
             ))}
           </nav>
-          <a className="kamuta-login-button" href="/login">
+          <a className="gatherly-login-button" href="/login">
             Login
           </a>
           <button
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close mobile menu' : 'Toggle mobile menu'}
-            className="kamuta-menu-toggle"
+            className="gatherly-menu-toggle"
             onClick={() => setMenuOpen((open) => !open)}
             type="button"
           >
@@ -242,7 +242,7 @@ function LandingPage() {
           </button>
         </div>
         {menuOpen && (
-          <nav className="kamuta-mobile-nav" aria-label="Mobile navigation">
+          <nav className="gatherly-mobile-nav" aria-label="Mobile navigation">
             {navigation.map(([label, href]) => (
               <a href={href} key={label} onClick={() => setMenuOpen(false)}>
                 {label}
@@ -254,17 +254,17 @@ function LandingPage() {
 
       <main>
         <section
-          className="kamuta-hero"
+          className="gatherly-hero"
           id="home"
           style={{ '--hero-image': `url("${photos.hero}")` }}
         >
-          <div className="kamuta-hero-content">
-            <h1>Delish Kamuta Catering Services</h1>
-            <p className="kamuta-hero-tagline">Quality is our priority</p>
-            <p className="kamuta-hero-description">
+          <div className="gatherly-hero-content">
+            <h1>Gatherly Event Catering Services</h1>
+            <p className="gatherly-hero-tagline">Quality is our priority</p>
+            <p className="gatherly-hero-description">
               Creating unforgettable culinary experiences for your special occasions
             </p>
-            <div className="kamuta-hero-actions">
+            <div className="gatherly-hero-actions">
               <a href="mailto:delishkamuta@gmail.com?subject=Catering%20booking">
                 <Icon name="mail" size={18} />
                 Book via Email
@@ -281,15 +281,15 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="kamuta-section kamuta-services" id="services">
+        <section className="gatherly-section gatherly-services" id="services">
           <SectionTitle title="Our Services">
             Discover our range of premium catering solutions
           </SectionTitle>
-          <div className="kamuta-services-grid">
+          <div className="gatherly-services-grid">
             {services.map((service) => (
-              <article className="kamuta-service-card" key={service.name}>
+              <article className="gatherly-service-card" key={service.name}>
                 <img loading="lazy" decoding="async" src={service.image} alt={service.name} />
-                <div className="kamuta-service-copy">
+                <div className="gatherly-service-copy">
                   <h2>{service.name}</h2>
                   <p>{service.description}</p>
                 </div>
@@ -298,13 +298,13 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="kamuta-section kamuta-team" id="team">
+        <section className="gatherly-section gatherly-team" id="team">
           <SectionTitle title="Meet Our Team">
-            The talented people behind Kamuta Ltd's exceptional services
+            The talented people behind Gatherly Event's exceptional services
           </SectionTitle>
-          <div className="kamuta-team-grid">
+          <div className="gatherly-team-grid">
             {team.map((member) => (
-              <article className="kamuta-team-card" key={member.name}>
+              <article className="gatherly-team-card" key={member.name}>
                 <img loading="lazy" decoding="async" src={member.image} alt={member.name} />
                 <div>
                   <h3>{member.name}</h3>
@@ -315,16 +315,16 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="kamuta-section kamuta-about" id="about">
+        <section className="gatherly-section gatherly-about" id="about">
           <SectionTitle title="About Us">
             Learn more about our story and commitment to excellence
           </SectionTitle>
-          <div className="kamuta-about-content">
+          <div className="gatherly-about-content">
             <img loading="lazy" decoding="async" src={photos.hero} alt="Our team preparing a meal" />
-            <div className="kamuta-about-copy">
+            <div className="gatherly-about-copy">
               <h3>Our Story</h3>
               <p>
-                Founded in 2024, Kamuta Ltd's Catering Services has been serving Kigali
+                Founded in 2024, Gatherly Event has been serving Kigali
                 with exceptional culinary experiences. Our journey began with a simple
                 mission: to provide high-quality, delicious food for every occasion.
               </p>
@@ -347,20 +347,20 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="kamuta-clients" id="gallery">
+        <section className="gatherly-clients" id="gallery">
           <SectionTitle title="Our Clients">
             Proud to serve leading organizations across Rwanda
           </SectionTitle>
-          <div className="kamuta-client-window">
-            <div className="kamuta-client-track">
+          <div className="gatherly-client-window">
+            <div className="gatherly-client-track">
               {[0, 1, 2].map((repeat) => (
                 <div
                   aria-hidden={repeat > 0}
-                  className="kamuta-client-set"
+                  className="gatherly-client-set"
                   key={repeat}
                 >
                   {clients.map((client) => (
-                    <div className="kamuta-client-tile" key={`${repeat}-${client.name}`}>
+                    <div className="gatherly-client-tile" key={`${repeat}-${client.name}`}>
                       <img loading="lazy" decoding="async" src={client.image} alt={repeat === 0 ? client.name : ''} />
                     </div>
                   ))}
@@ -370,54 +370,54 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="kamuta-section kamuta-contact" id="contact">
+        <section className="gatherly-section gatherly-contact" id="contact">
           <SectionTitle title="Contact Us">
             Get in touch with us for your next event
           </SectionTitle>
-          <div className="kamuta-contact-content">
-            <div className="kamuta-contact-info">
+          <div className="gatherly-contact-content">
+            <div className="gatherly-contact-info">
               <a
-                className="kamuta-info-item"
+                className="gatherly-info-item"
                 href="https://www.google.com/maps/search/?api=1&query=KK61st+Kn5rd+Kigali"
                 rel="noreferrer"
                 target="_blank"
               >
-                <span className="kamuta-info-icon"><Icon name="location" size={23} /></span>
+                <span className="gatherly-info-icon"><Icon name="location" size={23} /></span>
                 <span><strong>Location</strong><small>KK61st Kn5rd kigali</small><small>Kigali, Rwanda</small></span>
               </a>
-              <div className="kamuta-info-item">
-                <span className="kamuta-info-icon"><Icon name="phone" size={21} /></span>
+              <div className="gatherly-info-item">
+                <span className="gatherly-info-icon"><Icon name="phone" size={21} /></span>
                 <span><strong>Phone</strong><a href="tel:+250788301848">+250 788 301 848</a><a href="tel:+250788309472">+250 788 309 472</a></span>
               </div>
-              <div className="kamuta-info-item">
-                <span className="kamuta-info-icon"><Icon name="mail" size={21} /></span>
+              <div className="gatherly-info-item">
+                <span className="gatherly-info-icon"><Icon name="mail" size={21} /></span>
                 <span><strong>Email</strong><a href="mailto:delishkamuta@gmail.com">delishkamuta@gmail.com</a><a href="mailto:fridamutesi@gmail.com">fridamutesi@gmail.com</a></span>
               </div>
             </div>
 
-            <form className="kamuta-contact-form" onSubmit={sendEmail}>
+            <form className="gatherly-contact-form" onSubmit={sendEmail}>
               <label>
-                <span className="kamuta-visually-hidden">Your Name</span>
+                <span className="gatherly-visually-hidden">Your Name</span>
                 <input autoComplete="name" name="name" placeholder="Your Name" required />
               </label>
               <label>
-                <span className="kamuta-visually-hidden">Your Email</span>
+                <span className="gatherly-visually-hidden">Your Email</span>
                 <input autoComplete="email" name="email" placeholder="Your Email" required type="email" />
               </label>
               <label>
-                <span className="kamuta-visually-hidden">Subject</span>
+                <span className="gatherly-visually-hidden">Subject</span>
                 <input name="subject" placeholder="Subject" required />
               </label>
               <label>
-                <span className="kamuta-visually-hidden">Your Message</span>
+                <span className="gatherly-visually-hidden">Your Message</span>
                 <textarea name="message" placeholder="Your Message" required rows="5" />
               </label>
-              <div className="kamuta-contact-actions">
-                <button className="kamuta-primary-button" type="submit">
+              <div className="gatherly-contact-actions">
+                <button className="gatherly-primary-button" type="submit">
                   <Icon name="mail" size={17} /> Send via Email
                 </button>
                 <a
-                  className="kamuta-primary-button"
+                  className="gatherly-primary-button"
                   href="https://wa.me/250788301848?text=Hello%2C%20I%27d%20like%20to%20ask%20about%20catering."
                   rel="noreferrer"
                   target="_blank"
@@ -430,9 +430,9 @@ function LandingPage() {
         </section>
       </main>
 
-      <footer className="kamuta-footer">
-        <div className="kamuta-footer-grid">
-          <div className="kamuta-footer-section">
+      <footer className="gatherly-footer">
+        <div className="gatherly-footer-grid">
+          <div className="gatherly-footer-section">
             <h4>Quick Links</h4>
             <ul>
               {[
@@ -444,9 +444,9 @@ function LandingPage() {
               ))}
             </ul>
           </div>
-          <div className="kamuta-footer-section">
+          <div className="gatherly-footer-section">
             <h4>Contact Information</h4>
-            <ul className="kamuta-footer-contact">
+            <ul className="gatherly-footer-contact">
               <li><Icon name="mail" size={17} /><a href="mailto:delishkamuta@gmail.com">delishkamuta@gmail.com</a></li>
               <li><Icon name="mail" size={17} /><a href="mailto:fridamutesi@gmail.com">fridamutesi@gmail.com</a></li>
               <li><Icon name="phone" size={17} /><a href="tel:+250788301848">+250 788 301 848</a></li>
@@ -454,37 +454,37 @@ function LandingPage() {
               <li><Icon name="location" size={17} /><span>Kigali, Rwanda</span></li>
             </ul>
           </div>
-          <div className="kamuta-footer-section">
+          <div className="gatherly-footer-section">
             <h4>Follow Us</h4>
-            <ul className="kamuta-social-links">
+            <ul className="gatherly-social-links">
               {socialLinks.map((link) => (
                 <li key={link.name}>
-                  <a aria-label={`Kamuta Ltd on ${link.name} (opens in a new tab)`} className={`kamuta-social-link is-${link.id}`} href={link.href} rel="noreferrer" target="_blank" title={link.name}>
+                  <a aria-label={`Gatherly Event on ${link.name} (opens in a new tab)`} className={`gatherly-social-link is-${link.id}`} href={link.href} rel="noreferrer" target="_blank" title={link.name}>
                     <SocialIcon name={link.id} />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="kamuta-footer-section">
+          <div className="gatherly-footer-section">
             <h4>Business Hours</h4>
-            <ul className="kamuta-hours">
+            <ul className="gatherly-hours">
               <li>Monday - Friday: 8:00 AM - 6:00 PM</li>
               <li>Saturday: 9:00 AM - 5:00 PM</li>
               <li>Sunday: Closed</li>
             </ul>
             <button
               aria-pressed={darkMode}
-              className="kamuta-theme-toggle"
+              className="gatherly-theme-toggle"
               onClick={() => setDarkMode((enabled) => !enabled)}
               type="button"
             >
-              Dark / Light Mode: <span className="kamuta-toggle-track"><span /></span>
+              Dark / Light Mode: <span className="gatherly-toggle-track"><span /></span>
             </button>
           </div>
         </div>
-        <p className="kamuta-copyright">
-          Copyright © 2015 Kamuta Ltd. All Rights Reserved. Designed By Michel MUNEZERO
+        <p className="gatherly-copyright">
+          Copyright © 2015 Gatherly Event. All Rights Reserved. Designed By Michel MUNEZERO
         </p>
       </footer>
     </div>
