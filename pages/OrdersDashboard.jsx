@@ -178,7 +178,7 @@ function OrdersDashboard() {
           <Pagination currentPage={pagination.currentPage} onPageChange={pagination.setCurrentPage} pageSize={pagination.pageSize} totalItems={pagination.totalItems} />
           <div className="border-t border-border px-5 py-3 text-right text-xs text-muted">Orders are saved in this browser until the backend is connected</div>
         </section>
-        <footer className="py-5 text-xs text-muted">© 2026 Kamuta Ltd · Business orders</footer>
+        <footer className="py-5 text-xs text-muted">© 2026 Gatherly Event · Business orders</footer>
       </main>
 
       {isCreating && <NewOrderDialog onClose={() => setIsCreating(false)} onCreate={handleCreate} />}
