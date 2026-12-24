@@ -13,7 +13,7 @@ import { readStoredJson } from './storage'
 //   invitation,                                  — 'Sent' | 'Waiting for server'
 //   createdAt }
 
-const membersStorageKey = 'kamuta.members'
+const membersStorageKey = 'gatherly.members'
 
 // Demo members, with dates around `today` so the demo always has a mix of
 // active, expired and upcoming access.
