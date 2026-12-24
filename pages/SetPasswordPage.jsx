@@ -42,7 +42,7 @@ function SetPasswordPage() {
     <main className="grid min-h-screen place-items-center bg-background px-5 py-10 text-ink">
       <div className="w-full max-w-[440px]">
         <div className="mb-6 flex justify-center"><Brand /></div>
-        <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_32px_-12px_rgb(16_24_40/14%)] sm:p-8">
+        <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_32px_-12px_rgb(0_45_115/14%)] sm:p-8">
           <span className="grid size-11 place-items-center rounded-xl bg-background text-forest"><Icon name="lock" size={20} /></span>
           <h1 className="mb-1.5 mt-5 text-[26px] font-semibold tracking-[-1px]">{isFirstSignIn ? 'Set your password' : 'Change your password'}</h1>
           <p className="m-0 text-sm leading-6 text-muted">
